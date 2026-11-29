@@ -178,7 +178,7 @@ const IssuePagesList = ({ libraryId, issue, isLoading,
                     <IssuePageAutoArticleUpdate pages={selectedPages} t={t} type='default' onCompleted={clearSelection} />
                     <IssuePageAssignButton libraryId={libraryId} pages={selectedPages} t={t} type='default' onCompleted={clearSelection} />
                     <IssuePageStatusButton pages={selectedPages} t={t} type='default' onCompleted={clearSelection} />
-                    <IssuePageOcrButton pages={selectedPages} t={t} type='default' onCompleted={clearSelection} />
+                    <IssuePageOcrButton issue={issue} pages={selectedPages} t={t} type='default' onCompleted={clearSelection} />
                 </Button.Group>
             </Group>
         }
@@ -221,6 +221,7 @@ IssuePagesList.propTypes = {
         pageCount: PropTypes.number,
         articleCount: PropTypes.number,
         status: PropTypes.string,
+        language: PropTypes.string,
         links: PropTypes.shape({
             image: PropTypes.string,
             update: PropTypes.string,

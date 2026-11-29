@@ -906,6 +906,11 @@ const en = {
                     description:
                         "It will save this key locally on your computer for future use. No part of key information is stored on our servers. If you are using a public or shared computer, please do not save key.",
                 },
+                cleanUp: {
+                    label: "Clean up text after OCR",
+                    description:
+                        "Automatically tidy up the extracted text after OCR.",
+                },
             },
             sequence: {
                 label: "Move page",

@@ -12,9 +12,10 @@ import BatchActionDrawer from '@/components/batchActionDrawer';
 
 // ------------------------------------------------------
 
-const IssuePageOcrButton = ({ pages = [], t, type, showIcon = true, onCompleted = () => { } }) => {
+const IssuePageOcrButton = ({ issue, pages = [], t, type, showIcon = true, onCompleted = () => { } }) => {
     const [ocrPages, { isLoading: isBusy }] = useOcrIssuePagesMutation();
     const [saveKey, setSaveKey] = useState(true);
+    const [cleanUp, setCleanUp] = useState(false);
     const count = pages ? pages.length : 0;
 
     const keyField = useField({
@@ -37,7 +38,7 @@ const IssuePageOcrButton = ({ pages = [], t, type, showIcon = true, onCompleted 
         if (value && value != '') {
             return (page) => {
                 if (page && page.links && page.links.ocr) {
-                    return { key: value };
+                    return { key: value, cleanUp: cleanUp, language: issue?.language };
                 }
                 return null;
             }
@@ -75,6 +76,11 @@ const IssuePageOcrButton = ({ pages = [], t, type, showIcon = true, onCompleted 
 
             <Text>{t('page.actions.ocr.saveKey.description')}</Text>
             <Divider />
+
+            <Switch checked={cleanUp} onChange={(event) => setCleanUp(event.currentTarget.checked)}
+                label={t('page.actions.ocr.cleanUp.label')}
+                description={t('page.actions.ocr.cleanUp.description')}
+            />
         </BatchActionDrawer>
     </>);
 };
@@ -84,6 +90,9 @@ IssuePageOcrButton.propTypes = {
     libraryId: PropTypes.string,
     type: PropTypes.string,
     showIcon: PropTypes.bool,
+    issue: PropTypes.shape({
+        language: PropTypes.string,
+    }),
     pages: PropTypes.arrayOf(
         PropTypes.shape({
             id: PropTypes.number,
