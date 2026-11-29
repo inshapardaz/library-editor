@@ -187,6 +187,7 @@ const IssuePageEditPage = () => {
         )}
         {page && page.links.update && (
             <IssuePageOcrButton
+                issue={issue}
                 pages={[page]}
                 t={t}
                 type='default' />

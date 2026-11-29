@@ -390,10 +390,10 @@ export const booksApi = createApi({
             invalidatesTags: (result, error) => (error ? [] : ["BookPages"]),
         }),
         ocrBookPage: builder.mutation({
-            query: ({ page, key }) => ({
+            query: ({ page, key, cleanUp, language }) => ({
                 url: page.links.ocr,
                 method: "POST",
-                data: { key: key },
+                data: { key: key, cleanUp: cleanUp, language: language },
             }),
             invalidatesTags: ["BookPages"],
         }),
