@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
+import { useDisclosure } from '@mantine/hooks';
 
 // UI library imports
 import {
@@ -22,9 +23,13 @@ import FileDeleteButton from './fileDeleteButton';
 import IconText from '@/components/iconText';
 import { IconDownloadDocument, IconUploadDocument, IconProcessDocument } from '@/components/icons';
 import { error, success } from '@/utils/notifications';
+import EpubViewerModal from '@/components/files/epubViewerModal';
+import isEpubFile from '@/components/files/isEpubFile';
 //------ ---------------------------------------
 const IssueFileListItem = ({ t, libraryId, issue, content }) => {
     const [updateBookContent, { isLoading: isUpdating }] = useUpdateBookContentMutation();
+    const [viewerOpened, { open: openViewer, close: closeViewer }] = useDisclosure(false);
+    const isEpub = isEpubFile(content);
 
     const uploadFile = (file) => {
         const isAllowed = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(file.type);
@@ -46,9 +51,16 @@ const IssueFileListItem = ({ t, libraryId, issue, content }) => {
     return (<Stack>
         <Group mt="md" className={classes.details}>
             <FileImage mimeType={content.mimeType} width={32} style={{ color: 'var(--ink-soft)' }} />
-            <Text component={Link} to={content.links.download} target="_blank" rel="noreferrer">
-                {content.fileName}
-            </Text>
+            <If condition={isEpub}>
+                <Text component="a" onClick={openViewer} style={{ cursor: 'pointer' }}>
+                    {content.fileName}
+                </Text>
+            </If>
+            <If condition={!isEpub}>
+                <Text component={Link} to={content.links.download} target="_blank" rel="noreferrer">
+                    {content.fileName}
+                </Text>
+            </If>
 
             <span style={{ flex: 1 }}></span>
             <If condition={content.links.update}>
@@ -82,6 +94,15 @@ const IssueFileListItem = ({ t, libraryId, issue, content }) => {
             </If>
         </Group>
         <Divider />
+        <If condition={isEpub}>
+            <EpubViewerModal
+                opened={viewerOpened}
+                onClose={closeViewer}
+                fileUrl={content.links.download}
+                fileName={content.fileName}
+                errorMessage={t('issue.actions.viewFile.error')}
+            />
+        </If>
     </Stack>);
 };
 

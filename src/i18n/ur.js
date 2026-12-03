@@ -567,6 +567,10 @@ const ur = {
             downloadFile: {
                 title: "فائل ڈائنلوڈ",
             },
+            viewFile: {
+                title: "فائل دیکھیں",
+                error: "فائل کھولنے میں خرابی۔",
+            },
             setCover: {
                 title: "فائل کو کتاب کا سرورق بنائیں",
                 message: "کیا آپ اس فائل کو کتاب کا سرورق بنانا چاہتے ہیں؟",
@@ -1491,6 +1495,10 @@ const ur = {
             },
             downloadFile: {
                 title: "فائل ڈائنلوڈ",
+            },
+            viewFile: {
+                title: "فائل دیکھیں",
+                error: "فائل کھولنے میں خرابی۔",
             },
             loadFileImages: {
                 title: "فائل کے صفحات لوڈ کریں",

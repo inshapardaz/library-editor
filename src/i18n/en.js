@@ -543,6 +543,10 @@ const en = {
             downloadFile: {
                 title: "Download file",
             },
+            viewFile: {
+                title: "View file",
+                error: "Error opening file.",
+            },
             setCover: {
                 title: "Set cover image",
                 message: "Are you sure you want to set cover image for the book?",
@@ -1470,6 +1474,10 @@ const en = {
             },
             downloadFile: {
                 title: "Download file",
+            },
+            viewFile: {
+                title: "View file",
+                error: "Error opening file.",
             },
             loadFileImages: {
                 title: "Load File Images",
