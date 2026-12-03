@@ -6,6 +6,7 @@ import { visit } from 'unist-util-visit';
 // about directive syntax. Must run after remarkDirective.
 export default function remarkLikhariDirectives() {
     return (tree) => {
+        let pageBreakIndex = 0;
         visit(tree, (node) => {
             if (
                 node.type !== 'textDirective' &&
@@ -65,8 +66,12 @@ export default function remarkLikhariDirectives() {
                     break;
                 }
                 case 'pagebreak':
+                    pageBreakIndex += 1;
                     data.hName = 'hr';
-                    data.hProperties = { 'data-pagebreak': true };
+                    data.hProperties = {
+                        'data-pagebreak': true,
+                        'data-page-number': pageBreakIndex,
+                    };
                     break;
                 case 'para':
                     data.hName = 'div';

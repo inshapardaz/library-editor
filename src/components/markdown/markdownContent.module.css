@@ -13,9 +13,23 @@
 }
 
 .content hr[data-pagebreak] {
+    position: relative;
     border: none;
     border-top: 2px dashed var(--mantine-color-gray-5);
     margin: 2em 0;
+}
+
+.content hr[data-pagebreak]::after {
+    content: "Page " attr(data-page-number);
+    position: absolute;
+    top: -0.6em;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 0.5em;
+    background: var(--mantine-color-body);
+    font-size: 0.75em;
+    color: var(--mantine-color-dimmed);
+    white-space: nowrap;
 }
 
 .content div[data-columns] {
