@@ -48,6 +48,7 @@
         "@inshapardaz/likhari-converters": "^0.1.61",
         "@inshapardaz/likhari-core": "^0.1.61",
         "@inshapardaz/likhari-react": "^0.1.61",
+        "@inshapardaz/qari": "^0.2.28",
         "@mantine/carousel": "^9.7.1",
         "@mantine/core": "^9.7.1",
         "@mantine/dates": "^9.7.1",
