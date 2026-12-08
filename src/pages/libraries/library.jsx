@@ -10,7 +10,8 @@ import { LibraryContext } from '@/contexts'
 import PageHeader from "@/components/pageHeader";
 import BooksCarousel from "@/components/books/booksCarousel";
 import IconNames from '@/components/iconNames';
-import { IconEdit } from '@/components/icons';
+import { IconEdit, IconUsers } from '@/components/icons';
+import If from '@/components/if';
 //---------------------------------------------
 
 const LibraryPage = () => {
@@ -24,6 +25,15 @@ const LibraryPage = () => {
                         imageLink={library?.links.image}
                         defaultIcon={IconNames.Library}
                         actions={[
+                                <If key="manage-users" condition={library?.links?.users}>
+                                        <Button
+                                                variant='default'
+                                                component={Link}
+                                                to={`/libraries/${libraryId}/users`}
+                                                leftSection={<IconUsers />}>
+                                                {t('header.users')
+                                                }</Button>
+                                </If>,
                                 <Button key="edit-library"
                                         variant='default'
                                         component={Link}

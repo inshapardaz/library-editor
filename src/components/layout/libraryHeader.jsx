@@ -22,7 +22,8 @@ import { useDisclosure } from '@mantine/hooks';
 // Local imports
 import classes from './appHeader.module.css';
 
-import { IconBooks, IconLibrary, IconChevronDown, IconAuthors, IconSeries, IconPoetries, IconPeriodicals, IconWritings } from '@/components/icons';
+import { IconBooks, IconLibrary, IconChevronDown, IconAuthors, IconSeries, IconPoetries, IconPeriodicals, IconWritings, IconUsers } from '@/components/icons';
+import If from '@/components/if';
 import Logo from '@/components/logo';
 import DarkModeToggle from './darkModeToggle';
 import AppSwitcher from './appSwitcher';
@@ -114,6 +115,13 @@ const LibraryHeader = ({ library }) => {
                             countFunc={i => i.periodicalCount}
                             title={t('header.periodicals')}
                             icon={<IconPeriodicals height="24px" />} />
+                        <If condition={library?.links?.users}>
+                            <Tooltip label={t('header.users')}>
+                                <NavLink to={`/libraries/${library.id}/users`} className={classes.link}>
+                                    <IconUsers height="24px" />
+                                </NavLink >
+                            </Tooltip>
+                        </If>
                         <ToolsMenu />
                     </Group>
                     <Group visibleFrom="sm">
@@ -188,6 +196,13 @@ const LibraryHeader = ({ library }) => {
                         countFunc={i => i.periodicalCount}
                         title={t('header.periodicals')}
                         icon={<IconPeriodicals height="24px" />} />
+                    <If condition={library?.links?.users}>
+                        <NavLink to={`/libraries/${library.id}/users`} className={classes.link} onClick={closeDrawer}>
+                            <IconUsers height="24px" />
+                            <Space w="md" />
+                            {t('header.users')}
+                        </NavLink >
+                    </If>
                     <Divider my="sm" />
                     <LibrarySwitcher className={classes.link} onClick={closeDrawer}>
                         <Group mx="lg">
@@ -222,7 +237,10 @@ const LibraryHeader = ({ library }) => {
 LibraryHeader.propTypes = {
     library: PropTypes.shape({
         id: PropTypes.number,
-        name: PropTypes.string
+        name: PropTypes.string,
+        links: PropTypes.shape({
+            users: PropTypes.string,
+        })
     })
 };
 
