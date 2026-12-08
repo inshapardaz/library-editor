@@ -40,6 +40,8 @@ import PoetryContentEditPage from "./poetry/edit";
 import IssueProcessPage from "./periodicals/issue/process";
 import IssuePageEditPage from "./periodicals/issue/pages/edit";
 import CommonWordPage from './tools/commonWordsPage'
+import UsersPage from "./users";
+import EditUserPage from "./users/edit";
 const Pages = {
     HomePage,
     Error403Page,
@@ -80,7 +82,9 @@ const Pages = {
     PoetryContentEditPage,
     IssueProcessPage,
     IssuePageEditPage,
-    CommonWordPage
+    CommonWordPage,
+    UsersPage,
+    EditUserPage,
 };
 
 export default Pages;

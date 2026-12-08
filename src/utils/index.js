@@ -41,6 +41,29 @@ export const updateLinkToLibrariesPage = (
     return `${location.pathname}?${searchParams.toString()}`;
 };
 
+export const updateLinkToUsersPage = (
+    location,
+    { pageNumber, pageSize, query }
+) => {
+    var searchParams = new URLSearchParams(location.search);
+    if (pageNumber) {
+        searchParams.set("pageNumber", pageNumber);
+    } else {
+        searchParams.delete("pageNumber")
+    }
+    if (pageSize) {
+        searchParams.set("pageSize", pageSize);
+    } else {
+        searchParams.delete("pageSize")
+    }
+    if (query) {
+        searchParams.set("query", query);
+    } else if (query === "") {
+        searchParams.delete("query");
+    }
+    return `${location.pathname}?${searchParams.toString()}`;
+};
+
 export const updateLinkToBooksPage = (
     location,
     {

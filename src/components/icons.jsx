@@ -114,6 +114,11 @@ const iconTheme = {
         image: "photo",
         noImage: "photo-off",
         user: "user",
+        users: "users-group",
+        userAdd: "user-plus",
+        userRemove: "user-x",
+        mailForward: "mail-forward",
+        shield: "shield-check",
         assignAll: "users-group",
         assignMe: "user-filled",
         assignAssigned: "users",
@@ -285,6 +290,11 @@ export const IconWriter = (props) => getIcon(IconNames.Writer, props)
 export const IconReviewer = (props) => getIcon(IconNames.Reviewer, props)
 export const IconStatus = (props) => getIcon(IconNames.Status, props)
 export const IconUser = (props) => getIcon(IconNames.User, props)
+export const IconUsers = (props) => getIcon(IconNames.Users, props)
+export const IconUserAdd = (props) => getIcon(IconNames.UserAdd, props)
+export const IconUserRemove = (props) => getIcon(IconNames.UserRemove, props)
+export const IconMailForward = (props) => getIcon(IconNames.MailForward, props)
+export const IconShield = (props) => getIcon(IconNames.Shield, props)
 export const IconAssignAll = (props) => getIcon(IconNames.AssignAll, props)
 export const IconAssignMe = (props) => getIcon(IconNames.AssignMe, props)
 export const IconAssignAssigned = (props) => getIcon(IconNames.AssignAssigned, props)

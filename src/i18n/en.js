@@ -23,6 +23,7 @@ const en = {
         categories: "Categories",
         series: "Series",
         periodicals: "Periodicals",
+        users: "Users",
     },
     appearance: {
         title: "Appearance",
@@ -1002,6 +1003,61 @@ const en = {
             }
         },
     },
+    user: {
+        name: {
+            label: "Name",
+            placeholder: "Name of the user",
+            required: "Name is required",
+        },
+        email: {
+            label: "Email",
+            placeholder: "user@example.com",
+            required: "Email is required",
+            invalid: "Please provide a valid email address",
+        },
+        role: {
+            label: "Role",
+            placeholder: "Select role",
+            admin: "Admin",
+            libraryAdmin: "Library Admin",
+            writer: "Writer",
+            reader: "Reader",
+        },
+        status: {
+            pending: "Pending invitation",
+        },
+        error: {
+            loading: {
+                title: "Error loading user",
+                detail: "Unexpected error occured loading user. Please retry again."
+            }
+        },
+        actions: {
+            invite: {
+                label: "Invite user",
+                title: "Invite user",
+                success: "Invitation sent successfully.",
+                error: "Error sending invitation.",
+            },
+            edit: {
+                title: "Editing role of '{{name}}'",
+                success: "User role updated successfully.",
+                error: "Error updating user role.",
+            },
+            remove: {
+                label: "Remove user",
+                title: "Remove user?",
+                message: "Are you sure you want to remove '{{name}}' from this library? They will lose access to it.",
+                success: "'{{name}}' removed from library.",
+                error: "Error removing '{{name}}' from library.",
+            },
+            resendInvite: {
+                label: "Resend invitation",
+                success: "Invitation resent to '{{email}}'.",
+                error: "Error resending invitation to '{{email}}'.",
+            },
+        },
+    },
     writings: {
         empty: "No writings found.",
         title: "Writings",
@@ -1669,6 +1725,16 @@ const en = {
         },
         others: {
             title: "Other users",
+        },
+        list: {
+            empty: "No users found.",
+            description: "Manage who has access to this library and their role.",
+            error: {
+                loading: {
+                    title: "Error loading users",
+                    detail: "Unexpected error occured loading users. Please retry again."
+                }
+            },
         },
     },
     editor: {
