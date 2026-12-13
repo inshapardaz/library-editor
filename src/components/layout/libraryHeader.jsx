@@ -25,7 +25,6 @@ import classes from './appHeader.module.css';
 import { IconBooks, IconLibrary, IconChevronDown, IconAuthors, IconSeries, IconPoetries, IconPeriodicals, IconWritings, IconUsers } from '@/components/icons';
 import If from '@/components/if';
 import Logo from '@/components/logo';
-import DarkModeToggle from './darkModeToggle';
 import AppSwitcher from './appSwitcher';
 import LibrarySwitcher from './librarySwitcher';
 import ProfileDropDown from './profileDropDown';
@@ -129,7 +128,6 @@ const LibraryHeader = ({ library }) => {
                     </Group>
                     <Group visibleFrom="sm" wrap="nowrap">
                         <AppSwitcher />
-                        <DarkModeToggle />
                         <ProfileDropDown />
                     </Group>
 
@@ -219,7 +217,6 @@ const LibraryHeader = ({ library }) => {
 
                     <Group my="sm" >
                         <AppSwitcher />
-                        <DarkModeToggle />
                     </Group>
 
                     <Divider my="sm" />

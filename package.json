@@ -44,6 +44,7 @@
     "dependencies": {
         "@fontsource-variable/noto-nastaliq-urdu": "^5.3.0",
         "@fontsource-variable/open-sans": "^5.3.0",
+        "@fontsource/estedad": "^5.3.1",
         "@hello-pangea/dnd": "^18.0.0",
         "@inshapardaz/likhari-converters": "^0.1.61",
         "@inshapardaz/likhari-core": "^0.1.61",

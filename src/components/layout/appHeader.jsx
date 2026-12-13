@@ -20,7 +20,6 @@ import { useDisclosure } from '@mantine/hooks';
 import classes from './appHeader.module.css';
 
 import Logo from '../logo';
-import DarkModeToggle from './darkModeToggle';
 import ProfileDropDown from './profileDropDown';
 import LibrarySwitcher from './librarySwitcher';
 import { IconHome, IconLibrary, IconLibraryEditor, IconDictionary, IconFont, IconTools, IconChevronDown } from '@/components/icons';
@@ -67,7 +66,6 @@ const AppHeader = () => {
                     </Group>
                     <Group visibleFrom="sm" wrap="nowrap">
                         <AppSwitcher />
-                        <DarkModeToggle />
                         <ProfileDropDown />
                     </Group>
 
@@ -130,7 +128,6 @@ const AppHeader = () => {
 
                     <Group my="sm" >
                         <AppSwitcher />
-                        <DarkModeToggle />
                     </Group>
 
                     <Divider my="sm" />

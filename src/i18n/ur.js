@@ -54,8 +54,10 @@ const ur = {
         theme: "انداز",
         themes: {
             nawishta: "نوشتہ",
-            white: "سفید",
-            black: "سیاہ",
+            white: "روشن",
+            dark: "تیرہ",
+            sunny: "آفتابی",
+            solarised: "مہتابی",
         },
         urduFont: "اردو فونٹ",
         nastaleeq: "نستعلیق",

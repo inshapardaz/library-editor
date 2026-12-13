@@ -16,7 +16,7 @@ import {
     loadNawishtaLookupDictionaryStores,
 } from './stores';
 import { selectedTheme } from '@/store/slices/uiSlice';
-import { DEFAULT_ACCENT, PLAIN_ACCENT } from '@/theme/accent';
+import { THEME_ACCENT, DEFAULT_ACCENT } from '@/theme/accent';
 
 // likhari-react's own localStorage-backed stores, paired with the API adapters
 // above so corrections/dictionary/completions keep working offline too.
@@ -104,7 +104,7 @@ const Editor = ({
     const colorScheme = useComputedColorScheme('light');
     const locale = useMemo(() => (language === 'ur' ? 'ur' : 'en'), [language]);
     const themeName = useSelector(selectedTheme);
-    const accentColor = themeName === 'nawishta' ? DEFAULT_ACCENT : PLAIN_ACCENT;
+    const accentColor = THEME_ACCENT[themeName] ?? DEFAULT_ACCENT;
 
     const [uniformFont, setUniformFont] = useLocalStorage({
         key: 'likhari-uniform-font',
