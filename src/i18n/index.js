@@ -1,6 +1,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import moment from "moment";
+import Cookies from 'js-cookie';
 
 import en from "./en";
 import ur, { numberMap, symbolMap } from "./ur";
@@ -70,7 +71,7 @@ moment.updateLocale("ur", {
 });
 
 i18n.use(initReactI18next).init({
-    lng: window.localStorage.i18nextLng || "ur",
+    lng: Cookies.get('i18nextLng') || "ur",
     fallbackLng: "en",
     // debug: true,
     interpolation: {

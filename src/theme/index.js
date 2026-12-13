@@ -1,18 +1,29 @@
 import { Badge, Card, Chip, Divider, Menu, Pagination, Paper, Popover, Tabs, createTheme } from '@mantine/core';
-import { makeAccentPalette, DEFAULT_ACCENT, PLAIN_ACCENT } from './accent';
+import { makeAccentPalette, THEME_ACCENT, DEFAULT_ACCENT } from './accent';
 
-// The site offers three looks, picked in the appearance menu and kept in local storage:
-//   nawishta - the paper/spine design (warm paper, spine green, gold); follows light/dark mode
-//   white    - a basic plain white theme (always light)
-//   black    - a basic plain black theme (always dark)
-// Surface colours are CSS custom properties per theme (styles/appearance.css); the Mantine theme
-// supplies the accent palette, type and shape.
+// The app offers five looks, picked in the appearance menu and kept in a cookie shared with the
+// other Nawishta apps:
+//   nawishta  - the paper/spine design (warm paper, spine green, gold); follows the visitor's OS
+//               light/dark preference automatically
+//   white     - light theme modelled on vajehyab.com's روشن (White)
+//   dark      - dark theme modelled on vajehyab.com's تیرہ (Dark)
+//   sunny     - warm paper/sepia theme modelled on vajehyab.com's آفتابی (Sunny)
+//   solarised - dark teal theme modelled on vajehyab.com's مہتابی (Solarised)
+// Each of the four non-nawishta themes fixes its own colour scheme, so there is no separate
+// light/dark toggle — picking a theme picks its scheme too. Surface colours are CSS custom
+// properties per theme (styles/appearance.css); the Mantine theme supplies the accent palette,
+// type and shape.
 
-export const THEMES = ['nawishta', 'white', 'black'];
+export const THEMES = ['nawishta', 'white', 'dark', 'sunny', 'solarised'];
 export const DEFAULT_THEME = 'nawishta';
 
-// Plain themes pin the colour scheme; Nawishta follows the visitor's choice.
-export const FORCED_COLOR_SCHEME = { nawishta: undefined, white: 'light', black: 'dark' };
+export const FORCED_COLOR_SCHEME = {
+    nawishta: undefined,
+    white: 'light',
+    dark: 'dark',
+    sunny: 'light',
+    solarised: 'dark',
+};
 
 const FONT_FALLBACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
@@ -24,7 +35,7 @@ export const createAppTheme = (variant = DEFAULT_THEME) => createTheme({
     scale: 0.94,
     primaryColor: 'accent',
     primaryShade: { light: 6, dark: 5 },
-    colors: { accent: makeAccentPalette(variant === 'nawishta' ? DEFAULT_ACCENT : PLAIN_ACCENT), spine: SPINE },
+    colors: { accent: makeAccentPalette(THEME_ACCENT[variant] ?? DEFAULT_ACCENT), spine: SPINE },
     fontFamily: `"Open Sans Variable", "Open Sans", ${FONT_FALLBACK}`,
     headings: {
         fontFamily: `"Open Sans Variable", "Open Sans", ${FONT_FALLBACK}`,

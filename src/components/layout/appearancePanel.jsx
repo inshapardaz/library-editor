@@ -12,12 +12,16 @@ import { selectedTheme, selectedUrduFont, setTheme, setUrduFont } from '@/store/
 // Swatches shown beside each theme's name: [surface, accent]
 const SWATCHES = {
     nawishta: ['#f3ead8', '#163831'],
-    white: ['#ffffff', '#1c7ed6'],
-    black: ['#000000', '#74c0fc'],
+    white: ['#ffffff', '#2f6fdb'],
+    dark: ['#0b0e14', '#5b9bf0'],
+    sunny: ['#ece2cb', '#b5451b'],
+    solarised: ['#11282b', '#e08a4a'],
 };
 
-// The site theme (Nawishta, plain white, plain black) and the Urdu typeface (Nastaleeq/Naskh),
-// both remembered in local storage.
+// The site theme — Nawishta, or one of vajehyab.com's four looks (White/Dark/Sunny/Solarised) —
+// and the Urdu typeface, both remembered in a cookie shared with the other Nawishta apps. Each
+// theme fixes its own light/dark colour scheme, so picking a theme here is also the only
+// light/dark control in the app.
 const AppearancePanel = () => {
     const { t } = useTranslation();
     const dispatch = useDispatch();

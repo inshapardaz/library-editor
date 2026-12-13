@@ -7,12 +7,12 @@ const buildEnv = import.meta.env ?? {};
 
 let NODE_ENV = 'local';
 let API_URL = 'http://localhost:4000';
-let MAIN_SITE = "http://localhost:4200";
+let MAIN_SITE = "http://localhost:4100";
 // The Nawishta apps linked from the header (logo and app switcher). This app is LIBRARY_EDITOR_URL.
-let LIBRARIES_URL = "http://localhost:4400";
+let LIBRARIES_URL = "http://localhost:4200";
 let LIBRARY_EDITOR_URL = "http://localhost:4300";
 // LanguageTools (dictionary.*): spelling, dictionaries and the autocorrect/punctuation lists.
-let DICTIONARY_URL = "http://localhost:4500";
+let DICTIONARY_URL = "http://localhost:4400";
 
 console.debug('--------------------------------------------------')
 console.debug('window.location.host:', window.location.host);

@@ -31,7 +31,9 @@ const en = {
         themes: {
             nawishta: "Nawishta",
             white: "White",
-            black: "Black",
+            dark: "Dark",
+            sunny: "Sunny",
+            solarised: "Solarised",
         },
         urduFont: "Urdu font",
         nastaleeq: "Nastaleeq",
