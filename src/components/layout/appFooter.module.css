@@ -23,7 +23,21 @@
   color: var(--nw-chrome-fg);
 }
 
+.inner :global(.mantine-Anchor-root) {
+  color: var(--nw-chrome-fg-soft);
+
+  @mixin hover {
+    color: var(--nw-chrome-highlight);
+  }
+}
+
 .links {
+  @media (max-width: $mantine-breakpoint-xs) {
+    margin-top: var(--mantine-spacing-md);
+  }
+}
+
+.appearance {
   @media (max-width: $mantine-breakpoint-xs) {
     margin-top: var(--mantine-spacing-md);
   }

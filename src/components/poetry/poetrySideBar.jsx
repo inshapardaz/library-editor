@@ -8,7 +8,6 @@ import { Badge, Card, Center, Divider, NavLink, SimpleGrid, Skeleton, useMantine
 // Local imports
 import { useGetCategoriesQuery } from '@/store/slices/categories.api';
 import { IconAdd, IconCategory, IconFavorite, IconPoetries } from '@/components/icons';
-import PoetryEditForm from './poetryEditForm';
 //----------------------------------------------
 const PoetrySidebar = ({ selectedCategory, favorite, read }) => {
     const { t } = useTranslation();
@@ -47,14 +46,13 @@ const PoetrySidebar = ({ selectedCategory, favorite, read }) => {
     }
 
     return (<Card withBorder>
-        <PoetryEditForm libraryId={libraryId} >
-            <NavLink
-                key="add"
-                active={favorite}
-                label={t('poetry.actions.add.title')}
-                leftSection={<IconAdd style={{ color: theme.colors.blue[9] }} />}
-            />
-        </PoetryEditForm>
+        <NavLink
+            key="add"
+            component={Link}
+            to={`/libraries/${libraryId}/poetry/add`}
+            label={t('poetry.actions.add.title')}
+            leftSection={<IconAdd style={{ color: theme.colors.blue[9] }} />}
+        />
         <Divider />
         <NavLink
             key="favorites"

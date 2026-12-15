@@ -5,19 +5,18 @@
   
 .item {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  text-align: center;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border: rem(1px) solid var(--nw-line);
   border-radius: var(--mantine-radius-md);
-  height: rem(90px);
   background-color: var(--paper-card);
-  transition:
-    box-shadow 150ms ease,
-    transform 100ms ease;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
 
   @mixin hover {
-    box-shadow: var(--mantine-shadow-md);
-    transform: scale(1.05);
+    border-color: var(--nw-chrome-highlight);
+    background-color: var(--paper-deep);
   }
 }
