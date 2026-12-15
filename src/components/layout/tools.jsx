@@ -4,11 +4,11 @@ import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 // Ui Library Imports
-import { Divider, Group, Menu, Tooltip } from "@mantine/core";
+import { Divider, Group, Menu } from "@mantine/core";
 
 // Local Imports
 import classes from './appHeader.module.css';
-import { IconAutoCorrect, IconPunctuation, IconChevronDown, IconTools, IconWords } from "@/components/icons";
+import { IconAutoCorrect, IconPunctuation, IconChevronDown, IconWords } from "@/components/icons";
 import { selectedLanguage } from '@/store/slices/uiSlice';
 import { correctionsUrl } from '@/utils/languageTools';
 //-----------------------------------
@@ -27,21 +27,19 @@ const ToolsMenu = () => {
             onOpen={() => setOpen(true)}
             withinPortal
         >
-            <Tooltip label={t('header.tools')}>
-                <Menu.Target>
-                    <Group wrap="nowrap" gap={0} className={classes.link}>
-                        <IconTools height="24px" />
-                        <IconChevronDown
-                            size={16}
-                            stroke={1.5}
-                            style={{
-                                transform: !isOpen ? "rotate(0)" : "rotate(180deg)",
-                                transitionDuration: "250ms"
-                            }}
-                        />
-                    </Group>
-                </Menu.Target>
-            </Tooltip>
+            <Menu.Target>
+                <Group wrap="nowrap" gap={4} className={classes.link}>
+                    {t('header.tools')}
+                    <IconChevronDown
+                        size={16}
+                        stroke={1.5}
+                        style={{
+                            transform: !isOpen ? "rotate(0)" : "rotate(180deg)",
+                            transitionDuration: "250ms"
+                        }}
+                    />
+                </Group>
+            </Menu.Target>
             <Menu.Dropdown>
                 {/* The correction lists are managed in LanguageTools. */}
                 <Menu.Item

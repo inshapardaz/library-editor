@@ -14,7 +14,6 @@ import {
     Space,
     Text,
     Button,
-    Tooltip,
 } from '@mantine/core';
 
 import { useDisclosure } from '@mantine/hooks';
@@ -41,24 +40,19 @@ const LibraryHeader = ({ library }) => {
     return (
         <Box>
             <header className={classes.header}>
-                <Group justify="space-between" h="100%" wrap="nowrap">
-                    <Group h="100%" gap={0}>
+                <Group justify="space-between" h="100%" wrap="nowrap" gap="md">
+                    <Group h="100%" gap={0} wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
                         <Logo home />
-                        <LibrarySwitcher className={classes.link} library={library}>
-                            <NavLink to={`/libraries/${library.id}`} className={classes.link}>
-                                <Text visibleFrom="lg" size="sm" truncate="end">
+                        <LibrarySwitcher className={classes.brand} library={library}>
+                            <NavLink to={`/libraries/${library.id}`} className={classes.brand}>
+                                <Text visibleFrom="lg" truncate="end" fw="inherit" style={{ fontSize: 'inherit', color: 'inherit' }}>
                                     {library.name}
                                 </Text>
-                                <Space w="lg" />
-                                <IconChevronDown
-                                    size={16}
-                                />
                             </NavLink >
                         </LibrarySwitcher>
-                    </Group>
 
-                    <Group h="100%" gap={0} visibleFrom="sm" wrap="nowrap">
-                        <CategoriesMenu library={library}
+                        <Group h="100%" gap={0} visibleFrom="sm" wrap="nowrap">
+                            <CategoriesMenu library={library}
                             className={classes.link}
                             target='books'
                             allLabel={t('books.allBooks')}
@@ -89,49 +83,67 @@ const LibraryHeader = ({ library }) => {
                             allLabel={t('writings.all')}
                             countFunc={i => i.articleCount}
                             title={t('header.writings')}
-                            icon={<IconWritings height="24px" />} />
+                            icon={<IconWritings height="24px" />}
+                            extraLink={(
+                                <Group gap="xs">
+                                    <Button component={Link} to={`/libraries/${library.id}/categories/add`}
+                                        variant="default" size="xs">{t('category.actions.add.title')}</Button>
+                                    <Button component={Link} to={`/libraries/${library.id}/writings/add`}
+                                        variant="default" size="xs">{t('writing.actions.add.title')}</Button>
+                                </Group>
+                            )} />
                         <CategoriesMenu library={library}
                             className={classes.link}
                             target='poetry'
                             allLabel={t('poetries.all')}
                             countFunc={i => i.poetryCount}
                             title={t('header.poetry')}
-                            icon={<IconPoetries height="24px" />} />
-                        <Tooltip label={t('header.authors')}>
-                            <NavLink to={`/libraries/${library.id}/authors`} className={classes.link}>
-                                <IconAuthors height="24px" />
-                            </NavLink >
-                        </Tooltip>
-                        <Tooltip label={t('header.series')}>
-                            <NavLink to={`/libraries/${library.id}/series`} className={classes.link}>
-                                <IconSeries height="24px" />
-                            </NavLink >
-                        </Tooltip>
+                            icon={<IconPoetries height="24px" />}
+                            extraLink={(
+                                <Group gap="xs">
+                                    <Button component={Link} to={`/libraries/${library.id}/categories/add`}
+                                        variant="default" size="xs">{t('category.actions.add.title')}</Button>
+                                    <Button component={Link} to={`/libraries/${library.id}/poetry/add`}
+                                        variant="default" size="xs">{t('poetry.actions.add.title')}</Button>
+                                </Group>
+                            )} />
+                        <NavLink to={`/libraries/${library.id}/authors`} className={classes.link}>
+                            {t('header.authors')}
+                        </NavLink >
+                        <NavLink to={`/libraries/${library.id}/series`} className={classes.link}>
+                            {t('header.series')}
+                        </NavLink >
                         <CategoriesMenu library={library}
                             className={classes.link}
                             target='periodicals'
                             allLabel={t('periodicals.all')}
                             countFunc={i => i.periodicalCount}
                             title={t('header.periodicals')}
-                            icon={<IconPeriodicals height="24px" />} />
+                            icon={<IconPeriodicals height="24px" />}
+                            extraLink={(
+                                <Group gap="xs">
+                                    <Button component={Link} to={`/libraries/${library.id}/categories/add`}
+                                        variant="default" size="xs">{t('category.actions.add.title')}</Button>
+                                    <Button component={Link} to={`/libraries/${library.id}/periodicals/add`}
+                                        variant="default" size="xs">{t('periodical.actions.add.label')}</Button>
+                                </Group>
+                            )} />
                         <If condition={library?.links?.users}>
-                            <Tooltip label={t('header.users')}>
-                                <NavLink to={`/libraries/${library.id}/users`} className={classes.link}>
-                                    <IconUsers height="24px" />
-                                </NavLink >
-                            </Tooltip>
+                            <NavLink to={`/libraries/${library.id}/users`} className={classes.link}>
+                                {t('header.users')}
+                            </NavLink >
                         </If>
                         <ToolsMenu />
                     </Group>
-                    <Group visibleFrom="sm">
-                        <SearchBox />
                     </Group>
-                    <Group visibleFrom="sm" wrap="nowrap">
-                        <AppSwitcher />
-                        <ProfileDropDown />
+                    <Group gap="xs" wrap="nowrap">
+                        <Group visibleFrom="sm" wrap="nowrap">
+                            <SearchBox />
+                            <AppSwitcher />
+                            <ProfileDropDown />
+                        </Group>
+                        <Burger opened={drawerOpened} onClick={toggleDrawer} hiddenFrom="sm" />
                     </Group>
-
-                    <Burger opened={drawerOpened} onClick={toggleDrawer} hiddenFrom="sm" />
                 </Group>
             </header>
 
@@ -151,7 +163,7 @@ const LibraryHeader = ({ library }) => {
             >
                 <ScrollArea h={`calc(100vh - ${rem(80)})`} mx="-md">
                     <Divider my="sm" />
-                    <NavLink to={`/libraries/${library.id}`} className={classes.link} onClick={closeDrawer}>
+                    <NavLink to={`/libraries/${library.id}`} className={classes.drawerLink} onClick={closeDrawer}>
                         <IconLibrary height="24px" />
                         <Space w="md" />
                         {t('header.home')}
@@ -177,12 +189,12 @@ const LibraryHeader = ({ library }) => {
                         countFunc={i => i.poetryCount}
                         title={t('header.poetry')}
                         icon={<IconPoetries height="24px" />} />
-                    <NavLink to={`/libraries/${library.id}/authors`} className={classes.link} onClick={closeDrawer}>
+                    <NavLink to={`/libraries/${library.id}/authors`} className={classes.drawerLink} onClick={closeDrawer}>
                         <IconAuthors height="24px" />
                         <Space w="md" />
                         {t('header.authors')}
                     </NavLink >
-                    <NavLink to={`/libraries/${library.id}/series`} className={classes.link} onClick={closeDrawer}>
+                    <NavLink to={`/libraries/${library.id}/series`} className={classes.drawerLink} onClick={closeDrawer}>
                         <IconSeries height="24px" />
                         <Space w="md" />
                         {t('header.series')}
@@ -195,14 +207,14 @@ const LibraryHeader = ({ library }) => {
                         title={t('header.periodicals')}
                         icon={<IconPeriodicals height="24px" />} />
                     <If condition={library?.links?.users}>
-                        <NavLink to={`/libraries/${library.id}/users`} className={classes.link} onClick={closeDrawer}>
+                        <NavLink to={`/libraries/${library.id}/users`} className={classes.drawerLink} onClick={closeDrawer}>
                             <IconUsers height="24px" />
                             <Space w="md" />
                             {t('header.users')}
                         </NavLink >
                     </If>
                     <Divider my="sm" />
-                    <LibrarySwitcher className={classes.link} onClick={closeDrawer}>
+                    <LibrarySwitcher className={classes.drawerLink} onClick={closeDrawer}>
                         <Group mx="lg">
                             <IconLibrary height="24px" />
                             {t('header.libraries')}

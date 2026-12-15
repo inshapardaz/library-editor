@@ -21,8 +21,10 @@ import EditCategoryPage from "./categories/edit";
 import EditSeriesPage from "./series/edit";
 import WritingsPage from "./writings";
 import WritingPage from "./writings/writing";
+import AddWritingPage from "./writings/add";
 import PoetriesPage from "./poetry";
 import PoetryPage from "./poetry/poetryPage";
+import AddPoetryPage from "./poetry/add";
 import PeriodicalsPage from "./periodicals";
 import PeriodicalPage from "./periodicals/periodical";
 import EditPeriodicalPage from "./periodicals/edit";
@@ -64,8 +66,10 @@ const Pages = {
     EditCategoryPage,
     WritingsPage,
     WritingPage,
+    AddWritingPage,
     PoetriesPage,
     PoetryPage,
+    AddPoetryPage,
     PeriodicalsPage,
     PeriodicalPage,
     EditPeriodicalPage,

@@ -7,18 +7,16 @@ import {
     Popover,
     Group,
     UnstyledButton,
+    Anchor,
     Text,
-    SimpleGrid,
     ThemeIcon,
-    Divider,
+    SimpleGrid,
     Collapse,
     Button,
-    Center,
     NavLink,
     Badge,
     Space,
     Stack,
-    Tooltip,
 } from '@mantine/core';
 
 import { useDisclosure } from '@mantine/hooks';
@@ -38,6 +36,26 @@ const CategoriesMenu = ({ library, title, icon, className, target, allLabel, ext
     const [linksOpened, { toggle: toggleLinks }] = useDisclosure(false);
     const { data: categories, isFetching, error }
         = useGetCategoriesQuery({ libraryId: library.id }, { skip: library == null });
+
+    const categoryItems = categories?.data?.map ? categories.data.filter(i => countFunc(i) > 0).map((item) => (
+        <UnstyledButton
+            key={item.id}
+            component={Link}
+            to={`/libraries/${library.id}/${target}?category=${item.id}`}
+            className={classes.categoryItem}
+            onClick={onClick}
+        >
+            <Group gap="xs" wrap="nowrap" style={{ overflow: 'hidden' }}>
+                <IconCategory height={16} />
+                <Text size="sm" fw={500} truncate>
+                    {item.name}
+                </Text>
+            </Group>
+            <Badge size="sm" color="accent" circle className={classes.categoryItemIcon}>
+                {countFunc(item)}
+            </Badge>
+        </UnstyledButton>
+    )) : [];
 
     const categoriesList = categories?.data?.map ? categories.data.filter(i => countFunc(i) > 0).map((item) => (
         <NavLink
@@ -61,31 +79,27 @@ const CategoriesMenu = ({ library, title, icon, className, target, allLabel, ext
 
     if (!library) return null;
 
-    const emptyPlaceholder = (<Stack>
-        <Center>
-            <Text c="dimmed">{t('categories.empty.title')}</Text>
-        </Center>
-        <Center>
-            <Text component={Link} to={`/libraries/${library.id}/${target}`} fz="sm" onClick={onClick}>
-                {allLabel}
-            </Text>
-        </Center>
-    </Stack>);
+    const emptyPlaceholder = (
+        <Stack align="center" gap={4} py="md">
+            <ThemeIcon size={40} radius="xl" variant="light" color="gray">
+                <IconCategory height={20} />
+            </ThemeIcon>
+            <Text c="dimmed" size="sm">{t('categories.empty.title')}</Text>
+        </Stack>
+    );
 
     return (
         <>
-            <Popover width={600} position="bottom" radius="md" shadow="md" disabled={isFetching} withinPortal visibleFrom="sm"
+            <Popover width={480} position="bottom-start" radius="md" shadow="md" disabled={isFetching} withinPortal visibleFrom="sm"
                 className={className} opened={opened} onChange={(value) => (value ? openPopover() : closePopover())}>
-                <Tooltip label={title}>
-                    <Popover.Target>
-                        <UnstyledButton className={classes.link} onClick={togglePopover}>
-                            {icon}
-                            <IconChevronDown />
-                        </UnstyledButton >
-                    </Popover.Target>
-                </Tooltip>
+                <Popover.Target>
+                    <UnstyledButton className={classes.link} onClick={togglePopover} aria-expanded={opened}>
+                        {title}
+                        <IconChevronDown height={14} />
+                    </UnstyledButton >
+                </Popover.Target>
 
-                <Popover.Dropdown style={{ overflow: 'hidden' }} onClick={closePopover}>
+                <Popover.Dropdown onClick={closePopover}>
                     <If condition={error}>
                         <>
                             <Text c="dimmed">{t('categories.errors.loading.subTitle')}</Text>
@@ -94,20 +108,18 @@ const CategoriesMenu = ({ library, title, icon, className, target, allLabel, ext
                     </If>
                     <If condition={!error}>
                         <>
-                            <Group justify="space-between" px="md">
-                                <Text fw={500}>{t('header.categories')}</Text>
-                                <Text component={Link} to={`/libraries/${library.id}/${target}`} fz="sm" onClick={onClick}>
+                            <Group justify="space-between" mb="sm">
+                                <Text fw={600}>{t('header.categories')}</Text>
+                                <Anchor component={Link} to={`/libraries/${library.id}/${target}`} size="sm" onClick={onClick}>
                                     {allLabel}
-                                </Text>
+                                </Anchor>
                             </Group>
 
-                            <Divider my="sm" />
-
-                            <If condition={categoriesList.length > 0} elseChildren={
+                            <If condition={categoryItems.length > 0} elseChildren={
                                 emptyPlaceholder
                             }>
-                                <SimpleGrid cols={2} spacing={0}>
-                                    {categoriesList}
+                                <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="xs">
+                                    {categoryItems}
                                 </SimpleGrid>
                             </If>
                             <If condition={extraLink}>
@@ -135,20 +147,20 @@ const CategoriesMenu = ({ library, title, icon, className, target, allLabel, ext
                 </>
             </UnstyledButton>
             <Collapse in={linksOpened} hiddenFrom="sm">
+                <NavLink
+                    key={`all-${target}`}
+                    className={classes.subLink}
+                    style={{ '--nl-hover': 'transparent' }}
+                    component={Link}
+                    to={`/libraries/${library.id}/${target}`}
+                    label={allLabel}
+                    onClick={onClick}
+                    leftSection={<ThemeIcon size={34} variant="default" radius="md">
+                        <IconCategory height={22} />
+                    </ThemeIcon>}
+                />
                 <If condition={categoriesList && categoriesList.length > 0}
                     elseChildren={emptyPlaceholder}>
-                    <NavLink
-                        key={`all-${target}`}
-                        className={classes.subLink}
-                        style={{ '--nl-hover': 'transparent' }}
-                        component={Link}
-                        to={`/libraries/${library.id}/${target}`}
-                        label={allLabel}
-                        onClick={onClick}
-                        leftSection={<ThemeIcon size={34} variant="default" radius="md">
-                            <IconCategory height={22} />
-                        </ThemeIcon>}
-                    />
                     {categoriesList}
                 </If>
             </Collapse>

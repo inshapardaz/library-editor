@@ -36,6 +36,7 @@ const en = {
             solarised: "Solarised",
         },
         urduFont: "Urdu font",
+        language: "Switch language",
         nastaleeq: "Nastaleeq",
         naskh: "Naskh",
     },

@@ -60,6 +60,7 @@ const ur = {
             solarised: "مہتابی",
         },
         urduFont: "اردو فونٹ",
+        language: "زبان تبدیل کریں",
         nastaleeq: "نستعلیق",
         naskh: "نسخ",
     },
