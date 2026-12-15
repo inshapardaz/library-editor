@@ -23,6 +23,14 @@
   color: var(--nw-chrome-fg);
 }
 
+/* Bordered-square controls (appearance/language) sit transparent on the bar, outlined in its
+   soft text colour, matching main-site's footer. */
+.inner :global(.mantine-ActionIcon-root[data-variant='default']) {
+  --ai-bg: transparent;
+  background: transparent;
+  --ai-bd: rem(1px) solid var(--nw-chrome-fg-soft);
+}
+
 .inner :global(.mantine-Anchor-root) {
   color: var(--nw-chrome-fg-soft);
 
