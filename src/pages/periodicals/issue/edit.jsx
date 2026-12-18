@@ -156,7 +156,7 @@ const EditIssuePage = () => {
         if (isEditing) {
             updateIssue({ issue, payload: issue })
                 .unwrap()
-                .then(() => uploadImage(periodicalId, issue.volumeNumber, issue.issueNumber))
+                .then(() => uploadImage(issue.volumeNumber, issue.issueNumber))
                 .then(() => success({ message: t("issue.actions.edit.success") }))
                 .then(() => navigate(`/libraries/${libraryId}/periodicals/${periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}`))
                 .catch(() => error({ message: t("issue.actions.edit.error") }));

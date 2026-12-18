@@ -29,7 +29,7 @@
     color: var(--reader-theme-grey-foreground);
 }
 
-.pageBackgound {
+.pageBackground {
     background-color: var(--page-background);
 
     @mixin where-dark {

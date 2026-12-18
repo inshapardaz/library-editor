@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 
 // 3rd party libraries
-import { Group, Select } from '@mantine/core';
+import { Combobox, Group, Input, InputBase, useCombobox } from '@mantine/core';
 
 // Local Imports
 import { BookStatus } from '@/models';
@@ -16,7 +16,7 @@ const StatusIcon = {
     Published: <IconPublished />,
 }
 
-const PublishStatusSelect = ({ t, defaultValue, onChange, ...props }) => {
+const PublishStatusSelect = ({ t, defaultValue, placeholder, disabled, onChange, ...props }) => {
 
     const statuses = [
         { value: BookStatus.AvailableForTyping, label: t('bookStatus.AvailableForTyping') },
@@ -26,26 +26,66 @@ const PublishStatusSelect = ({ t, defaultValue, onChange, ...props }) => {
         { value: BookStatus.Published, label: t('bookStatus.Published') },
     ];
 
-    const renderSelectOption = ({ option, checked }) => (
-        <Group flex="1" gap="xs">
-            {StatusIcon[option.value]}
-            {option.label}
-            {checked && <IconTick style={{ marginInlineStart: 'auto' }} />}
-        </Group>
-    );
+    const combobox = useCombobox({
+        onDropdownClose: () => combobox.resetSelectedOption(),
+        onDropdownOpen: (eventSource) => {
+            if (eventSource === 'keyboard') {
+                combobox.selectActiveOption();
+            } else {
+                combobox.updateSelectedOptionIndex('active');
+            }
+        },
+    });
 
-    return (<Select {...props}
-        allowDeselect={false}
-        defaultValue={defaultValue}
-        data={statuses}
-        onChange={val => onChange && onChange(val)}
-        renderOption={renderSelectOption}>
-    </Select >);
+    const options = statuses.map((item) => (
+        <Combobox.Option value={item.value} key={item.value} active={item.value === defaultValue}>
+            <Group gap="xs" flex="1">
+                {StatusIcon[item.value]}
+                <span>{item.label}</span>
+                {item.value === defaultValue && <IconTick size={12} style={{ marginInlineStart: 'auto' }} />}
+            </Group>
+        </Combobox.Option>
+    ));
+
+    return (
+        <Combobox {...props}
+            disabled={disabled}
+            store={combobox}
+            withinPortal={true}
+            onOptionSubmit={(val) => {
+                onChange && onChange(val);
+                combobox.updateSelectedOptionIndex('active');
+                combobox.closeDropdown();
+            }}
+        >
+            <Combobox.Target targetType="button">
+                <InputBase
+                    disabled={disabled}
+                    component="button"
+                    type="button"
+                    pointer
+                    rightSection={<Combobox.Chevron />}
+                    rightSectionPointerEvents="none"
+                    onClick={() => combobox.toggleDropdown()}
+                >
+                    {defaultValue
+                        ? <Group gap="xs">{StatusIcon[defaultValue]}<span>{statuses.find(x => x.value == defaultValue)?.label}</span></Group>
+                        : <Input.Placeholder>{placeholder}</Input.Placeholder>}
+                </InputBase>
+            </Combobox.Target>
+
+            <Combobox.Dropdown>
+                <Combobox.Options>{options}</Combobox.Options>
+            </Combobox.Dropdown>
+        </Combobox>
+    );
 };
 
 PublishStatusSelect.propTypes = {
     t: PropTypes.any,
     defaultValue: PropTypes.string,
+    placeholder: PropTypes.string,
+    disabled: PropTypes.bool,
     onChange: PropTypes.func
 };
 

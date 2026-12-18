@@ -41,9 +41,16 @@ const IssueArticleListItem = ({ t, libraryId, periodicalId, issue, article, inde
                     <Text pr="md" className={classes.symbol}>{article.sequenceNumber}</Text>
                     <Group mt="md" className={classes.details}>
                         <Stack gap="sm">
-                            <Text component={Link} to={`/libraries/${libraryId}/periodicals/${periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/articles/${article.sequenceNumber}/contents/edit`}>
-                                {article.title}
-                            </Text>
+                            <Group gap="xs">
+                                <Text component={Link} to={`/libraries/${libraryId}/periodicals/${periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/articles/${article.sequenceNumber}/contents/edit`}>
+                                    {article.title}
+                                </Text>
+                                <If condition={article.authors && article.authors.length > 0}>
+                                    <Text c="dimmed" size="sm">
+                                        {article.authors?.map(a => a.name).join(', ')}
+                                    </Text>
+                                </If>
+                            </Group>
                             <Group>
                                 <Text c="dimmed" size="sm">
                                     {t(`editingStatus.${article.status}`)}
@@ -123,6 +130,10 @@ IssueArticleListItem.propTypes = {
         writerAccountName: PropTypes.string,
         reviewerAccountId: PropTypes.number,
         reviewerAccountName: PropTypes.string,
+        authors: PropTypes.arrayOf(PropTypes.shape({
+            id: PropTypes.number,
+            name: PropTypes.string
+        })),
         categories: PropTypes.arrayOf(PropTypes.shape({
             id: PropTypes.number,
             name: PropTypes.string

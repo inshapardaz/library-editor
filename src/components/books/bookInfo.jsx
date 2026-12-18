@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from 'react-router-dom';
+import { useDisclosure } from '@mantine/hooks';
 
 // UI Library Imports
 import { Stack, Button, Divider, Progress, Group, Text, Tooltip } from "@mantine/core";
@@ -25,17 +26,22 @@ import { getBookStatusText, BookStatusIcon } from './bookStatusIcon';
 import { getStatusColor } from '@/models/editingStatus';
 import EditingStatusIcon from '@/components/editingStatusIcon';
 import BookDeleteButton from './bookDeleteButton';
+import EpubViewerModal from '@/components/files/epubViewerModal';
+import isEpubFile from '@/components/files/isEpubFile';
 
 //------------------------------------------------------
 
 const BookInfo = ({ libraryId, book }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const [epubOpened, { open: openEpub, close: closeEpub }] = useDisclosure(false);
 
 
     if (!book) {
         return null;
     }
+
+    const epubContent = book.contents?.find(isEpubFile);
 
     return (<Stack>
         <IconText size="sm" icon={<BookStatusIcon status={book.status} height={24} style={{ color: 'var(--ink-soft)' }} />} text={getBookStatusText({ status: book.status, t })} />
@@ -65,6 +71,17 @@ const BookInfo = ({ libraryId, book }) => {
 
         <If condition={book.pageCount > 0}>
             <Button fullWidth variant='outline' leftSection={<IconReaderImage />} component={Link} to={`/libraries/${libraryId}/books/${book.id}/read`}>{t('book.actions.read.title')}</Button>
+        </If>
+
+        <If condition={!book.chapterCount && !book.pageCount && epubContent != null}>
+            <Button fullWidth leftSection={<IconReaderText />} onClick={openEpub}>{t('book.actions.read.title')}</Button>
+            <EpubViewerModal
+                opened={epubOpened}
+                onClose={closeEpub}
+                fileUrl={epubContent?.links?.download}
+                fileName={epubContent?.fileName}
+                errorMessage={t('book.actions.viewFile.error')}
+            />
         </If>
 
         <Divider />
@@ -117,6 +134,9 @@ BookInfo.propTypes = {
             fileName: PropTypes.string,
             mimeType: PropTypes.string,
             language: PropTypes.string,
+            links: PropTypes.shape({
+                download: PropTypes.string,
+            }),
         })),
         links: PropTypes.shape({
             update: PropTypes.string,

@@ -34,7 +34,6 @@ const IssueArticleEditForm = ({ libraryId, issue, article, children }) => {
 
         validate: {
             title: isNotEmpty(t("issueArticle.title.required")),
-            authors: value => value.length < 1 ? (t("issueArticle.authors.required")) : null
         },
     });
 
@@ -79,7 +78,7 @@ const IssueArticleEditForm = ({ libraryId, issue, article, children }) => {
                     {...form.getInputProps('title')}
                 />
 
-                <AuthorsSelect t={t} libraryId={libraryId}
+                <AuthorsSelect t={t} libraryId={libraryId} showAdd
                     label={t("issueArticle.authors.label")}
                     placeholder={t("issueArticle.authors.placeholder")}
                     {...form.getInputProps('authors')} />
