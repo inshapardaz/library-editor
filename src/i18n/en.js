@@ -1624,6 +1624,9 @@ const en = {
                 success: "Sequence of articles has been updated.",
                 error: "Error updating sequence of articles.",
             },
+            add: {
+                label: "Add new article",
+            },
         },
     },
     issueArticle: {

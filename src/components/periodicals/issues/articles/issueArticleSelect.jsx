@@ -42,14 +42,23 @@ const IssueArticleSelect = ({ t, libraryId, periodicalId,
 
     const data = useMemo(() => articles?.data ? articles.data : [], [articles]);
 
+    // The API always returns every article for the issue (no server-side search), so filter here.
+    const filteredData = useMemo(() => {
+        const search = value?.trim().toLowerCase();
+        if (!search) {
+            return data;
+        }
+        return data.filter(article => article.title?.toLowerCase().includes(search));
+    }, [data, value]);
+
     const options = useMemo(() => {
-        return data
+        return filteredData
             .map((article) => (
                 <Combobox.Option value={article.id} key={article.id}>
                     <span>{article.title}</span>
                 </Combobox.Option>
             ));
-    }, [data]);
+    }, [filteredData]);
 
     //-------------------------------------------------
 

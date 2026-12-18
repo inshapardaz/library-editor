@@ -12,9 +12,15 @@ const normalizeDate = (value) => dayjs(value);
 //-------------------------------------
 const IssueDatePicker = ({ frequency, defaultValue, onChange, ...props }) => {
     if (frequency == PeriodicalFrequency.Annually) {
-        return <YearPickerInput {...props} maxDate={new Date()} />
+        return <YearPickerInput {...props} maxDate={new Date()}
+            value={normalizeDate(defaultValue)}
+            onChange={onChange}
+        />
     } else if (frequency == PeriodicalFrequency.Quarterly) {
-        return (<DatePickerInput  {...props} maxDate={new Date()} />);
+        return (<DatePickerInput  {...props} maxDate={new Date()}
+            value={normalizeDate(defaultValue)}
+            onChange={onChange}
+        />);
     }
     else if (frequency == PeriodicalFrequency.Monthly) {
         return <MonthPickerInput {...props} maxDate={new Date()}
@@ -23,17 +29,28 @@ const IssueDatePicker = ({ frequency, defaultValue, onChange, ...props }) => {
         />
     }
     else if (frequency == PeriodicalFrequency.Fortnightly) {
-        return (<DatePickerInput  {...props} maxDate={new Date()} />);
+        return (<DatePickerInput  {...props} maxDate={new Date()}
+            value={normalizeDate(defaultValue)}
+            onChange={onChange}
+        />);
     }
     else if (frequency == PeriodicalFrequency.Weekly) {
-        return (<DatePickerInput  {...props} maxDate={new Date()} />);
+        return (<DatePickerInput  {...props} maxDate={new Date()}
+            value={normalizeDate(defaultValue)}
+            onChange={onChange}
+        />);
     }
     else if (frequency == PeriodicalFrequency.Daily) {
-        return <DatePickerInput {...props} maxDate={new Date()} />
+        return <DatePickerInput {...props} maxDate={new Date()}
+            value={normalizeDate(defaultValue)}
+            onChange={onChange}
+        />
     }
 
     return (<DatePickerInput  {...props}
         maxDate={new Date()}
+        value={normalizeDate(defaultValue)}
+        onChange={onChange}
     />);
 }
 

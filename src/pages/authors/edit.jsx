@@ -57,12 +57,12 @@ const AuthorForm = ({ author = null, onSubmit, onCancel }) => {
         initialValues: {
             name: '',
             description: '',
-            type: AuthorTypes.Writer
+            authorType: AuthorTypes.Writer
         },
 
         validate: {
             name: isNotEmpty(t("author.name.required")),
-            type: isNotEmpty(t("author.type.required")),
+            authorType: isNotEmpty(t("author.type.required")),
         },
     });
 
@@ -86,8 +86,9 @@ const AuthorForm = ({ author = null, onSubmit, onCancel }) => {
                 {...form.getInputProps('description')} />
 
             <AuthorTypeSelect t={t}
+                key={form.key('authorType')}
                 label={t("author.type.label")}
-                {...form.getInputProps('type')}
+                {...form.getInputProps('authorType')}
             />
 
             <Group justify="flex-end" mt="md">
@@ -105,7 +106,7 @@ AuthorForm.propTypes = {
         id: PropTypes.number,
         name: PropTypes.string,
         description: PropTypes.string,
-        type: PropTypes.string,
+        authorType: PropTypes.string,
         links: PropTypes.shape({
             image: PropTypes.string
         })
