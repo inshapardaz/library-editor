@@ -44,9 +44,3 @@
     margin-top: var(--mantine-spacing-md);
   }
 }
-
-.appearance {
-  @media (max-width: $mantine-breakpoint-xs) {
-    margin-top: var(--mantine-spacing-md);
-  }
-}

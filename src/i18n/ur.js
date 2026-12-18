@@ -61,8 +61,12 @@ const ur = {
         },
         urduFont: "اردو فونٹ",
         language: "زبان تبدیل کریں",
+        languageTitle: "زبان",
         nastaleeq: "نستعلیق",
         naskh: "نسخ",
+    },
+    settings: {
+        title: "ترتیبات",
     },
     footer: {
         copyrights: "نوشتہ۔ تمام حقوق محفوظ ہیں",

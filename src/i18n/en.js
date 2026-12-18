@@ -37,8 +37,12 @@ const en = {
         },
         urduFont: "Urdu font",
         language: "Switch language",
+        languageTitle: "Language",
         nastaleeq: "Nastaleeq",
         naskh: "Naskh",
+    },
+    settings: {
+        title: "Settings",
     },
     footer: {
         copyrights: "Copyrights Nawishta. All rights reserved.",

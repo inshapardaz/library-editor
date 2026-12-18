@@ -60,7 +60,10 @@ export const createAppTheme = (variant = DEFAULT_THEME) => createTheme({
         Badge: Badge.extend({ defaultProps: { radius: 'xl' } }),
         Chip: Chip.extend({ defaultProps: { radius: 'xl' } }),
         Pagination: Pagination.extend({ defaultProps: { radius: 'xl' } }),
-        Tabs: Tabs.extend({ defaultProps: { color: 'accent' } }),
+        // The underline/outline border is hardcoded to Mantine's own gray scale (keyed off
+        // light/dark colour scheme only), same issue as Divider below - point it at the theme's
+        // own line colour instead so it matches every theme, not just the two Mantine knows about.
+        Tabs: Tabs.extend({ defaultProps: { color: 'accent' }, styles: { root: { '--tab-border-color': 'var(--nw-line)' } } }),
         Menu: Menu.extend({ styles: { dropdown: { backgroundColor: 'var(--paper-card)', borderColor: 'var(--nw-line)' } } }),
         Popover: Popover.extend({ styles: { dropdown: { backgroundColor: 'var(--paper-card)', borderColor: 'var(--nw-line)' } } }),
         Divider: Divider.extend({ styles: { root: { borderColor: 'var(--nw-line)' } } }),
