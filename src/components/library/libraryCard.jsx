@@ -9,6 +9,7 @@ import { Badge, Box, Card, Center, Group, Text, Tooltip } from '@mantine/core';
 import { IconLibrary, IconLanguage, IconLibraryEditor } from '@/components/icons';
 import IconText from '@/components/iconText';
 import If from '@/components/if';
+import Img from '@/components/img';
 import LibraryDeleteButton from './libraryDeleteButton';
 //-------------------------------------
 
@@ -26,8 +27,9 @@ const LibraryCard = ({ library }) => {
     return (<Card padding="lg" h="100%" shadow="xs">
         <Group justify="space-between" align="flex-start" wrap="nowrap" mb="sm">
             <Group wrap="nowrap" align="flex-start" gap="md" style={{ minWidth: 0 }}>
-                <Center w={44} h={44} style={{ flexShrink: 0, borderRadius: 'var(--mantine-radius-md)', background: 'var(--paper-deep)' }}>
-                    <IconLibrary height={24} style={{ color: 'var(--ink-soft)' }} />
+                <Center w={44} h={44} style={{ flexShrink: 0, overflow: 'hidden', borderRadius: 'var(--mantine-radius-md)', background: 'var(--paper-deep)' }}>
+                    <Img w={44} h={44} src={library.links?.image} style={{ objectFit: 'cover' }}
+                        fallback={<IconLibrary height={24} style={{ color: 'var(--ink-soft)' }} />} />
                 </Center>
                 <Box style={{ minWidth: 0 }}>
                     <Text component={Link} to={`/libraries/${library.id}`} fw={600} fz="lg" lineClamp={2}>{library.name}</Text>
@@ -88,6 +90,7 @@ LibraryCard.propTypes = {
         authorCount: PropTypes.number,
         seriesCount: PropTypes.number,
         links: PropTypes.shape({
+            image: PropTypes.string,
             update: PropTypes.string,
             delete: PropTypes.string
         })

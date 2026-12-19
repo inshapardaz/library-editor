@@ -10,6 +10,7 @@ import { Badge, Box, Divider, Group, Paper, Stack, Text, Tooltip } from '@mantin
 import { IconLibrary, IconLanguage, IconLibraryEditor } from '@/components/icons';
 import IconText from '@/components/iconText';
 import If from '@/components/if';
+import Img from '@/components/img';
 import LibraryDeleteButton from './libraryDeleteButton';
 import shared from './libraryListItem.module.css';
 //-------------------------------------
@@ -42,9 +43,12 @@ const LibraryListItem = ({ library }) => {
         <Paper withBorder radius="md" className={shared.item}>
             <Group gap="md" wrap="nowrap" align="stretch" className={shared.row}>
                 <div className={shared.cover}>
-                    <div className={shared.coverFallback}>
-                        <IconLibrary width={40} style={{ color: 'var(--ink-soft)' }} />
-                    </div>
+                    <Img w="100%" h="100%" style={{ objectFit: 'cover' }} src={library.links?.image}
+                        fallback={
+                            <div className={shared.coverFallback}>
+                                <IconLibrary width={40} style={{ color: 'var(--ink-soft)' }} />
+                            </div>
+                        } />
                 </div>
                 <Stack gap={6} py="md" style={{ flex: 1, minWidth: 0 }}>
                     <Group gap="xs" wrap="nowrap" justify="flex-start">
@@ -101,6 +105,7 @@ LibraryListItem.propTypes = {
         authorCount: PropTypes.number,
         seriesCount: PropTypes.number,
         links: PropTypes.shape({
+            image: PropTypes.string,
             update: PropTypes.string,
             delete: PropTypes.string
         })
