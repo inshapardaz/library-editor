@@ -82,6 +82,7 @@ const ur = {
         save: "تبدیلی محفوظ کریں",
         edit: "تدوین",
         delete: "حذف کیجئے",
+        view: "دیکھیں",
         cancel: "اخراج",
         ok: "ٹھیک ہے",
         resizeImage: "تصویر کی تدوین",
@@ -275,6 +276,14 @@ const ur = {
         isPublic: "عوامی کتب خانہ",
         bookCount_one: "ایک کتاب",
         bookCount_other: "{{count}} کتاب",
+        authorCount_one: "ایک مصنف",
+        authorCount_other: "{{count}} مصنفین",
+        seriesCount_one: "ایک سلسلہ",
+        seriesCount_other: "{{count}} سلسلے",
+        visibility: {
+            public: "عوامی",
+            members: "صرف ارکان",
+        },
         email: {
             label: "کتاب خانہ منتظم کا ای میل",
             placeholder: "منتظم کا ای میل داخل کریں",

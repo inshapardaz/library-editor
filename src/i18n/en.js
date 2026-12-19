@@ -58,6 +58,7 @@ const en = {
         save: "Save",
         edit: "Edit",
         delete: "Delete",
+        view: "View",
         cancel: "Cancel",
         ok: "OK",
         resizeImage: "Resize Image",
@@ -273,6 +274,14 @@ const en = {
         loadingError: "Unable to load library",
         bookCount_one: "1 book",
         bookCount_other: "{{count}} books",
+        authorCount_one: "1 author",
+        authorCount_other: "{{count}} authors",
+        seriesCount_one: "1 series",
+        seriesCount_other: "{{count}} series",
+        visibility: {
+            public: "Public",
+            members: "Members Only",
+        },
         email: {
             label: "Owner Email",
             placeholder: "Email of owner",

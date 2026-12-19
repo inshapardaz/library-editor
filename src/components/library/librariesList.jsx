@@ -16,7 +16,8 @@ const LibrariesList = ({
     sortDirection,
     pageNumber,
     pageSize,
-    showSearch
+    showSearch,
+    showTitle = true
 }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -31,13 +32,14 @@ const LibrariesList = ({
     });
 
     return <DataView
-        title={t('header.libraries')}
+        title={showTitle ? t('header.libraries') : null}
         emptyText={t('libraries.empty')}
         dataSource={libraries}
         isFetching={isFetching}
         isError={isError}
         showViewToggle={true}
         viewToggleKey='library-list-view'
+        cols={{ base: 1, sm: 2, md: 3 }}
         cardRender={library => (<LibraryCard library={library} key={library.id} />)}
         listItemRender={library => (<LibraryListItem library={library} key={library.id} />)}
         onReload={refetch}
@@ -61,7 +63,8 @@ LibrariesList.propTypes = {
     pageNumber: PropTypes.number,
     pageSize: PropTypes.number,
     showSearch: PropTypes.bool,
-    showMore: PropTypes.bool
+    showMore: PropTypes.bool,
+    showTitle: PropTypes.bool
 }
 
 export default LibrariesList;

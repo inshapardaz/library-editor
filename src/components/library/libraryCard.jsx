@@ -3,77 +3,78 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { Card, Center, Divider, Group, Text, Tooltip } from '@mantine/core';
+import { Badge, Box, Card, Center, Group, Text, Tooltip } from '@mantine/core';
 
 // Local Imports
-import classes from './libraryCard.module.css';
-import { IconWorld } from '@/components/icons';
-import { IconLibrary, IconLibraryEditor } from '@/components/icons';
+import { IconLibrary, IconLanguage, IconLibraryEditor } from '@/components/icons';
 import IconText from '@/components/iconText';
 import If from '@/components/if';
-import Img from '@/components/img';
 import LibraryDeleteButton from './libraryDeleteButton';
 //-------------------------------------
 
+// Same card shape as library-ui's browse page: an icon tile, name + language, a public/members
+// badge, a short description and the counts the API reports, ending in a View button - with the
+// edit/delete actions this authoring app needs added alongside it.
 const LibraryCard = ({ library }) => {
     const { t } = useTranslation();
+    const counts = [
+        ['bookCount', 'library.bookCount'],
+        ['authorCount', 'library.authorCount'],
+        ['seriesCount', 'library.seriesCount'],
+    ].filter(([field]) => typeof library[field] === 'number');
 
-    const icon = <Center> <IconLibrary height={200} style={{ color: 'var(--ink-soft)' }} /></Center>;
-
-    return (<Card shadow="sm" padding="lg" radius="md" withBorder>
-        <Card.Section>
-            <Img
-                src={library.links?.image}
-                h={200}
-                radius="md"
-                fallback={icon}
-            />
-        </Card.Section>
-
-        <Group justify="space-between" mt="md" mb="xs">
-            <Text component={Link} to={`/libraries/${library.id}`} truncate="end" fw={500}>{library.name}</Text>
-        </Group>
-
-        <Group justify="space-between" gap="xs">
-
-            <Group gap="lg">
-                <Center>
-                    <IconWorld
-                        height={16}
-                        stroke={1.5}
-                        style={{ color: 'var(--ink-soft)' }}
-                    />
-                    <Text size="sm" className={classes.bodyText}>
-                        {t(`languages.${library.language}`)}
-                    </Text>
+    return (<Card padding="lg" h="100%" shadow="xs">
+        <Group justify="space-between" align="flex-start" wrap="nowrap" mb="sm">
+            <Group wrap="nowrap" align="flex-start" gap="md" style={{ minWidth: 0 }}>
+                <Center w={44} h={44} style={{ flexShrink: 0, borderRadius: 'var(--mantine-radius-md)', background: 'var(--paper-deep)' }}>
+                    <IconLibrary height={24} style={{ color: 'var(--ink-soft)' }} />
                 </Center>
+                <Box style={{ minWidth: 0 }}>
+                    <Text component={Link} to={`/libraries/${library.id}`} fw={600} fz="lg" lineClamp={2}>{library.name}</Text>
+                    {library.language && (
+                        <Group gap={4} wrap="nowrap">
+                            <IconLanguage height={14} style={{ color: 'var(--ink-soft)' }} />
+                            <Text size="sm" c="dimmed">{t(`languages.${library.language}`)}</Text>
+                        </Group>
+                    )}
+                </Box>
             </Group>
+            <Badge variant={library.public ? 'light' : 'filled'} color={library.public ? 'accent' : 'gray'} style={{ flexShrink: 0 }}>
+                {library.public ? t('library.visibility.public') : t('library.visibility.members')}
+            </Badge>
         </Group>
 
-        <If condition={library?.description} elseChildren={<Text size="sm" fs="italic" c="dimmed" lineClamp={1}>
-            {t('library.noDescription')}
-        </Text>}>
+        <If condition={library?.description} elseChildren={
+            <Text size="sm" fs="italic" c="dimmed" lineClamp={2} mb="sm">{t('library.noDescription')}</Text>
+        }>
             <Tooltip label={library.description} withArrow>
-                <Text size="sm" c="dimmed" lineClamp={1}>
-                    {library.description}
-                </Text>
+                <Text size="sm" c="dimmed" lineClamp={2} mb="sm">{library.description}</Text>
             </Tooltip>
         </If>
-        <Group mt="md">
-            <If condition={library.links.update}>
-                <IconText
-                    tooltip={t('actions.edit')}
-                    link={`/libraries/${library.id}/edit`}
-                    icon={<IconLibraryEditor height={16} style={{ color: 'var(--ink-soft)' }} />} />
-            </If>
-            <If condition={library.links.delete != null}>
-                <>
-                    <Divider orientation="vertical" />
+
+        <If condition={counts.length > 0}>
+            <Group gap="md" mb="md">
+                {counts.map(([field, key]) => (
+                    <Text key={field} size="sm">{t(key, { count: library[field] })}</Text>
+                ))}
+            </Group>
+        </If>
+
+        <Group justify="space-between" mt="auto">
+            <Group gap="xs">
+                <If condition={library.links.update}>
+                    <IconText
+                        tooltip={t('actions.edit')}
+                        link={`/libraries/${library.id}/edit`}
+                        icon={<IconLibraryEditor height={16} style={{ color: 'var(--ink-soft)' }} />} />
+                </If>
+                <If condition={library.links.delete != null}>
                     <LibraryDeleteButton library={library} t={t} />
-                </>
-            </If>
+                </If>
+            </Group>
+            <Text component={Link} to={`/libraries/${library.id}`} size="sm" fw={500} c="accent">{t('actions.view')}</Text>
         </Group>
-    </Card >)
+    </Card>)
 }
 
 LibraryCard.propTypes = {
@@ -82,8 +83,11 @@ LibraryCard.propTypes = {
         name: PropTypes.string,
         description: PropTypes.string,
         language: PropTypes.string,
+        public: PropTypes.bool,
+        bookCount: PropTypes.number,
+        authorCount: PropTypes.number,
+        seriesCount: PropTypes.number,
         links: PropTypes.shape({
-            image: PropTypes.string,
             update: PropTypes.string,
             delete: PropTypes.string
         })

@@ -1,14 +1,19 @@
-// import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Link, useSearchParams } from "react-router-dom";
+
+// Ui Library Imports
+import { Button, Card, Container } from "@mantine/core";
 
 // Local Import
 import { SortDirection } from "@/models";
 import LibrariesList from "@/components/library/librariesList";
-import { Container } from "@mantine/core";
+import PageHeader from "@/components/pageHeader";
+import IconNames from "@/components/iconNames";
+import { IconAdd } from "@/components/icons";
 
 // -----------------------------------------
 const LibraryHomePage = () => {
-    // const { t } = useTranslation();
+    const { t } = useTranslation();
     const [searchParams] = useSearchParams();
     const query = searchParams.get("query");
     const sortBy = searchParams.get("sortBy") ?? "name";
@@ -18,13 +23,22 @@ const LibraryHomePage = () => {
 
     return (
         <Container fluid mt="sm">
-            <LibrariesList
-                query={query}
-                sortBy={sortBy}
-                sortDirection={sortDirection}
-                pageNumber={pageNumber}
-                pageSize={pageSize}
-                showSearch />
+            <PageHeader
+                title={t('header.libraries')}
+                defaultIcon={IconNames.Library}
+                actions={[
+                    (<Button key="library-add" component={Link} to="/libraries/add" variant='default' leftSection={<IconAdd />}>{t('library.actions.add.title')}</Button>)
+                ]} />
+            <Card withBorder>
+                <LibrariesList
+                    query={query}
+                    sortBy={sortBy}
+                    sortDirection={sortDirection}
+                    pageNumber={pageNumber}
+                    pageSize={pageSize}
+                    showSearch
+                    showTitle={false} />
+            </Card>
         </Container>
     )
 }
