@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { Badge, Card, Center, Group, Text, Tooltip } from '@mantine/core';
+import { Badge, Button, Card, Center, Group, Stack, Text, Tooltip } from '@mantine/core';
 
 // Local Imports
 import { IconLibrary, IconLanguage, IconLibraryEditor } from '@/components/icons';
@@ -13,56 +13,41 @@ import Img from '@/components/img';
 import LibraryDeleteButton from './libraryDeleteButton';
 //-------------------------------------
 
-// Same card shape as library-ui's browse page: an icon tile, name + language, a public/members
-// badge, a short description and the counts the API reports, ending in a View button - with the
-// edit/delete actions this authoring app needs added alongside it.
+// A compact card: badge on one side, a small icon tile next to the name on the other, language
+// underneath, an optional short description, then the edit/delete actions and an "Open library"
+// pill button.
 const LibraryCard = ({ library }) => {
     const { t } = useTranslation();
-    const counts = [
-        ['bookCount', 'library.bookCount'],
-        ['authorCount', 'library.authorCount'],
-        ['seriesCount', 'library.seriesCount'],
-    ].filter(([field]) => typeof library[field] === 'number');
 
-    return (<Card padding="lg" h="100%" shadow="xs">
-        <Card.Section mb="sm">
-            <Center h={140} style={{ background: 'var(--paper-deep)' }}>
-                <Img w="100%" h={140} src={library.links?.image} style={{ objectFit: 'cover' }}
-                    fallback={<IconLibrary height={48} style={{ color: 'var(--ink-soft)' }} />} />
-            </Center>
-        </Card.Section>
-
-        <Group justify="space-between" align="flex-start" wrap="nowrap" mb="sm">
-            <Text component={Link} to={`/libraries/${library.id}`} fw={600} fz="lg" lineClamp={2} style={{ minWidth: 0 }}>{library.name}</Text>
+    return (<Card padding="md" radius="md" shadow="xs" h="100%" style={{ display: 'flex', flexDirection: 'column' }}>
+        <Group justify="space-between" align="flex-start" wrap="nowrap">
+            <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
+                <Center w={48} h={48} style={{ flexShrink: 0, overflow: 'hidden', borderRadius: 'var(--mantine-radius-md)', background: 'var(--paper-deep)' }}>
+                    <Img w={48} h={48} src={library.links?.image} style={{ objectFit: 'cover' }}
+                        fallback={<IconLibrary height={24} style={{ color: 'var(--ink-soft)' }} />} />
+                </Center>
+                <Stack gap={2} style={{ minWidth: 0 }}>
+                    <Text component={Link} to={`/libraries/${library.id}`} fw={700} lineClamp={1}>{library.name}</Text>
+                    {library.language && (
+                        <Group gap={4} wrap="nowrap" justify="flex-end">
+                            <IconLanguage height={14} style={{ color: 'var(--ink-soft)' }} />
+                            <Text size="xs" c="dimmed">{t(`languages.${library.language}`)}</Text>
+                        </Group>
+                    )}
+                </Stack>
+            </Group>
             <Badge variant={library.public ? 'light' : 'filled'} color={library.public ? 'accent' : 'gray'} style={{ flexShrink: 0 }}>
                 {library.public ? t('library.visibility.public') : t('library.visibility.members')}
             </Badge>
         </Group>
 
-        {library.language && (
-            <Group gap={4} wrap="nowrap" mb="sm">
-                <IconLanguage height={14} style={{ color: 'var(--ink-soft)' }} />
-                <Text size="sm" c="dimmed">{t(`languages.${library.language}`)}</Text>
-            </Group>
-        )}
-
-        <If condition={library?.description} elseChildren={
-            <Text size="sm" fs="italic" c="dimmed" lineClamp={2} mb="sm">{t('library.noDescription')}</Text>
-        }>
+        <If condition={library?.description}>
             <Tooltip label={library.description} withArrow>
-                <Text size="sm" c="dimmed" lineClamp={2} mb="sm">{library.description}</Text>
+                <Text size="sm" c="dimmed" lineClamp={2} mt="sm">{library.description}</Text>
             </Tooltip>
         </If>
 
-        <If condition={counts.length > 0}>
-            <Group gap="md" mb="md">
-                {counts.map(([field, key]) => (
-                    <Text key={field} size="sm">{t(key, { count: library[field] })}</Text>
-                ))}
-            </Group>
-        </If>
-
-        <Group justify="space-between" mt="auto">
+        <Group justify="space-between" align="center" mt="auto" pt="md">
             <Group gap="xs">
                 <If condition={library.links.update}>
                     <IconText
@@ -74,7 +59,9 @@ const LibraryCard = ({ library }) => {
                     <LibraryDeleteButton library={library} t={t} />
                 </If>
             </Group>
-            <Text component={Link} to={`/libraries/${library.id}`} size="sm" fw={500} c="accent">{t('actions.view')}</Text>
+            <Button component={Link} to={`/libraries/${library.id}`} variant="light" color="accent" radius="md" size="xs">
+                {t('actions.view')}
+            </Button>
         </Group>
     </Card>)
 }
@@ -86,9 +73,6 @@ LibraryCard.propTypes = {
         description: PropTypes.string,
         language: PropTypes.string,
         public: PropTypes.bool,
-        bookCount: PropTypes.number,
-        authorCount: PropTypes.number,
-        seriesCount: PropTypes.number,
         links: PropTypes.shape({
             image: PropTypes.string,
             update: PropTypes.string,

@@ -9,7 +9,6 @@ import {
     Box,
     Center,
     CloseButton,
-    Divider,
     Grid,
     Group,
     Input,
@@ -31,6 +30,7 @@ import { IconSearch } from '@/components/icons'
 import LayoutToggle from '@/components/layoutToggle';
 import Error from './error';
 import If from '@/components/if';
+import classes from './dataView.module.css';
 //------------------------------
 
 const SearchInput = ({ query, onQueryChanged }) => {
@@ -127,6 +127,7 @@ const DataView = ({
         );
 
     let content = null;
+    const hasMultiplePages = (dataSource?.pageCount ?? 0) > 1;
     const pageination = (<Group>
         <Pagination siblings={2}
             total={dataSource?.pageCount}
@@ -136,7 +137,7 @@ const DataView = ({
             withEdges
             hideWithOnePage
         />
-        <If condition={dataSource?.pageCount > 1}>
+        <If condition={hasMultiplePages}>
             <Select width={100}
                 value={`${dataSource?.pageSize}`}
                 data={[
@@ -190,8 +191,8 @@ const DataView = ({
                 >
                     {dataSource.data.map((item, index) => cardRender(item, index))}
                 </SimpleGrid>
-                <If condition={showPagination}>
-                    <Center>
+                <If condition={showPagination && hasMultiplePages}>
+                    <Center className={classes.controlsRow}>
                         {pageination}
                     </Center>
                 </If>
@@ -204,8 +205,8 @@ const DataView = ({
                         gap="md">
                         {dataSource.data.map((item, index) => listItemRender(item, index))}
                     </Stack>
-                    <If condition={showPagination}>
-                        <Center>
+                    <If condition={showPagination && hasMultiplePages}>
+                        <Center className={classes.controlsRow}>
                             {pageination}
                         </Center>
                     </If>
@@ -216,44 +217,43 @@ const DataView = ({
     }
     return (<>
         <If condition={showHeader}>
-            <>
-                <Grid mt="md">
-                    <Grid.Col span="auto">
+            <Grid gutter="xs" align="center" className={classes.controlsRow} mb="sm">
+                <Grid.Col span="auto">
+                    <If condition={title}>
                         <Title order={3}>{title}</Title>
-                        <If condition={actions}>
-                            {actions}
+                    </If>
+                    <If condition={actions}>
+                        {actions}
+                    </If>
+                </Grid.Col>
+                <Grid.Col span="auto"></Grid.Col>
+                <Grid.Col span="contents" visibleFrom="sm">
+                    <Group justify="space-between">
+                        <If condition={showSearch}>
+                            <SearchInput query={searchValue} onQueryChanged={onSearchChanged} />
                         </If>
-                    </Grid.Col>
-                    <Grid.Col span="auto"></Grid.Col>
-                    <Grid.Col span="contents" visibleFrom="sm">
-                        <Group justify="space-between">
-                            <If condition={showSearch}>
-                                <SearchInput query={searchValue} onQueryChanged={onSearchChanged} />
-                            </If>
-                            <If condition={extraFilters}>
-                                {extraFilters}
-                            </If>
-                            <If condition={showViewToggle}>
-                                <LayoutToggle value={viewType} onChange={toggleViewType} />
-                            </If>
-                        </Group>
-                    </Grid.Col>
-                    <Grid.Col hiddenFrom="sm">
-                        <Group justify="space-between">
-                            <If condition={showSearch}>
-                                <SearchInput query={searchValue} onQueryChanged={onSearchChanged} />
-                            </If>
-                            <If condition={extraFilters}>
-                                {extraFilters}
-                            </If>
-                            <If condition={showViewToggle}>
-                                <LayoutToggle value={viewType} onChange={toggleViewType} />
-                            </If>
-                        </Group>
-                    </Grid.Col>
-                </Grid>
-                <Divider my="sm" />
-            </>
+                        <If condition={extraFilters}>
+                            {extraFilters}
+                        </If>
+                        <If condition={showViewToggle}>
+                            <LayoutToggle value={viewType} onChange={toggleViewType} />
+                        </If>
+                    </Group>
+                </Grid.Col>
+                <Grid.Col hiddenFrom="sm">
+                    <Group justify="space-between">
+                        <If condition={showSearch}>
+                            <SearchInput query={searchValue} onQueryChanged={onSearchChanged} />
+                        </If>
+                        <If condition={extraFilters}>
+                            {extraFilters}
+                        </If>
+                        <If condition={showViewToggle}>
+                            <LayoutToggle value={viewType} onChange={toggleViewType} />
+                        </If>
+                    </Group>
+                </Grid.Col>
+            </Grid>
         </If>
         <If condition={draggable} elseChildren={content}>
             <DragDropContext onDragEnd={onOrderChanged}>

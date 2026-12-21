@@ -17,7 +17,8 @@ const LibrariesList = ({
     pageNumber,
     pageSize,
     showSearch,
-    showTitle = true
+    showTitle = true,
+    actions = null
 }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -33,6 +34,7 @@ const LibrariesList = ({
 
     return <DataView
         title={showTitle ? t('header.libraries') : null}
+        actions={actions}
         emptyText={t('libraries.empty')}
         dataSource={libraries}
         isFetching={isFetching}
@@ -64,7 +66,8 @@ LibrariesList.propTypes = {
     pageSize: PropTypes.number,
     showSearch: PropTypes.bool,
     showMore: PropTypes.bool,
-    showTitle: PropTypes.bool
+    showTitle: PropTypes.bool,
+    actions: PropTypes.any
 }
 
 export default LibrariesList;

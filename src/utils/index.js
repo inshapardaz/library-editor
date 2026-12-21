@@ -43,7 +43,7 @@ export const updateLinkToLibrariesPage = (
 
 export const updateLinkToUsersPage = (
     location,
-    { pageNumber, pageSize, query }
+    { pageNumber, pageSize, query, tab }
 ) => {
     var searchParams = new URLSearchParams(location.search);
     if (pageNumber) {
@@ -60,6 +60,9 @@ export const updateLinkToUsersPage = (
         searchParams.set("query", query);
     } else if (query === "") {
         searchParams.delete("query");
+    }
+    if (tab) {
+        searchParams.set("tab", tab);
     }
     return `${location.pathname}?${searchParams.toString()}`;
 };

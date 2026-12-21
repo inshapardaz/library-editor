@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 
 // Ui Library Imports
-import { Button, Card, Container } from "@mantine/core";
+import { Button, Container } from "@mantine/core";
 
 // Local Import
 import { SortDirection } from "@/models";
@@ -25,20 +25,18 @@ const LibraryHomePage = () => {
         <Container fluid mt="sm">
             <PageHeader
                 title={t('header.libraries')}
-                defaultIcon={IconNames.Library}
+                defaultIcon={IconNames.Library} />
+            <LibrariesList
+                query={query}
+                sortBy={sortBy}
+                sortDirection={sortDirection}
+                pageNumber={pageNumber}
+                pageSize={pageSize}
+                showSearch
+                showTitle={false}
                 actions={[
                     (<Button key="library-add" component={Link} to="/libraries/add" variant='default' leftSection={<IconAdd />}>{t('library.actions.add.title')}</Button>)
                 ]} />
-            <Card withBorder>
-                <LibrariesList
-                    query={query}
-                    sortBy={sortBy}
-                    sortDirection={sortDirection}
-                    pageNumber={pageNumber}
-                    pageSize={pageSize}
-                    showSearch
-                    showTitle={false} />
-            </Card>
         </Container>
     )
 }

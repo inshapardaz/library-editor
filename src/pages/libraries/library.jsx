@@ -29,7 +29,7 @@ const LibraryPage = () => {
                                         <Button
                                                 variant='default'
                                                 component={Link}
-                                                to={`/libraries/${libraryId}/users`}
+                                                to={`/libraries/${libraryId}/edit?tab=users`}
                                                 leftSection={<IconUsers />}>
                                                 {t('header.users')
                                                 }</Button>

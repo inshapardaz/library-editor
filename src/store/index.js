@@ -8,6 +8,7 @@ import { librariesApi } from "./slices/libraries.api";
 import { booksApi } from "./slices/books.api";
 import { authorsApi } from "./slices/authors.api";
 import { seriesApi } from "./slices/series.api";
+import { bookTemplatesApi } from "./slices/bookTemplates.api";
 import { categoriesApi } from "./slices/categories.api";
 import { articlesApi } from "./slices/articles.api";
 import { periodicalsApi } from "./slices/periodicals.api";
@@ -28,6 +29,7 @@ export const store = configureStore({
         [authorsApi.reducerPath]: authorsApi.reducer,
         [articlesApi.reducerPath]: articlesApi.reducer,
         [seriesApi.reducerPath]: seriesApi.reducer,
+        [bookTemplatesApi.reducerPath]: bookTemplatesApi.reducer,
         [categoriesApi.reducerPath]: categoriesApi.reducer,
         [periodicalsApi.reducerPath]: periodicalsApi.reducer,
         [issuesApi.reducerPath]: issuesApi.reducer,
@@ -42,6 +44,7 @@ export const store = configureStore({
             .concat(booksApi.middleware)
             .concat(authorsApi.middleware)
             .concat(seriesApi.middleware)
+            .concat(bookTemplatesApi.middleware)
             .concat(categoriesApi.middleware)
             .concat(articlesApi.middleware)
             .concat(periodicalsApi.middleware)

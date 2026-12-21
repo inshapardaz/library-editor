@@ -9,9 +9,9 @@ const RoleSelect = ({ ...props }) => {
     const { t } = useTranslation();
 
     const data = [
-        { value: 'LibraryAdmin', label: t('user.role.libraryAdmin') },
-        { value: 'Writer', label: t('user.role.writer') },
-        { value: 'Reader', label: t('user.role.reader') },
+        { value: 'libraryAdmin', label: t('user.role.libraryAdmin') },
+        { value: 'writer', label: t('user.role.writer') },
+        { value: 'reader', label: t('user.role.reader') },
     ];
 
     return (<Select

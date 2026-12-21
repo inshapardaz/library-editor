@@ -42,7 +42,7 @@ import PoetryContentEditPage from "./poetry/edit";
 import IssueProcessPage from "./periodicals/issue/process";
 import IssuePageEditPage from "./periodicals/issue/pages/edit";
 import CommonWordPage from './tools/commonWordsPage'
-import UsersPage from "./users";
+import UsersRedirectPage from "./users";
 import EditUserPage from "./users/edit";
 const Pages = {
     HomePage,
@@ -87,7 +87,7 @@ const Pages = {
     IssueProcessPage,
     IssuePageEditPage,
     CommonWordPage,
-    UsersPage,
+    UsersRedirectPage,
     EditUserPage,
 };
 

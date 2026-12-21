@@ -6,10 +6,10 @@ import { Badge } from "@mantine/core";
 //-----------------------------------------
 
 const roleColors = {
-    Admin: 'red',
-    LibraryAdmin: 'accent',
-    Writer: 'blue',
-    Reader: 'gray',
+    admin: 'red',
+    libraryAdmin: 'accent',
+    writer: 'blue',
+    reader: 'gray',
 };
 
 const RoleBadge = ({ role, ...props }) => {

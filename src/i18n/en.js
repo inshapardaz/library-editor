@@ -269,6 +269,8 @@ const en = {
         viewAll: "View All"
     },
     library: {
+        detailsTabLabel: "Details",
+        usersTabLabel: "Users",
         noDescription: "No Description",
         isPublic: "Public Library",
         loadingError: "Unable to load library",
@@ -322,6 +324,8 @@ const en = {
         fileStoreSource: {
             label: "file Store Source",
             placeholder: "Select File store source",
+            placeholderKeepExisting: "Leave blank to keep the current value",
+            editHint: "This value is never shown back for security reasons. Leave it blank to keep the existing configuration, or enter a new value to replace it.",
             required: "File Store Source is required",
         },
         databaseConnection: {
@@ -336,7 +340,7 @@ const en = {
                 error: "Error creating library.",
             },
             edit: {
-                title: "Editing '{{title}}'",
+                title: "Manage '{{title}}'",
                 success: "Library saved successfully.",
                 error: "Error saving library",
             },

@@ -1,0 +1,5 @@
+.controlsRow {
+  background-color: var(--paper-deep);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}

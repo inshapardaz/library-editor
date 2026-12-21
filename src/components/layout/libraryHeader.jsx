@@ -129,7 +129,7 @@ const LibraryHeader = ({ library }) => {
                                 </Group>
                             )} />
                         <If condition={library?.links?.users}>
-                            <NavLink to={`/libraries/${library.id}/users`} className={classes.link}>
+                            <NavLink to={`/libraries/${library.id}/edit?tab=users`} className={classes.link}>
                                 {t('header.users')}
                             </NavLink >
                         </If>
@@ -207,7 +207,7 @@ const LibraryHeader = ({ library }) => {
                         title={t('header.periodicals')}
                         icon={<IconPeriodicals height="24px" />} />
                     <If condition={library?.links?.users}>
-                        <NavLink to={`/libraries/${library.id}/users`} className={classes.drawerLink} onClick={closeDrawer}>
+                        <NavLink to={`/libraries/${library.id}/edit?tab=users`} className={classes.drawerLink} onClick={closeDrawer}>
                             <IconUsers height="24px" />
                             <Space w="md" />
                             {t('header.users')}

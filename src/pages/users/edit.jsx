@@ -43,7 +43,7 @@ const InviteUserForm = ({ onSubmit, onCancel }) => {
         initialValues: {
             name: '',
             email: '',
-            role: 'Reader',
+            role: 'reader',
         },
 
         validate: {
@@ -206,7 +206,13 @@ const EditUserPage = () => {
         : t('user.actions.invite.title');
 
     return (<Container fluid mt="sm">
-        <PageHeader title={title} defaultIcon={IconNames.Users} />
+        <PageHeader title={title} defaultIcon={IconNames.User}
+            breadcrumbs={[
+                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
+                { title: library?.name, href: `/libraries/${libraryId}/edit?tab=users`, icon: IconNames.Library },
+                { title: t('header.users'), href: `/libraries/${libraryId}/edit?tab=users`, icon: IconNames.Users },
+                { title, icon: IconNames.User },
+            ]} />
         <Container size="responsive">
             <Box pos="relative">
                 <LoadingOverlay visible={isFetching || isInviting || isUpdating} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />

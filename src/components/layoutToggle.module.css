@@ -1,0 +1,22 @@
+/* appearance.css force-overrides every SegmentedControl's indicator to the plain card colour;
+   this view toggle specifically wants its selected segment filled with the theme's accent
+   colour (per design reference), so override that override here with equal specificity. */
+.viewToggle :global(.mantine-SegmentedControl-indicator) {
+  background-color: var(--mantine-color-accent-filled) !important;
+  border-radius: var(--mantine-radius-sm) !important;
+}
+
+.viewToggle :global(.mantine-SegmentedControl-label[data-active]) {
+  color: var(--mantine-color-white) !important;
+}
+
+/* The shared theme styling (root radius xl, generous label padding) is tuned for a big pill
+   control; this toggle instead wants a compact, low rectangle, so trim both here. */
+.viewToggle {
+  border-radius: var(--mantine-radius-sm) !important;
+  padding: 2px !important;
+}
+
+.viewToggle :global(.mantine-SegmentedControl-label) {
+  padding-block: 4px !important;
+}

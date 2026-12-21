@@ -15,6 +15,7 @@ const UsersList = ({
     pageNumber,
     pageSize,
     showSearch = true,
+    actions = null,
 }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -33,6 +34,7 @@ const UsersList = ({
     });
 
     return <DataView
+        actions={actions}
         emptyText={t('users.list.empty')}
         dataSource={users}
         isFetching={isFetching}
@@ -66,6 +68,7 @@ UsersList.propTypes = {
     pageNumber: PropTypes.number,
     pageSize: PropTypes.number,
     showSearch: PropTypes.bool,
+    actions: PropTypes.any,
 }
 
 export default UsersList;

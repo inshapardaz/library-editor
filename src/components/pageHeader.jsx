@@ -10,6 +10,7 @@ import { Anchor, Box, Breadcrumbs, Divider, Flex, Group, Menu, rem, Skeleton, Sp
 import If from '@/components/if';
 import Img from '@/components/img';
 import { Icon, IconChevronUp, IconTick } from './icons';
+import classes from './pageHeader.module.css';
 //----------------------------------
 export const PageHeaderSkeleton = () => {
     return (<Flex
@@ -73,7 +74,7 @@ BreadcrumbsMenu.propTypes = {
     }),
 }
 //----------------------------------
-const PageHeader = ({ title, subTitle, leftActions, details, imageLink, defaultIcon, breadcrumbs = [], actions = [] }) => {
+const PageHeader = ({ title, subTitle, leftActions, details, imageLink, defaultIcon, breadcrumbs = [], actions = [], height = 77 }) => {
     const { t } = useTranslation();
 
     const renderBreadcrumb = () => {
@@ -103,31 +104,40 @@ const PageHeader = ({ title, subTitle, leftActions, details, imageLink, defaultI
             }
         })
     }
-    return (<Flex m="md" direction="column" gap="sm">
+    return (<div className={classes.band} style={height ? { minHeight: height } : undefined}>
+        <Box visibleFrom="sm" className={classes.bgIcon}>
+            <Icon name={defaultIcon} height={160} />
+        </Box>
+        <If condition={breadcrumbs && breadcrumbs.length > 0}>
+            <Breadcrumbs separatorMargin="xs" className={classes.crumbs}>
+                {renderBreadcrumb()}
+            </Breadcrumbs>
+        </If>
         <Flex
             gap="sm"
             justify="flex-start"
             align="center"
             direction="row"
             wrap="wrap"
+            style={{ position: 'relative', zIndex: 1 }}
         >
-            <If condition={imageLink || defaultIcon}>
-
+            <If condition={imageLink}>
                 <Box visibleFrom='sm'>
                     <Img
                         src={imageLink}
-                        h={32}
+                        h={64}
                         w="auto"
                         radius="md"
                         alt={title}
                         fit="contain"
-                        fallback={<Icon name={defaultIcon} height={64} style={{ color: 'var(--ink-soft)' }} />}
                     />
                 </Box>
             </If>
             <Stack justify="center">
                 <Group>
-                    <Title order={3}>{title}</Title>
+                    <If condition={title}>
+                        <Title order={3} className={classes.title}>{title}</Title>
+                    </If>
                     <If condition={subTitle}>
                         <Stack style={{ alignSelf: 'flex-end' }}>
                             <Title order={4}>{subTitle}</Title>
@@ -136,9 +146,6 @@ const PageHeader = ({ title, subTitle, leftActions, details, imageLink, defaultI
                     <If condition={leftActions}>
                         {leftActions}
                     </If>
-                    <Breadcrumbs separatorMargin="xs" mt="xs">
-                        {renderBreadcrumb()}
-                    </Breadcrumbs>
                 </Group>
             </Stack>
             <span style={{ flex: '1' }} />
@@ -151,20 +158,22 @@ const PageHeader = ({ title, subTitle, leftActions, details, imageLink, defaultI
             </Stack>
         </Flex>
         <If condition={details}>
-            <Divider />
-            <Flex
-                gap="sm"
-                justify="space-between"
-                align="center"
-                direction="row"
-                wrap="nowrap"
-            >
-                <Spoiler showLabel={t('actions.showMore')} hideLabel={t('actions.hide')} >
-                    <Text c="dimmed">{details}</Text>
-                </Spoiler>
-            </Flex>
+            <Box style={{ position: 'relative', zIndex: 1 }}>
+                <Divider my="sm" />
+                <Flex
+                    gap="sm"
+                    justify="space-between"
+                    align="center"
+                    direction="row"
+                    wrap="nowrap"
+                >
+                    <Spoiler showLabel={t('actions.showMore')} hideLabel={t('actions.hide')} >
+                        <Text c="dimmed">{details}</Text>
+                    </Spoiler>
+                </Flex>
+            </Box>
         </If>
-    </Flex>
+    </div>
     );
 }
 
@@ -180,7 +189,8 @@ PageHeader.propTypes = {
         href: PropTypes.string,
         icon: PropTypes.string,
     })),
-    actions: PropTypes.any
+    actions: PropTypes.any,
+    height: PropTypes.oneOfType([PropTypes.number, PropTypes.string])
 }
 
 export default PageHeader;
