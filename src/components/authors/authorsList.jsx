@@ -1,6 +1,9 @@
 import PropTypes from 'prop-types';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
+
+// Ui Library
+import { Button } from '@mantine/core';
 
 // Local imports
 import { useGetAuthorsQuery } from "@/store/slices/authors.api";
@@ -11,7 +14,8 @@ import { updateLinkToAuthorsPage } from '@/utils';
 import AuthorTypeToggle from './authorTypeToggle';
 import SortMenu from '@/components/sortMenu';
 import SortDirectionToggle from '@/components/sortDirectionToggle';
-import { IconName, IconType } from "@/components/icons";
+import { IconName, IconType, IconAdd } from "@/components/icons";
+import If from '@/components/if';
 //------------------------------
 
 const AuthorsList = ({
@@ -25,6 +29,7 @@ const AuthorsList = ({
     pageSize,
     showSearch = true,
     showTypeToggle = true,
+    showAddButton = true,
 }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -79,6 +84,11 @@ const AuthorsList = ({
         errorDetail={t('authors.error.loading.detail')}
         showViewToggle={true}
         viewToggleKey='authors-list-view'
+        actions={
+            <If condition={showAddButton}>
+                <Button variant='default' leftSection={<IconAdd />} component={Link} to={`/libraries/${libraryId}/authors/add`}>{t('author.actions.add.label')}</Button>
+            </If>
+        }
         cardRender={author => (<AuthorCard libraryId={libraryId} key={author.id} author={author} />)}
         listItemRender={author => (<AuthorListItem libraryId={libraryId} key={author.id} author={author} />)}
         onReload={refetch}
@@ -125,6 +135,7 @@ AuthorsList.propTypes = {
     pageSize: PropTypes.number,
     showSearch: PropTypes.bool,
     showTypeToggle: PropTypes.bool,
+    showAddButton: PropTypes.bool,
 }
 
 export default AuthorsList;
