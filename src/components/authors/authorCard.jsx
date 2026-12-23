@@ -1,67 +1,46 @@
 import PropTypes from 'prop-types';
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 
-// Ui Library import
-import { Card, Text, Group, Divider, Center } from '@mantine/core';
+// Ui library import
+import { Group } from '@mantine/core';
 
 // Local imports
-import { IconBooks, IconWritings, IconAuthor, IconPoetries, IconEdit } from '@/components/icons';
-import IconText from '../iconText';
-import If from '@/components/if';
-import Img from '@/components/img';
-import AuthorDeleteButton from './authorDeleteButton';
+import EntityCard from '@/components/entityCard';
+import { IconBooks, IconWritings, IconAuthor, IconPoetries } from '@/components/icons';
+import IconText from '@/components/iconText';
 //---------------------------------------
 
-const AuthorCard = ({ libraryId, author }) => {
-    const { t } = useTranslation();
-
-    const icon = <Center h={225}><IconAuthor width={125} style={{ color: 'var(--ink-soft)' }} /></Center>;
+const AuthorCard = ({ libraryId, author, width }) => {
+    const iconStyle = { color: 'var(--ink-soft)' };
 
     return (
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
-            <Card.Section>
-                <Img h={225} radius="sm" src={author?.links?.image} fallback={icon} />
-            </Card.Section>
-
-            <Group justify="space-between" mt="md" mb="xs">
-                <Text component={Link} to={`/libraries/${libraryId}/authors/${author.id}`} truncate="end" fw={500}>{author.name}</Text>
-            </Group>
-
-            <Group justify="space-between" mt="md" mb="xs">
-                <IconText link={`/libraries/${libraryId}/books?author=${author.id}`}
-                    icon={<IconBooks height={16} style={{ color: 'var(--ink-soft)' }} />}
-                    text={author.bookCount} />
-                <Divider />
-                <IconText link={`/libraries/${libraryId}/writings?author=${author.id}`}
-                    icon={<IconWritings height={16} style={{ color: 'var(--ink-soft)' }} />}
-                    text={author.articleCount} />
-                <Divider />
-                <IconText
-                    link={`/libraries/${libraryId}/poetry?author=${author.id}`}
-                    icon={<IconPoetries height={16} style={{ color: 'var(--ink-soft)' }} />}
-                    text={author.poetryCount} />
-            </Group>
-            <Group justify="space-between" mt="md" mb="xs">
-                <If condition={author.links.update} >
-                    <Divider />
-                    <IconText
-                        icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />}
-                        tooltip={t('actions.edit')}
-                        link={`/libraries/${libraryId}/authors/${author.id}/edit`}
-                    />
-                </If>
-                <If condition={author.links.delete} >
-                    <Divider orientation='vertical' />
-                    <AuthorDeleteButton libraryId={libraryId} t={t} author={author} />
-                </If>
-            </Group>
-        </Card>
-    )
-}
+        <EntityCard
+            to={`/libraries/${libraryId}/authors/${author.id}`}
+            name={author.name}
+            image={author.links?.image}
+            icon={<IconAuthor width={44} />}
+            width={width}
+            meta={
+                <Group gap="md" mt="xs" wrap="nowrap">
+                    {author.bookCount > 0 && (
+                        <IconText link={`/libraries/${libraryId}/books?author=${author.id}`}
+                            icon={<IconBooks height={14} style={iconStyle} />} text={author.bookCount} />
+                    )}
+                    {author.articleCount > 0 && (
+                        <IconText link={`/libraries/${libraryId}/writings?author=${author.id}`}
+                            icon={<IconWritings height={14} style={iconStyle} />} text={author.articleCount} />
+                    )}
+                    {author.poetryCount > 0 && (
+                        <IconText link={`/libraries/${libraryId}/poetry?author=${author.id}`}
+                            icon={<IconPoetries height={14} style={iconStyle} />} text={author.poetryCount} />
+                    )}
+                </Group>
+            } />
+    );
+};
 
 AuthorCard.propTypes = {
     libraryId: PropTypes.string,
+    width: PropTypes.number,
     author: PropTypes.shape({
         id: PropTypes.number,
         name: PropTypes.string,
@@ -69,11 +48,9 @@ AuthorCard.propTypes = {
         articleCount: PropTypes.number,
         poetryCount: PropTypes.number,
         links: PropTypes.shape({
-            image: PropTypes.string,
-            update: PropTypes.string,
-            delete: PropTypes.string
+            image: PropTypes.string
         })
     })
 };
 
-export default AuthorCard
+export default AuthorCard;
