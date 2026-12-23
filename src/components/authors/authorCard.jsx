@@ -1,15 +1,20 @@
 import PropTypes from 'prop-types';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 // Ui library import
-import { Group } from '@mantine/core';
+import { ActionIcon, Group, Tooltip } from '@mantine/core';
 
 // Local imports
 import EntityCard from '@/components/entityCard';
-import { IconBooks, IconWritings, IconAuthor, IconPoetries } from '@/components/icons';
+import { IconBooks, IconWritings, IconAuthor, IconPoetries, IconEdit } from '@/components/icons';
 import IconText from '@/components/iconText';
+import If from '@/components/if';
+import AuthorDeleteButton from './authorDeleteButton';
 //---------------------------------------
 
 const AuthorCard = ({ libraryId, author, width }) => {
+    const { t } = useTranslation();
     const iconStyle = { color: 'var(--ink-soft)' };
 
     return (
@@ -19,6 +24,23 @@ const AuthorCard = ({ libraryId, author, width }) => {
             image={author.links?.image}
             icon={<IconAuthor width={44} />}
             width={width}
+            overlay={
+                (author.links?.update || author.links?.delete) && (
+                    <ActionIcon.Group>
+                        <If condition={author.links?.update}>
+                            <Tooltip label={t('actions.edit')}>
+                                <ActionIcon component={Link} to={`/libraries/${libraryId}/authors/${author.id}/edit`}
+                                    variant="default" size="sm">
+                                    <IconEdit height={14} />
+                                </ActionIcon>
+                            </Tooltip>
+                        </If>
+                        <If condition={author.links?.delete}>
+                            <AuthorDeleteButton libraryId={libraryId} t={t} author={author} type="actionIcon" variant="default" size="sm" />
+                        </If>
+                    </ActionIcon.Group>
+                )
+            }
             meta={
                 <Group gap="md" mt="xs" wrap="nowrap">
                     {author.bookCount > 0 && (
@@ -48,7 +70,9 @@ AuthorCard.propTypes = {
         articleCount: PropTypes.number,
         poetryCount: PropTypes.number,
         links: PropTypes.shape({
-            image: PropTypes.string
+            image: PropTypes.string,
+            update: PropTypes.string,
+            delete: PropTypes.string
         })
     })
 };
