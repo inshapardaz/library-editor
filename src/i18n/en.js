@@ -77,7 +77,9 @@ const en = {
         fullscreen: "Full screen",
         fullscreenExit: "Exit full screen",
         reset: "Reset",
-        help: "Help"
+        help: "Help",
+        selectAll: "Select all",
+        discard: "Discard changes"
     },
     errors: {
         imageRequired:
@@ -610,6 +612,8 @@ const en = {
                 selectOtherFile: "Select other file",
                 page: "Page {{current}} of {{total}}",
                 loadSavedSetting: "Load previously saved settings",
+                existingPagesWarning:
+                    "This book already has {{count}} page(s). Processing this file will add new pages alongside the existing ones.",
                 messages: {
                     downloadingFile: "Downloading file...",
                     loadingPages:
@@ -631,11 +635,25 @@ const en = {
                 moveRight: "Move Right",
                 save: "Save page split"
             },
+            crop: {
+                title: "Crop",
+                top: "Top",
+                bottom: "Bottom",
+                left: "Left",
+                right: "Right"
+            },
+            unsavedChanges: {
+                title: "Unsaved changes",
+                message: "This page has unsaved split/crop changes. Discard them and continue?"
+            },
             applySplitToAll: {
                 title: "Apply split to all pages.",
             },
             applySplitToAllBelow: {
                 title: "Apply split to all pages after the current one.",
+            },
+            applySplitToAllAbove: {
+                title: "Apply split to all pages before the current one.",
             },
             processAndSave: {
                 title: "Process split and save pages",

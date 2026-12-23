@@ -99,7 +99,9 @@ const ur = {
         fullscreen: "مکمل سکرین",
         fullscreenExit: "مکمل سکرین سے اخراج",
         reset: "دوبارہ ترتیب دیں",
-        help: "مدد"
+        help: "مدد",
+        selectAll: "تمام کا انتخاب کریں",
+        discard: "تبدیلیاں مسترد کریں"
     },
     errors: {
         imageRequired:
@@ -634,6 +636,8 @@ const ur = {
                 selectOtherFile: "دوسری فائل چنیں",
                 page: "{{current}} / {{total}}",
                 loadSavedSetting: "پہلے سے محفوظ شدہ ترتیبات استعمال کریں",
+                existingPagesWarning:
+                    "اس کتاب میں پہلے سے {{count}} صفحات موجود ہیں۔ اس فائل کو پراسیس کرنے سے موجودہ صفحات کے ساتھ نئے صفحات شامل ہو جائیں گے۔",
                 messages: {
                     downloadingFile: "فائل ڈاؤنلوڈ ہو رہی ہے۔۔۔",
                     loadingPages:
@@ -657,11 +661,25 @@ const ur = {
                 moveRight: "تقسیمی خط دائیں جانب کو ہٹائیں",
                 save: "صفحے کی تقسیم محفوظ کریں"
             },
+            crop: {
+                title: "تراش",
+                top: "اوپر",
+                bottom: "نیچے",
+                left: "بائیں",
+                right: "دائیں"
+            },
+            unsavedChanges: {
+                title: "غیر محفوظ شدہ تبدیلیاں",
+                message: "اس صفحے کی تقسیم/تراش کی تبدیلیاں محفوظ نہیں ہوئیں۔ کیا آپ انہیں مسترد کر کے آگے بڑھنا چاہتے ہیں؟"
+            },
             applySplitToAll: {
                 title: "تمام صفحات پر ترجیحات نافذ کریں",
             },
             applySplitToAllBelow: {
                 title: "تمام اگلے صفحات پر ترجیحات نافذ کریں",
+            },
+            applySplitToAllAbove: {
+                title: "تمام پچھلے صفحات پر ترجیحات نافذ کریں",
             },
             processAndSave: {
                 title: "صفحات کو محفوظ کریں",

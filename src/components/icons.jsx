@@ -171,6 +171,7 @@ const iconTheme = {
         completeWord: "alphabet-latin",
         ocrDocument: "eye-cog",
         settingApplyDown: "settings-down",
+        settingApplyUp: "settings-up",
         settingApplyAll: "settings-check",
         splitVertical: "minus-vertical",
         help: "help",
@@ -286,6 +287,7 @@ export const IconEdit = (props) => getIcon(IconNames.Edit, props)
 export const IconDelete = (props) => getIcon(IconNames.Delete, props)
 export const IconGripVertical = (props) => getIcon(IconNames.GripVertical, props)
 export const IconFiles = (props) => getIcon(IconNames.Files, props)
+export const IconFilePdf = (props) => getIcon(IconNames.FilePdf, props)
 export const IconAssign = (props) => getIcon(IconNames.Assign, props)
 export const IconUpload = (props) => getIcon(IconNames.Upload, props)
 export const IconBusy = (props) => getIcon(IconNames.Busy, props)
@@ -357,6 +359,7 @@ export const IconCompleteWord = (props) => getIcon(IconNames.CompleteWord, props
 export const IconJoinLines = (props) => getIcon(IconNames.JoinLines, props)
 
 export const IconSettingApplyDown = (props) => getIcon(IconNames.SettingApplyDown, props)
+export const IconSettingApplyUp = (props) => getIcon(IconNames.SettingApplyUp, props)
 export const IconSettingApplyAll = (props) => getIcon(IconNames.SettingApplyAll, props)
 export const IconSplitVertical = (props) => getIcon(IconNames.SplitVertical, props)
 export const IconHelp = (props) => getIcon(IconNames.Help, props)

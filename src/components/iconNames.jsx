@@ -166,6 +166,7 @@ const IconNames = {
     JoinLines: "joinLines",
     OcrDocument: "ocrDocument",
     SettingApplyDown: "settingApplyDown",
+    SettingApplyUp: "settingApplyUp",
     SettingApplyAll: "settingApplyAll",
     SplitVertical: "splitVertical",
     Help: "help",
