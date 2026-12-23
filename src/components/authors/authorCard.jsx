@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui library import
-import { ActionIcon, Group, Tooltip } from '@mantine/core';
+import { ActionIcon, Group, Stack, Tooltip } from '@mantine/core';
 
 // Local imports
 import EntityCard from '@/components/entityCard';
@@ -16,6 +16,7 @@ import AuthorDeleteButton from './authorDeleteButton';
 const AuthorCard = ({ libraryId, author, width }) => {
     const { t } = useTranslation();
     const iconStyle = { color: 'var(--ink-soft)' };
+    const hasActions = Boolean(author.links?.update || author.links?.delete);
 
     return (
         <EntityCard
@@ -24,38 +25,38 @@ const AuthorCard = ({ libraryId, author, width }) => {
             image={author.links?.image}
             icon={<IconAuthor width={44} />}
             width={width}
-            overlay={
-                (author.links?.update || author.links?.delete) && (
-                    <ActionIcon.Group>
-                        <If condition={author.links?.update}>
-                            <Tooltip label={t('actions.edit')}>
-                                <ActionIcon component={Link} to={`/libraries/${libraryId}/authors/${author.id}/edit`}
-                                    variant="default" size="sm">
-                                    <IconEdit height={14} />
-                                </ActionIcon>
-                            </Tooltip>
-                        </If>
-                        <If condition={author.links?.delete}>
-                            <AuthorDeleteButton libraryId={libraryId} t={t} author={author} type="actionIcon" variant="default" size="sm" />
-                        </If>
-                    </ActionIcon.Group>
-                )
-            }
             meta={
-                <Group gap="md" mt="xs" wrap="nowrap">
-                    {author.bookCount > 0 && (
-                        <IconText link={`/libraries/${libraryId}/books?author=${author.id}`}
-                            icon={<IconBooks height={14} style={iconStyle} />} text={author.bookCount} />
-                    )}
-                    {author.articleCount > 0 && (
-                        <IconText link={`/libraries/${libraryId}/writings?author=${author.id}`}
-                            icon={<IconWritings height={14} style={iconStyle} />} text={author.articleCount} />
-                    )}
-                    {author.poetryCount > 0 && (
-                        <IconText link={`/libraries/${libraryId}/poetry?author=${author.id}`}
-                            icon={<IconPoetries height={14} style={iconStyle} />} text={author.poetryCount} />
-                    )}
-                </Group>
+                <Stack gap="xs" mt="xs">
+                    <Group gap="md" wrap="nowrap">
+                        {author.bookCount > 0 && (
+                            <IconText link={`/libraries/${libraryId}/books?author=${author.id}`}
+                                icon={<IconBooks height={14} style={iconStyle} />} text={author.bookCount} />
+                        )}
+                        {author.articleCount > 0 && (
+                            <IconText link={`/libraries/${libraryId}/writings?author=${author.id}`}
+                                icon={<IconWritings height={14} style={iconStyle} />} text={author.articleCount} />
+                        )}
+                        {author.poetryCount > 0 && (
+                            <IconText link={`/libraries/${libraryId}/poetry?author=${author.id}`}
+                                icon={<IconPoetries height={14} style={iconStyle} />} text={author.poetryCount} />
+                        )}
+                    </Group>
+                    <If condition={hasActions}>
+                        <ActionIcon.Group>
+                            <If condition={author.links?.update}>
+                                <Tooltip label={t('actions.edit')}>
+                                    <ActionIcon component={Link} to={`/libraries/${libraryId}/authors/${author.id}/edit`}
+                                        variant="default" size="sm">
+                                        <IconEdit height={14} />
+                                    </ActionIcon>
+                                </Tooltip>
+                            </If>
+                            <If condition={author.links?.delete}>
+                                <AuthorDeleteButton libraryId={libraryId} t={t} author={author} type="actionIcon" variant="default" size="sm" />
+                            </If>
+                        </ActionIcon.Group>
+                    </If>
+                </Stack>
             } />
     );
 };
