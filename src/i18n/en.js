@@ -1074,11 +1074,16 @@ const en = {
     authors: {
         empty: "No author",
         description: "Authors of litrature",
+        allAuthors: "All Authors",
         error: {
             loading: {
                 title: "Error loading authors",
                 detail: "Unexpected error occured loading authors. Please retry again."
             }
+        },
+        sidebar: {
+            title: "Filters",
+            searchPlaceholder: "Name of the author",
         },
     },
     user: {

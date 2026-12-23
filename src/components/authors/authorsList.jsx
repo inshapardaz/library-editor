@@ -24,6 +24,7 @@ const AuthorsList = ({
     pageNumber,
     pageSize,
     showSearch = true,
+    showTypeToggle = true,
 }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -105,7 +106,7 @@ const AuthorsList = ({
                     pageNumber: 1,
                     sortDirection: dir,
                 }))} />
-                <AuthorTypeToggle value={authorType} onChange={onAuthorTypeChanged} />
+                {showTypeToggle && <AuthorTypeToggle value={authorType} onChange={onAuthorTypeChanged} />}
             </>
         }
         cols={{ base: 1, xs: 2, sm: 3, md: 4, lg: 4, xl: 6 }}
@@ -123,6 +124,7 @@ AuthorsList.propTypes = {
     pageNumber: PropTypes.number,
     pageSize: PropTypes.number,
     showSearch: PropTypes.bool,
+    showTypeToggle: PropTypes.bool,
 }
 
 export default AuthorsList;
