@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { Button, Divider, Group, Paper, Stack, Text, rem } from '@mantine/core';
+import { ActionIcon, Divider, Group, Paper, Stack, Text, Tooltip, rem } from '@mantine/core';
 
 // local imports
 import { IconAuthor, IconBooks, IconWritings, IconPoetries, IconReaderText, IconEdit } from '@/components/icons';
@@ -40,10 +40,6 @@ const AuthorListItem = ({ libraryId, author }) => {
             <IconText key="poetry" size="sm" link={`/libraries/${libraryId}/poetry?author=${author.id}`}
                 icon={<IconPoetries height={16} style={iconStyle} />} text={t('author.poetryCount', { count: author.poetryCount })} />
         ),
-        author.links?.update && (
-            <IconText key="edit" size="sm" tooltip={t('actions.edit')} link={`/libraries/${libraryId}/authors/${author.id}/edit`}
-                icon={<IconEdit height={16} style={iconStyle} />} />
-        ),
     ].filter(Boolean);
 
     return (
@@ -69,14 +65,24 @@ const AuthorListItem = ({ libraryId, author }) => {
                         </If>
                     </Stack>
                 </Stack>
-                <If condition={author.links?.delete}>
-                    <AuthorDeleteButton libraryId={libraryId} t={t} author={author} />
-                </If>
-                <Button component={Link} to={link} variant="light" size="compact-md" visibleFrom="xs" ms="md" me="xl"
-                    style={{ alignSelf: 'center' }}
-                    leftSection={<IconReaderText height={16} />}>
-                    {t('actions.view')}
-                </Button>
+                <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
+                    <If condition={author.links?.update}>
+                        <Tooltip label={t('actions.edit')}>
+                            <ActionIcon component={Link} to={`/libraries/${libraryId}/authors/${author.id}/edit`}
+                                variant="default" size="lg">
+                                <IconEdit height={16} />
+                            </ActionIcon>
+                        </Tooltip>
+                    </If>
+                    <If condition={author.links?.delete}>
+                        <AuthorDeleteButton libraryId={libraryId} t={t} author={author} type="actionIcon" variant="default" size="lg" />
+                    </If>
+                    <Tooltip label={t('actions.view')}>
+                        <ActionIcon component={Link} to={link} variant="light" size="lg">
+                            <IconReaderText height={16} />
+                        </ActionIcon>
+                    </Tooltip>
+                </ActionIcon.Group>
             </Group>
         </Paper>
     );
