@@ -1,0 +1,41 @@
+/* Matches library-ui's literatureListItem.module.css row chrome, scoped to the author list item. */
+
+.item {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--paper-card);
+  border-color: var(--nw-line);
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.item:hover {
+  border-color: var(--nw-accent-ink);
+  box-shadow: var(--mantine-shadow-sm);
+}
+
+.row {
+  height: 100%;
+  margin: 0;
+}
+
+.cover {
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.coverImage,
+.coverFallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.coverFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: light-dark(var(--mantine-color-accent-0), var(--mantine-color-dark-6));
+  color: var(--mantine-color-accent-4);
+}
