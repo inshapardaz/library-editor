@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useComputedColorScheme } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
@@ -90,7 +90,7 @@ const EXTRA_FEATURES = {
  * default — and the per-document entries it still writes internally on every
  * toolbar change are swept away immediately (see clearPerDocumentFontSettings).
  */
-const Editor = ({
+const Editor = forwardRef(({
     documentId,
     language = 'en',
     initialContent,
@@ -100,7 +100,7 @@ const Editor = ({
     height,
     onSave,
     onChange,
-}) => {
+}, forwardedRef) => {
     const colorScheme = useComputedColorScheme('light');
     const locale = useMemo(() => (language === 'ur' ? 'ur' : 'en'), [language]);
     const themeName = useSelector(selectedTheme);
@@ -151,6 +151,13 @@ const Editor = ({
         onSave?.(markdown);
     }, [onSave]);
 
+    // Lets callers (e.g. a "mark complete" action outside the editor's own
+    // save button) read the live, possibly-unsaved content before persisting
+    // it elsewhere, instead of falling back to stale data from the last fetch.
+    useImperativeHandle(forwardedRef, () => ({
+        getContent: (format) => editorRef.current?.getContent(format),
+    }), []);
+
     const handleFontChange = useCallback(
         (change) => {
             setUniformFont(change);
@@ -195,7 +202,9 @@ const Editor = ({
             onChange={onChange}
         />
     );
-};
+});
+
+Editor.displayName = 'Editor';
 
 Editor.propTypes = {
     documentId: PropTypes.string,

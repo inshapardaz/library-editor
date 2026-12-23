@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 // UI Library Import
-import { Alert, Box, Button, Container, Grid, Group, LoadingOverlay, rem, Skeleton, Tooltip } from "@mantine/core";
+import { Alert, Box, Button, Container, Grid, LoadingOverlay, rem, Skeleton, Tooltip } from "@mantine/core";
 
 // Local Imports
 import { useGetBookQuery, useGetBookChaptersQuery, useGetChapterQuery, useUpdateChapterMutation, useGetChapterContentsQuery } from '@/store/slices/books.api';
@@ -123,7 +123,7 @@ const ChapterEditorPage = () => {
         (chapter.status === EditingStatus.Typing ||
             chapter.status === EditingStatus.InReview);
 
-    const actions = chapter ? <Group justify="flex-end" gap="xs" mb="md">
+    const actions = chapter ? <>
         {showCompleteButton && (
             <Tooltip label={t("actions.done")}>
                 <Button onClick={onComplete} variant="outline" color="green">
@@ -165,7 +165,7 @@ const ChapterEditorPage = () => {
                 {fullscreen ? <IconFullScreenExit /> : <IconFullScreen />}
             </Button>
         </Tooltip>
-    </Group> : null;
+    </> : null;
 
     const SECONDARY_COL_HEIGHT = `calc(${PRIMARY_COL_HEIGHT} / 2 - var(--mantine-spacing-md) / 2)`;
 
@@ -202,8 +202,12 @@ const ChapterEditorPage = () => {
         </Container>)
     }
 
-    return (<Container fluid mt="sm" bg="var(--mantine-color-body)" ref={ref}>
+    return (<Container fluid bg="var(--mantine-color-body)" ref={ref}>
         <PageHeader
+            compact
+            title={chapter?.title}
+            defaultIcon={IconNames.Chapters}
+            height={77}
             breadcrumbs={[
                 { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
                 { title: t('header.books'), href: `/libraries/${libraryId}/books`, icon: IconNames.Books },
@@ -223,9 +227,9 @@ const ChapterEditorPage = () => {
         <If condition={isNewContent}>
             <Alert variant="light" color="yellow" withCloseButton title={t('chapter.editor.newContents')} icon={<IconAdd />} />
         </If>
-        <Box style={{ height: '100%', overflow: 'auto' }} >
+        <Box mt="md" style={{ height: '100%', overflow: 'auto' }} >
             <LoadingOverlay visible={isBusy || isUpdatingChapter} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />
-            <div style={{ height: `calc(100vh - ${fullscreen ? '80px' : '130px'})`, position: 'relative' }}>
+            <div style={{ height: `calc(100vh - ${fullscreen ? '95px' : '145px'})`, position: 'relative' }}>
                 <Editor
                     key={`book-chapter-${libraryId}-${bookId}-${chapter?.id}`}
                     language={language}
