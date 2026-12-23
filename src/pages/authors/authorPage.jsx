@@ -7,17 +7,17 @@ import {
     Button,
     Card,
     Container,
-    Grid,
-    SimpleGrid,
     Skeleton,
+    Stack,
     Tabs,
+    Text,
     rem
 } from '@mantine/core';
 
 // Local imports
 import { SortDirection } from "@/models";
 import { useGetAuthorQuery } from '@/store/slices/authors.api';
-import { IconBooks, IconWritings, IconPoetries, IconEdit } from '@/components/icons';
+import { IconBooks, IconWritings, IconPoetries, IconEdit, IconAuthor } from '@/components/icons';
 import IconNames from '@/components/iconNames'
 import { updateLinkToAuthorPage } from '@/utils';
 import BooksList from "@/components/books/booksList";
@@ -25,11 +25,12 @@ import WritingsList from "@/components/writings/writingsList";
 import PoetryList from "@/components/poetry/poetryList";
 import Error from '@/components/error';
 import PageHeader from "@/components/pageHeader";
+import Img from '@/components/img';
+import classes from './authorPage.module.css';
 
 //------------------------------------------------------
 
 const PRIMARY_COL_HEIGHT = rem(300);
-
 
 const AuthorPage = () => {
     const { t } = useTranslation();
@@ -63,21 +64,15 @@ const AuthorPage = () => {
     };
 
     if (loadingAuthor) {
-        return (<Container my="md">
-            <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="md">
-                <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
-                <Grid gutter="md">
-                    <Grid.Col>
-                        <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
-                    </Grid.Col>
-                    <Grid.Col span={6}>
-                        <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
-                    </Grid.Col>
-                    <Grid.Col span={6}>
-                        <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
-                    </Grid.Col>
-                </Grid>
-            </SimpleGrid>
+        return (<Container fluid mt="sm">
+            <div className={classes.layout}>
+                <div className={classes.sidebarTop}>
+                    <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
+                </div>
+                <div className={classes.content}>
+                    <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
+                </div>
+            </div>
         </Container>);
     }
 
@@ -91,76 +86,96 @@ const AuthorPage = () => {
 
     return (<Container fluid mt='md'>
         <PageHeader title={author.name}
-            imageLink={author?.links?.image}
             defaultIcon={IconNames.Author}
             breadcrumbs={[
                 { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
                 { title: t('header.authors'), href: `/libraries/${libraryId}/authors`, icon: IconNames.Author },
             ]}
-            details={author.description}
             actions={[
-                (<Button key="book-edit" component={Link} to={`/libraries/${libraryId}/authors/${author.id}/edit`} variant='default' leftSection={<IconEdit />} >{t('actions.edit')}</Button>)
+                (<Button key="author-edit" component={Link} to={`/libraries/${libraryId}/authors/${author.id}/edit`} variant='default' leftSection={<IconEdit />} >{t('actions.edit')}</Button>)
             ]} />
 
-        <Card withBorder>
-            <Tabs keepMounted={false} value={selectedTab} onChange={onTabChanged}>
-                <Tabs.List>
-                    <Tabs.Tab value="books" leftSection={<IconBooks height={16} style={{ color: 'var(--ink-soft)' }} />}>
-                        {t('author.booksTabLabel', { count: author.bookCount })}
-                    </Tabs.Tab>
-                    <Tabs.Tab value="writings" leftSection={<IconWritings height={16} style={{ color: 'var(--ink-soft)' }} />}>
-                        {t('author.writingsTabLabel', { count: author.articleCount })}
-                    </Tabs.Tab>
-                    <Tabs.Tab value="poetry" leftSection={<IconPoetries height={16} style={{ color: 'var(--ink-soft)' }} />}>
-                        {t('author.poetryTabLabel', { count: author.poetryCount })}
-                    </Tabs.Tab>
-                </Tabs.List>
-                <Tabs.Panel value="books">
-                    <Box mt="md">
-                        <BooksList
-                            libraryId={libraryId}
-                            author={author?.id}
-                            query={query}
-                            sortBy={sortBy}
-                            sortDirection={sortDirection}
-                            pageNumber={pageNumber}
-                            pageSize={pageSize}
-                            showSearch
-                            showTitle={false} />
-                    </Box>
-                </Tabs.Panel>
-                <Tabs.Panel value="writings">
-                    <Box mt="md">
-                        <WritingsList
-                            libraryId={libraryId}
-                            author={author?.id}
-                            query={query}
-                            sortBy={sortBy}
-                            sortDirection={sortDirection}
-                            pageNumber={pageNumber}
-                            pageSize={pageSize}
-                            showSearch
-                            showTitle={false} />
-                    </Box>
-                </Tabs.Panel>
-                <Tabs.Panel value="poetry">
-                    <Box mt="md">
-                        <PoetryList
-                            libraryId={libraryId}
-                            author={author?.id}
-                            query={query}
-                            sortBy={sortBy}
-                            sortDirection={sortDirection}
-                            pageNumber={pageNumber}
-                            pageSize={pageSize}
-                            showSearch
-                            showTitle={false} />
-                    </Box>
-                </Tabs.Panel>
-            </Tabs>
-        </Card>
-
-    </Container >);
+        <Container size="responsive">
+            <div className={classes.layout}>
+                <div className={classes.sidebarTop}>
+                    <Stack gap="md">
+                        <Box className={classes.cover}>
+                            <Img src={author?.links?.image} alt={author.name}
+                                fallback={<IconAuthor width={56} style={{ color: 'var(--mantine-color-accent-4)' }} />}
+                                w="100%" h="100%" fit="cover" />
+                        </Box>
+                        {author.description && (
+                            <Card withBorder padding={0}>
+                                <Card.Section className={classes.header}>
+                                    <Text fw={700}>{t('author.description.label')}</Text>
+                                </Card.Section>
+                                <Text size="sm" p="md" style={{ lineHeight: 1.7 }}>{author.description}</Text>
+                            </Card>
+                        )}
+                    </Stack>
+                </div>
+                <div className={classes.content}>
+                    <Card withBorder>
+                        <Tabs keepMounted={false} value={selectedTab} onChange={onTabChanged}>
+                            <Tabs.List>
+                                <Tabs.Tab value="books" leftSection={<IconBooks height={16} style={{ color: 'var(--ink-soft)' }} />}>
+                                    {t('author.booksTabLabel', { count: author.bookCount })}
+                                </Tabs.Tab>
+                                <Tabs.Tab value="writings" leftSection={<IconWritings height={16} style={{ color: 'var(--ink-soft)' }} />}>
+                                    {t('author.writingsTabLabel', { count: author.articleCount })}
+                                </Tabs.Tab>
+                                <Tabs.Tab value="poetry" leftSection={<IconPoetries height={16} style={{ color: 'var(--ink-soft)' }} />}>
+                                    {t('author.poetryTabLabel', { count: author.poetryCount })}
+                                </Tabs.Tab>
+                            </Tabs.List>
+                            <Tabs.Panel value="books">
+                                <Box mt="md">
+                                    <BooksList
+                                        libraryId={libraryId}
+                                        author={author?.id}
+                                        query={query}
+                                        sortBy={sortBy}
+                                        sortDirection={sortDirection}
+                                        pageNumber={pageNumber}
+                                        pageSize={pageSize}
+                                        showSearch
+                                        showTitle={false} />
+                                </Box>
+                            </Tabs.Panel>
+                            <Tabs.Panel value="writings">
+                                <Box mt="md">
+                                    <WritingsList
+                                        libraryId={libraryId}
+                                        author={author?.id}
+                                        query={query}
+                                        sortBy={sortBy}
+                                        sortDirection={sortDirection}
+                                        pageNumber={pageNumber}
+                                        pageSize={pageSize}
+                                        showSearch
+                                        showTitle={false} />
+                                </Box>
+                            </Tabs.Panel>
+                            <Tabs.Panel value="poetry">
+                                <Box mt="md">
+                                    <PoetryList
+                                        libraryId={libraryId}
+                                        author={author?.id}
+                                        query={query}
+                                        sortBy={sortBy}
+                                        sortDirection={sortDirection}
+                                        pageNumber={pageNumber}
+                                        pageSize={pageSize}
+                                        showSearch
+                                        showTitle={false} />
+                                </Box>
+                            </Tabs.Panel>
+                        </Tabs>
+                    </Card>
+                </div>
+            </div>
+        </Container>
+    </Container>);
 }
 
 export default AuthorPage;
