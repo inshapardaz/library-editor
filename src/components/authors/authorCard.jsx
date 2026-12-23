@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui library import
-import { ActionIcon, Group, Stack, Tooltip } from '@mantine/core';
+import { ActionIcon, Group, Tooltip } from '@mantine/core';
 
 // Local imports
 import EntityCard from '@/components/entityCard';
@@ -26,7 +26,7 @@ const AuthorCard = ({ libraryId, author, width }) => {
             icon={<IconAuthor width={44} />}
             width={width}
             meta={
-                <Stack gap="xs" mt="xs">
+                <Group gap="md" mt="xs" wrap="nowrap" justify="space-between">
                     <Group gap="md" wrap="nowrap">
                         {author.bookCount > 0 && (
                             <IconText link={`/libraries/${libraryId}/books?author=${author.id}`}
@@ -56,7 +56,7 @@ const AuthorCard = ({ libraryId, author, width }) => {
                             </If>
                         </ActionIcon.Group>
                     </If>
-                </Stack>
+                </Group>
             } />
     );
 };
