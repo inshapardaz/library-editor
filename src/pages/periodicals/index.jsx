@@ -30,7 +30,8 @@ const PeriodicalsPage = () => {
             title={t('header.periodicals')}
             defaultIcon={IconNames.Periodicals}
             breadcrumbs={[
-                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home }
+                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
+                { title: t('header.periodicals'), icon: IconNames.Periodicals }
             ]} actions={[
                 (<Button key="periodical-edit" component={Link} to={`/libraries/${libraryId}/periodicals/add`} variant='default' leftSection={<IconAdd />} >{t('periodical.actions.add.label')}</Button>)
             ]} />

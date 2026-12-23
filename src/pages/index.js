@@ -11,13 +11,13 @@ import BookPage from "./books/book";
 import EditBookPage from "./books/edit";
 import BookReaderPage from "./books/reader";
 import EBookReaderPage from "./books/ebookReader";
+import BookFileReaderPage from "./books/fileReader";
 import ChapterEditorPage from "./books/chapters/edit";
 import AuthorsPage from "./authors";
 import AuthorPage from "./authors/authorPage";
 import EditAuthorPage from "./authors/edit";
 import SeriesListPage from "./series";
 import SeriesPage from "./series/seriesPage";
-import EditCategoryPage from "./categories/edit";
 import EditSeriesPage from "./series/edit";
 import WritingsPage from "./writings";
 import WritingPage from "./writings/writing";
@@ -56,6 +56,7 @@ const Pages = {
     EditBookPage,
     BookReaderPage,
     EBookReaderPage,
+    BookFileReaderPage,
     ChapterEditorPage,
     AuthorsPage,
     AuthorPage,
@@ -63,7 +64,6 @@ const Pages = {
     SeriesPage,
     SeriesListPage,
     EditSeriesPage,
-    EditCategoryPage,
     WritingsPage,
     WritingPage,
     AddWritingPage,

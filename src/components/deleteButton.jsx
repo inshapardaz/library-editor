@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 
 // Ui Library Imports
-import { ActionIcon, Button, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Button, Menu, Text, Tooltip } from '@mantine/core';
 import { modals } from '@mantine/modals';
 
 // Local imports
@@ -48,6 +48,14 @@ const DeleteButton = ({ title, message, tooltip, icon, successMessage, errorMess
                     {icon || <IconDelete height={16} style={{ color: 'var(--ink-soft)' }} />}
                 </ActionIcon>
             </Tooltip>)
+    } else if (type == "menuItem") {
+        return (
+            <Menu.Item {...props}
+                color="red"
+                onClick={openDeleteModal}
+                leftSection={icon || <IconDelete height={16} />}>
+                {title}
+            </Menu.Item>)
     } else {
         return (
             <Button {...props}

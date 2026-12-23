@@ -1,0 +1,5 @@
+.header {
+    background-color: var(--nw-chrome-bg);
+    color: var(--nw-chrome-fg);
+    padding: var(--mantine-spacing-md);
+}

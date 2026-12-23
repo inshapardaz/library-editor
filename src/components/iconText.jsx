@@ -7,19 +7,19 @@ import { Button, Group, Text, Tooltip } from "@mantine/core";
 // Local imports
 //-----------------------------------------
 
-const IconText = ({ text, icon, link, onClick, tooltip, size = 'md', type = 'dimmed', ...props }) => {
+const IconText = ({ text, icon, link, onClick, tooltip, size = 'md', type = 'dimmed', gap = 'sm', ...props }) => {
 
     if (link) {
         if (tooltip) {
             return (<Tooltip label={tooltip}>
-                <Group wrap='nowrap' component={Link} to={link} gap="sm" style={{ textDecoration: 'none' }} {...props}>
+                <Group wrap='nowrap' component={Link} to={link} gap={gap} style={{ textDecoration: 'none' }} {...props}>
                     {icon}
                     <Text truncate="end" c={type} size={size}>{text}</Text>
                 </Group>
             </Tooltip>);
         }
 
-        return (<Group wrap='nowrap' component={Link} to={link} gap="sm" style={{ textDecoration: 'none' }} {...props}>
+        return (<Group wrap='nowrap' component={Link} to={link} gap={gap} style={{ textDecoration: 'none' }} {...props}>
             {icon}
             <Text truncate="end" c={type} size={size}>{text}</Text>
         </Group>);
@@ -41,14 +41,14 @@ const IconText = ({ text, icon, link, onClick, tooltip, size = 'md', type = 'dim
 
     if (tooltip) {
         return (<Tooltip label={tooltip} {...props}>
-            <Group gap="sm">
+            <Group gap={gap}>
                 {icon}
                 <Text c={type} size={size}>{text}</Text>
             </Group>
         </Tooltip>)
     }
 
-    return (<Group gap="sm" {...props}>
+    return (<Group gap={gap} {...props}>
         {icon}
         <Text c={type} size={size}>{text}</Text>
     </Group>);
@@ -61,6 +61,7 @@ IconText.propTypes = {
     tooltip: PropTypes.string,
     type: PropTypes.string,
     size: PropTypes.string,
+    gap: PropTypes.any,
     onClick: PropTypes.func
 };
 

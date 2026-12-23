@@ -1,0 +1,52 @@
+.imageWrap {
+    position: relative;
+}
+
+.favoriteOverlay {
+    position: absolute;
+    top: var(--mantine-spacing-xs);
+    inset-inline-start: var(--mantine-spacing-xs);
+    z-index: 1;
+    background-color: var(--paper-card);
+    border-radius: var(--mantine-radius-xl);
+}
+
+.favoriteOverlayEnd {
+    position: absolute;
+    top: var(--mantine-spacing-xs);
+    inset-inline-end: var(--mantine-spacing-xs);
+    z-index: 1;
+    background-color: var(--paper-card);
+    border-radius: var(--mantine-radius-xl);
+}
+
+.coverWrap {
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+}
+
+.hoverInfo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    align-items: flex-end;
+    background-color: rgba(0, 0, 0, 0.75);
+    opacity: 0;
+    transition: opacity 150ms ease;
+    overflow-y: auto;
+}
+
+.coverWrap:hover .hoverInfo {
+    opacity: 1;
+}
+
+.hoverInfoContent {
+    padding: var(--mantine-spacing-sm);
+    color: white;
+}
+
+.hoverInfoContent :global(.mantine-Pill-root) {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+}

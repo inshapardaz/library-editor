@@ -44,7 +44,7 @@ export const categoriesApi = createApi({
                 method: "PUT",
                 data: removeLinks(payload),
             }),
-            invalidatesTags: ["Category"],
+            invalidatesTags: ["Categories"],
         }),
         deleteCategory: builder.mutation({
             query: ({ libraryId, categoryId }) => ({

@@ -3,8 +3,8 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 // UI library import
-import { TextInput, Group, Button, Drawer, Box } from "@mantine/core";
-import { useDisclosure } from '@mantine/hooks';
+import { TextInput, Group, Button, Modal, Box } from "@mantine/core";
+import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { useForm, isNotEmpty } from "@mantine/form";
 
 // Local Import
@@ -20,6 +20,7 @@ const ChapterEditForm = ({ libraryId, bookId, chapter = null, children }) => {
     const { t } = useTranslation();
     const [opened, { open, close }] = useDisclosure(false);
     const [loaded, setLoaded] = useState(false);
+    const isMobile = useMediaQuery('(max-width: 48em)');
 
     const [addChapter, { isLoading: isAdding }] = useAddChapterMutation();
     const [updateChapter, { isLoading: isUpdating }] =
@@ -68,11 +69,12 @@ const ChapterEditForm = ({ libraryId, bookId, chapter = null, children }) => {
     const title = chapter ? chapter.title : t('chapter.actions.add.title')
 
     return (<>
-        <Drawer opened={opened} onClose={close} title={title} position='right'>
+        <Modal opened={opened} onClose={close} title={title} centered={!isMobile} fullScreen={isMobile}>
             <form onSubmit={form.onSubmit((values) => onSubmit(values))}>
                 <TextInput key={form.key('title')}
                     label={t("chapter.title.label")}
                     placeholder={t("chapter.title.placeholder")}
+                    data-autofocus
                     {...form.getInputProps('title')} />
                 <EditingStatusSelect t={t}
                     label={t("chapter.status.label")}
@@ -83,7 +85,7 @@ const ChapterEditForm = ({ libraryId, bookId, chapter = null, children }) => {
                     <Button variant='light' onClick={close}>{t('actions.cancel')}</Button>
                 </Group>
             </form>
-        </Drawer>
+        </Modal>
         <Box onClick={open}>
             {children}
         </Box>

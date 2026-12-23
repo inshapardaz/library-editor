@@ -30,6 +30,7 @@ const PageAutoChapterUpdate = ({ pages, t, type, showIcon = true, onCompleted = 
             <BatchActionDrawer t={t}
                 tooltip={t("pages.actions.autoFillChapter.title", { count })}
                 buttonType={type}
+                presentation="modal"
                 disabled={pages.length < 1}
                 icon={showIcon && <IconChaptersSet />}
                 sliderTitle={t("pages.actions.autoFillChapter.title", { count })}

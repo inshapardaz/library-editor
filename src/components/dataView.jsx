@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { useLocalStorage } from '@mantine/hooks';
+import { useLocalStorage, useMediaQuery } from '@mantine/hooks';
 import {
     ActionIcon,
     Box,
@@ -110,16 +110,25 @@ const DataView = ({
     //Filters
     extraFilters = null,
     //Render
-    cardRender = () => null,
+    cardRender = null,
     listItemRender = () => null,
     cols = { base: 1, sm: 2, md: 3, lg: 4 },
     spacing = { base: 10, sm: 'xl' },
-    verticalSpacing = { base: 'md', sm: 'xl' }
+    verticalSpacing = { base: 'md', sm: 'xl' },
+    // When true, cards flow in a wrapping row sized by their own width
+    // instead of a fixed number of columns per breakpoint -- for card
+    // components (e.g. BookCard) that already set their own fixed width.
+    fluid = false,
 }) => {
     const [viewType, setViewType] = useLocalStorage({
         key: viewToggleKey,
         defaultValue: defaultViewType,
     });
+
+    const isNarrow = useMediaQuery('(max-width: 48em)');
+    const hasCardView = Boolean(cardRender);
+    const effectiveViewType = !hasCardView ? 'list' : (isNarrow ? 'card' : viewType);
+    const hasToolbarContent = Boolean(title || actions || showSearch || extraFilters || (showViewToggle && hasCardView));
 
     const toggleViewType = () =>
         setViewType((current) =>
@@ -159,8 +168,12 @@ const DataView = ({
     )
 
     if (isFetching) {
-        if (viewType == 'card') {
-            content = (
+        if (effectiveViewType == 'card') {
+            content = fluid ? (
+                <Group gap={{ base: 10, sm: 'xl' }}>
+                    {Array(12).fill(1).map((_, index) => <Skeleton key={index} height={327} width={260} />)}
+                </Group>
+            ) : (
                 <SimpleGrid
                     cols={cols}
                     spacing={{ base: 10, sm: 'xl' }}
@@ -182,15 +195,21 @@ const DataView = ({
                 detail={errorDetail}
                 onRetry={onReload} />)
     } else if (dataSource && dataSource.data.length > 0) {
-        if (viewType === 'card') {
+        if (effectiveViewType === 'card') {
             content = (<Stack>
-                <SimpleGrid
-                    cols={cols}
-                    spacing={spacing}
-                    verticalSpacing={verticalSpacing}
-                >
-                    {dataSource.data.map((item, index) => cardRender(item, index))}
-                </SimpleGrid>
+                {fluid ? (
+                    <Group gap={spacing}>
+                        {dataSource.data.map((item, index) => cardRender(item, index))}
+                    </Group>
+                ) : (
+                    <SimpleGrid
+                        cols={cols}
+                        spacing={spacing}
+                        verticalSpacing={verticalSpacing}
+                    >
+                        {dataSource.data.map((item, index) => cardRender(item, index))}
+                    </SimpleGrid>
+                )}
                 <If condition={showPagination && hasMultiplePages}>
                     <Center className={classes.controlsRow}>
                         {pageination}
@@ -216,7 +235,7 @@ const DataView = ({
         content = (<Center h={100}><Text>{emptyText}</Text></Center>)
     }
     return (<>
-        <If condition={showHeader}>
+        <If condition={showHeader && hasToolbarContent}>
             <Grid gutter="xs" align="center" className={classes.controlsRow} mb="sm">
                 <Grid.Col span="auto">
                     <If condition={title}>
@@ -235,7 +254,7 @@ const DataView = ({
                         <If condition={extraFilters}>
                             {extraFilters}
                         </If>
-                        <If condition={showViewToggle}>
+                        <If condition={showViewToggle && hasCardView}>
                             <LayoutToggle value={viewType} onChange={toggleViewType} />
                         </If>
                     </Group>
@@ -248,7 +267,7 @@ const DataView = ({
                         <If condition={extraFilters}>
                             {extraFilters}
                         </If>
-                        <If condition={showViewToggle}>
+                        <If condition={showViewToggle && hasCardView && !isNarrow}>
                             <LayoutToggle value={viewType} onChange={toggleViewType} />
                         </If>
                     </Group>
@@ -257,7 +276,7 @@ const DataView = ({
         </If>
         <If condition={draggable} elseChildren={content}>
             <DragDropContext onDragEnd={onOrderChanged}>
-                <Droppable droppableId={droppableId} direction={viewType == 'card' ? "horizontal" : "vertical"}>
+                <Droppable droppableId={droppableId} direction={effectiveViewType == 'card' ? "horizontal" : "vertical"}>
                     {(provided) => (
                         <div {...provided.droppableProps} ref={provided.innerRef}>
                             {content}
@@ -310,7 +329,8 @@ DataView.propTypes = {
     onPageSizeChanged: PropTypes.func,
     cols: PropTypes.any,
     spacing: PropTypes.any,
-    verticalSpacing: PropTypes.any
+    verticalSpacing: PropTypes.any,
+    fluid: PropTypes.bool,
 }
 
 export default DataView;

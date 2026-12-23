@@ -15,12 +15,12 @@ const BookSeriesInfo = ({ book, iconSize = 24 }) => {
 
     if (book && book.seriesName) {
         if (book.seriesIndex && book.seriesIndex > 0) {
-            return (<IconText size="sm" link={`/libraries/${libraryId}/books?series=${book.seriesId}&sortBy=seriesIndex&sortDirection=ascending`}
+            return (<IconText size="sm" gap={4} link={`/libraries/${libraryId}/books?series=${book.seriesId}&sortBy=seriesIndex&sortDirection=ascending`}
                 icon={<IconBooks height={iconSize} style={{ color: 'var(--ink-soft)' }} />}
                 text={t("book.series.seriesAndIndexLabel", { name: book.seriesName, index: book.seriesIndex })}
             />);
         } else {
-            return (<IconText size="sm" link={`/libraries/${libraryId}/books?series=${book.seriesId}&sortBy=seriesIndex&sortDirection=ascending`}
+            return (<IconText size="sm" gap={4} link={`/libraries/${libraryId}/books?series=${book.seriesId}&sortBy=seriesIndex&sortDirection=ascending`}
                 icon={<IconBooks height={iconSize} style={{ color: 'var(--ink-soft)' }} />}
                 text={t("book.series.indexLabel", { name: book.seriesName })}
             />);

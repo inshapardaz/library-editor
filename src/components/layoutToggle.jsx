@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 
 // Ui Library Imports
 import { Center, rem, SegmentedControl } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 
 // Local imports
 import { IconLayoutList, IconLayoutGrid } from '@/components/icons'
@@ -9,6 +10,7 @@ import classes from './layoutToggle.module.css';
 
 //-----------------------------------
 const LayoutToggle = ({ value, onChange }) => {
+    const isNarrow = useMediaQuery('(max-width: 48em)');
     const layouts = [{
         value: 'list',
         label: (
@@ -26,7 +28,7 @@ const LayoutToggle = ({ value, onChange }) => {
         ),
     }]
 
-    return <SegmentedControl size="md" className={classes.viewToggle} onChange={onChange} value={value} data={layouts} />
+    return <SegmentedControl size={isNarrow ? 'xs' : 'md'} className={classes.viewToggle} onChange={onChange} value={value} data={layouts} />
 }
 
 LayoutToggle.propTypes = {

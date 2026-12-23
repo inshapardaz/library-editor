@@ -11,12 +11,12 @@ import { IconAuthor } from '@/components/icons';
 const BookAuthorsList = ({ authors }) => {
     const { libraryId } = useParams();
 
-    const icon = <IconAuthor height={200} style={{ color: 'var(--ink-soft)' }} />;
+    const icon = <IconAuthor style={{ color: 'var(--ink-soft)' }} />;
     return (
         <Stack>
             {authors.map((author) => (
                 <Group key={author.id} component={Link} to={`/libraries/${libraryId}/authors/${author.id}`}>
-                    <Avatar src={author?.links?.image || icon} />
+                    <Avatar src={author?.links?.image}>{icon}</Avatar>
                     <Text c="dimmed">{author.name}</Text>
                 </Group>
             ))}

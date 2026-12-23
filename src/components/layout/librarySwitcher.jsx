@@ -11,7 +11,6 @@ import {
     Group,
     Collapse,
     Center,
-    Card,
     Anchor,
     SimpleGrid,
     Divider,
@@ -24,10 +23,13 @@ import { useDisclosure } from '@mantine/hooks';
 // Local Imports
 import { useGetLibrariesQuery } from '@/store/slices/libraries.api'
 import classes from './librarySwitcher.module.css';
+import headerClasses from './appHeader.module.css';
+import If from '@/components/if';
 import {
     IconRefreshAlert,
     IconLibrary,
     IconChevronDown,
+    IconSettings,
 } from '../icons';
 //------------------------------------
 
@@ -78,20 +80,27 @@ const LibrarySwitcher = ({ className, library, onClick = () => { }, children }) 
                 </Popover.Target>
 
                 <Popover.Dropdown style={{ overflow: 'hidden' }}>
-                    <Card radius="md" className={classes.card}>
-                        <Group justify="space-between">
-                            <Text visibleFrom="lg" fw={500} component={Link} to={`/libraries/${library?.id}`} onClick={closeAll} className={classes.title}>
-                                {library?.name}
-                            </Text>
-                            <Anchor size="xs" component={Link} to={'/libraries'} onClick={closeAll} c="dimmed" style={{ lineHeight: 1 }}>
-                                {t('libraries.viewAll')}
-                            </Anchor>
-                        </Group>
-                        <Divider my="sm" />
-                        <SimpleGrid cols={2} mt="md">
-                            {links}
-                        </SimpleGrid>
-                    </Card>
+                    <Group justify="space-between">
+                        <Text visibleFrom="lg" fw={700} fz="16px" component={Link} to={`/libraries/${library?.id}`} onClick={closeAll} className={classes.title}>
+                            {library?.name}
+                        </Text>
+                        <Anchor size="xs" component={Link} to={'/libraries'} onClick={closeAll} c="dimmed" style={{ lineHeight: 1 }}>
+                            {t('libraries.viewAll')}
+                        </Anchor>
+                    </Group>
+                    <Divider my="sm" />
+                    <SimpleGrid cols={2} mt="md">
+                        {links}
+                    </SimpleGrid>
+                    <If condition={library?.links?.update}>
+                        <div className={headerClasses.dropdownFooter}>
+                            <Group justify="flex-end">
+                                <Button component={Link} to={`/libraries/${library?.id}/edit`} onClick={closeAll} variant="default" leftSection={<IconSettings />}>
+                                    {t('library.actions.edit.title', { title: library?.name })}
+                                </Button>
+                            </Group>
+                        </div>
+                    </If>
                 </Popover.Dropdown>
             </Popover>
             <UnstyledButton className={classes.link} onClick={toggleLinks} hiddenFrom="sm">
@@ -105,7 +114,10 @@ LibrarySwitcher.propTypes = {
     className: PropTypes.string,
     library: PropTypes.shape({
         id: PropTypes.number,
-        name: PropTypes.string
+        name: PropTypes.string,
+        links: PropTypes.shape({
+            update: PropTypes.string,
+        })
     }),
     onClick: PropTypes.func,
     children: PropTypes.any,

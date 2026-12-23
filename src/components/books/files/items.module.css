@@ -2,55 +2,63 @@
     display: flex;
     align-items: center;
     justify-content: stretch;
+    gap: var(--mantine-spacing-md);
     border-radius: var(--mantine-radius-md);
     border: 1px solid var(--nw-line);
-    padding: var(--mantine-spacing-sm) var(--mantine-spacing-xl);
-    padding-left: calc(var(--mantine-spacing-xl) - var(--mantine-spacing-lg));
-   background-color: var(--paper-card);
-  }
-  
-  .itemDragging {
+    padding-block: var(--mantine-spacing-sm);
+    padding-inline: var(--mantine-spacing-md);
+    background-color: var(--paper-card);
+    transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.item:hover {
+    transform: translateY(-2px);
     box-shadow: var(--mantine-shadow-sm);
-  }
-  
-  .selection {
-    margin-left: var(--mantine-spacing-sm);
-  }
+}
 
-  .selectionCard {
-    margin-left: var(--mantine-spacing-xs);
-  }
-  
-  .symbol {
-    font-size: 30px;
-    font-weight: 700;
-    width: 60px;
-  }
-
-  .details {
+.details {
     flex: 1;
-  }
-  
-  .dragHandle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: var(--ink-soft);
-    padding-left: var(--mantine-spacing-md);
-    padding-right: var(--mantine-spacing-md);
-  }
-  
-  .dragHandleCard {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: var(--ink-soft);
-    padding-left: var(--mantine-spacing-xs);
-    padding-right: var(--mantine-spacing-xs);
-  }
+}
 
-  .dragHandle:hover {
-    cursor: grab;
-  }
+.addItem {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: var(--mantine-spacing-md);
+    border-radius: var(--mantine-radius-md);
+    border: 1px dashed var(--nw-line);
+    padding-block: var(--mantine-spacing-sm);
+    padding-inline: var(--mantine-spacing-md);
+    background-color: transparent;
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.addItem:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mantine-shadow-sm);
+    border-color: var(--mantine-color-accent-6);
+    background-color: var(--paper-card);
+}
+
+.addItem:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.listDropzone {
+    position: relative;
+    border: none;
+    padding: 0;
+    background: none;
+}
+
+.dropOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border: 2px dashed var(--mantine-color-accent-6);
+    border-radius: var(--mantine-radius-md);
+    background-color: var(--mantine-color-accent-light);
+    pointer-events: none;
+}

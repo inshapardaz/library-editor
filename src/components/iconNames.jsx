@@ -98,6 +98,7 @@ const IconNames = {
     Busy: "busy",
     Done: "done",
     Failed: "failed",
+    Skipped: "skipped",
     Success: "success",
     Warning: "warning",
     Info: "info",
@@ -108,6 +109,10 @@ const IconNames = {
     Status: "status",
     Image: "image",
     NoImage: "noImage",
+    Eye: "eye",
+    Checksum: "checksum",
+    Copy: "copy",
+    CopyCheck: "copyCheck",
     User: "user",
     Users: "users",
     UserAdd: "userAdd",
@@ -167,7 +172,8 @@ const IconNames = {
     Insert: "insert",
     HorizontalRule: "horizontalRule",
     Words: 'words',
-    SetImage: `setImage`
+    SetImage: `setImage`,
+    DotsVertical: "dotsVertical"
 };
 
 export default IconNames;

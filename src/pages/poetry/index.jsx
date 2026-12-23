@@ -31,7 +31,8 @@ const PoetriesPage = () => {
             title={t('header.poetry')}
             defaultIcon={IconNames.Poetry}
             breadcrumbs={[
-                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home }
+                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
+                { title: t('header.poetry'), icon: IconNames.Poetry }
             ]} />
         <Grid type="container" breakpoints={{ xs: '100px', sm: '200px', md: '300px', lg: '400px', xl: '500px' }} mx="md">
             <Grid.Col span={{ md: 12, lg: 3, xl: 2 }} style={{ minWidth: rem(200) }}>

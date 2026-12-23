@@ -1,0 +1,41 @@
+.wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--paper-deep);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.wrapper:hover .overlay,
+.wrapper:focus-within .overlay {
+  opacity: 1;
+}
+
+.overlayButton {
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+}
+
+.overlayButton:hover {
+  background-color: rgba(0, 0, 0, 0.75);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.cropArea {
+  position: relative;
+  width: 100%;
+  height: rem(400px);
+  background-color: var(--paper-deep);
+}

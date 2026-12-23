@@ -3,8 +3,12 @@
   overflow: hidden;
   background-color: var(--paper-deep);
   border-bottom: rem(1px) solid var(--nw-line);
-  padding: var(--mantine-spacing-md);
-  margin: calc(var(--mantine-spacing-md) * -1) calc(var(--mantine-spacing-md) * -1) var(--mantine-spacing-md);
+  margin: 0 calc(var(--mantine-spacing-md) * -1) var(--mantine-spacing-md);
+  padding: 0 var(--mantine-spacing-md) 0 0;
+}
+
+.content {
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-lg);
 }
 
 .crumbs {
@@ -12,6 +16,8 @@
   z-index: 1;
   margin-bottom: var(--mantine-spacing-xs);
   font-size: var(--mantine-font-size-xs);
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
 
 .crumbs a {

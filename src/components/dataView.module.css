@@ -3,3 +3,9 @@
   border-radius: var(--mantine-radius-md);
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
 }
+
+@media (max-width: 48em) {
+  .controlsRow {
+    padding: 4px var(--mantine-spacing-xs);
+  }
+}

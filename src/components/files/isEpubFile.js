@@ -1,4 +1,4 @@
-const EPUB_MIME_TYPE = 'application/epub+zip';
+export const EPUB_MIME_TYPE = 'application/epub+zip';
 
 export const isEpubFile = (content) => {
     if (!content) return false;

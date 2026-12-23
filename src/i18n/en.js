@@ -57,6 +57,7 @@ const en = {
         retry: "Retry",
         save: "Save",
         edit: "Edit",
+        manage: "Manage",
         delete: "Delete",
         view: "View",
         cancel: "Cancel",
@@ -82,6 +83,14 @@ const en = {
         imageRequired:
             "Only image files are expected. Please select an image file.",
         pdfRequired: "Only PDF files are expected. Please select a PDF file.",
+    },
+    imageEditor: {
+        changeImage: "Change image",
+        editImage: "Edit image",
+        title: "Edit image",
+        zoom: "Zoom",
+        apply: "Apply",
+        error: "Unable to edit the image. Please try again.",
     },
     login: {
         title: "Login",
@@ -336,6 +345,7 @@ const en = {
             add: {
                 label: "Add new library",
                 title: "New Library",
+                description: "Create a new library to organize your own collection.",
                 success: "Library created successfully.",
                 error: "Error creating library.",
             },
@@ -427,7 +437,11 @@ const en = {
                 title: "Error loading books",
                 detail: "Unexpected error occured loading books. Please retry again."
             }
-        }
+        },
+        sidebar: {
+            title: "Filters",
+            searchPlaceholder: "Title, author, series...",
+        },
     },
     book: {
         title: {
@@ -492,6 +506,7 @@ const en = {
         beingProofRead: "Book in proof reading",
         favorites: "Favorites",
         noDescription: "No details...",
+        details: "Details",
         chapters: "Chapters",
         chapterCount_zero: "No chapter",
         chapterCount_one: "1 chapter",
@@ -513,7 +528,12 @@ const en = {
             upload: {
                 title: "Drag images here or click to select files",
                 message: "Attach as many files as you like, each file should not exceed 300mb",
-            }
+            },
+            checksum: {
+                title: "Checksum",
+                copied: "Checksum copied to clipboard",
+            },
+            duplicateWarning: "This file has the same content as another file in this book",
         },
         actions: {
             addFavorite: {
@@ -525,7 +545,10 @@ const en = {
                 error: 'Error removing book from favorites.'
             },
             read: {
-                title: "Read book"
+                title: "Read book",
+                ebook: "Read as eBook",
+                pages: "Read scanned pages",
+                epub: "Read EPUB",
             },
             download: {
                 title: "Download book"
@@ -535,6 +558,9 @@ const en = {
                 title: "New Book",
                 success: "Book created successfully.",
                 error: "Error creating book.",
+            },
+            upload: {
+                label: "Upload multiple books",
             },
             edit: {
                 title: "Editing '{{title}}'",
@@ -553,7 +579,11 @@ const en = {
                 title: "Upload file",
                 success: "File uploaded successfully.",
                 error: "Error uploading file.",
-                invalidFileTypeError: "Unacceptable file type. You can upload PDF or Word Documents"
+                invalidFileTypeError: "Unacceptable file type. You can upload PDF, Word Documents or EPUB files",
+                duplicateConfirm: {
+                    title: "Duplicate file?",
+                    message: "A file with the exact same content already exists on this book. Do you still want to upload it?",
+                }
             },
             deleteFile: {
                 title: "Delete file?",
@@ -622,10 +652,20 @@ const en = {
                 message:
                     "Are you sure you want to publish book '{{title}}'? It will merge text in all pages and save into chapters. It will overwrite all chapter contents.",
                 publishFilesOnly: "Publish files only",
+                outputTypes: {
+                    label: "Output files",
+                    placeholder: "Select file formats to generate",
+                },
                 publishTypes: {
-                    None: "No files",
+                    None: "Merge chapters only",
                     Word: "Word Document",
                     Epub: "Ebook (EPub)",
+                    Text: "Text file",
+                    Markdown: "Markdown file",
+                },
+                template: {
+                    label: "Word template",
+                    placeholder: "Default (no template)",
                 },
                 busyMessage: "Publishing book....",
                 updateBookStatus: "Mark book as published?",
@@ -1092,6 +1132,9 @@ const en = {
                 detail: "Unexpected error occured loading writings. Please retry again."
             }
         },
+        sidebar: {
+            title: "Filters",
+        },
     },
     writing: {
         lastModified: "Modified",
@@ -1197,6 +1240,9 @@ const en = {
                 title: "Error loading poetry",
                 detail: "Unexpected error occured loading poetry. Please retry again."
             }
+        },
+        sidebar: {
+            title: "Filters",
         },
     },
     poetry: {
@@ -1373,6 +1419,9 @@ const en = {
         },
         search: {
             placeholder: "Search periodicals...",
+        },
+        sidebar: {
+            title: "Filters",
         },
     },
     periodical: {

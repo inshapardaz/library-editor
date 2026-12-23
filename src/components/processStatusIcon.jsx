@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 
 // Local Imports
 import { ProcessStatus } from "@/models";
-import { IconUpload, IconBusy, IconDone, IconFailed, IconLoading } from '@/components/icons';
+import { IconUpload, IconBusy, IconDone, IconFailed, IconLoading, IconSkipped } from '@/components/icons';
 
 //---------------------------
 const ProcessStatusIcon = ({ status, ...props }) => {
@@ -18,6 +18,8 @@ const ProcessStatusIcon = ({ status, ...props }) => {
             return <IconDone {...props} />;
         case ProcessStatus.Failed:
             return <IconFailed {...props} style={{ color: 'red' }} />;
+        case ProcessStatus.Skipped:
+            return <IconSkipped {...props} style={{ color: 'var(--mantine-color-gray-6)' }} />;
         default:
             return <IconBusy />;
     }

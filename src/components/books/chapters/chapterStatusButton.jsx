@@ -40,6 +40,7 @@ const ChapterStatusButton = ({ chapters = [], t, type, buttonSize, showIcon = tr
             tooltip={t('chapter.actions.updateStatus.label')}
             buttonType={type}
             buttonSize={buttonSize}
+            presentation="modal"
             disabled={count === 0}
             icon={showIcon && <IconStatus />}
             sliderTitle={t("chapter.actions.updateStatus.title", { count })}

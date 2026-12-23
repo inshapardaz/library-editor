@@ -21,15 +21,16 @@ import { useDisclosure } from '@mantine/hooks';
 // Local imports
 import classes from './appHeader.module.css';
 
-import { IconBooks, IconLibrary, IconChevronDown, IconAuthors, IconSeries, IconPoetries, IconPeriodicals, IconWritings, IconUsers } from '@/components/icons';
+import { IconBooks, IconLibrary, IconChevronDown, IconAuthors, IconSeries, IconPoetries, IconPeriodicals, IconWritings, IconSettings } from '@/components/icons';
 import If from '@/components/if';
 import Logo from '@/components/logo';
+import CategoryEditButton from '@/components/categories/categoryEditButton';
 import AppSwitcher from './appSwitcher';
 import LibrarySwitcher from './librarySwitcher';
 import ProfileDropDown from './profileDropDown';
 import SearchBox from '@/components/search';
 import CategoriesMenu from './categoriesMenu';
-import ToolsMenu from './tools';
+import SettingsDrawer from './settingsDrawer';
 
 //----------------------------------------------
 
@@ -68,8 +69,11 @@ const LibraryHeader = ({ library }) => {
                                 </Text>
                             </div>
                                 <Button.Group>
-                                    <Button component={Link} to={`/libraries/${library.id}/categories/add`}
-                                        variant="default">{t('category.actions.add.title')}</Button>
+                                    <CategoryEditButton libraryId={library.id}>
+                                        {({ open }) => (
+                                            <Button onClick={open} variant="default">{t('category.actions.add.title')}</Button>
+                                        )}
+                                    </CategoryEditButton>
                                     <Button component={Link} to={`/libraries/${library.id}/books/add`}
                                         variant="default">{t('book.actions.add.title')}</Button>
                                     <Button component={Link} to={`/libraries/${library.id}/books/upload`}
@@ -86,8 +90,11 @@ const LibraryHeader = ({ library }) => {
                             icon={<IconWritings height="24px" />}
                             extraLink={(
                                 <Group gap="xs">
-                                    <Button component={Link} to={`/libraries/${library.id}/categories/add`}
-                                        variant="default" size="xs">{t('category.actions.add.title')}</Button>
+                                    <CategoryEditButton libraryId={library.id}>
+                                        {({ open }) => (
+                                            <Button onClick={open} variant="default" size="xs">{t('category.actions.add.title')}</Button>
+                                        )}
+                                    </CategoryEditButton>
                                     <Button component={Link} to={`/libraries/${library.id}/writings/add`}
                                         variant="default" size="xs">{t('writing.actions.add.title')}</Button>
                                 </Group>
@@ -101,8 +108,11 @@ const LibraryHeader = ({ library }) => {
                             icon={<IconPoetries height="24px" />}
                             extraLink={(
                                 <Group gap="xs">
-                                    <Button component={Link} to={`/libraries/${library.id}/categories/add`}
-                                        variant="default" size="xs">{t('category.actions.add.title')}</Button>
+                                    <CategoryEditButton libraryId={library.id}>
+                                        {({ open }) => (
+                                            <Button onClick={open} variant="default" size="xs">{t('category.actions.add.title')}</Button>
+                                        )}
+                                    </CategoryEditButton>
                                     <Button component={Link} to={`/libraries/${library.id}/poetry/add`}
                                         variant="default" size="xs">{t('poetry.actions.add.title')}</Button>
                                 </Group>
@@ -122,24 +132,22 @@ const LibraryHeader = ({ library }) => {
                             icon={<IconPeriodicals height="24px" />}
                             extraLink={(
                                 <Group gap="xs">
-                                    <Button component={Link} to={`/libraries/${library.id}/categories/add`}
-                                        variant="default" size="xs">{t('category.actions.add.title')}</Button>
+                                    <CategoryEditButton libraryId={library.id}>
+                                        {({ open }) => (
+                                            <Button onClick={open} variant="default" size="xs">{t('category.actions.add.title')}</Button>
+                                        )}
+                                    </CategoryEditButton>
                                     <Button component={Link} to={`/libraries/${library.id}/periodicals/add`}
                                         variant="default" size="xs">{t('periodical.actions.add.label')}</Button>
                                 </Group>
                             )} />
-                        <If condition={library?.links?.users}>
-                            <NavLink to={`/libraries/${library.id}/edit?tab=users`} className={classes.link}>
-                                {t('header.users')}
-                            </NavLink >
-                        </If>
-                        <ToolsMenu />
                     </Group>
                     </Group>
                     <Group gap="xs" wrap="nowrap">
                         <Group visibleFrom="sm" wrap="nowrap">
                             <SearchBox />
                             <AppSwitcher />
+                            <SettingsDrawer />
                             <ProfileDropDown />
                         </Group>
                         <Burger opened={drawerOpened} onClick={toggleDrawer} hiddenFrom="sm" />
@@ -206,11 +214,11 @@ const LibraryHeader = ({ library }) => {
                         countFunc={i => i.periodicalCount}
                         title={t('header.periodicals')}
                         icon={<IconPeriodicals height="24px" />} />
-                    <If condition={library?.links?.users}>
-                        <NavLink to={`/libraries/${library.id}/edit?tab=users`} className={classes.drawerLink} onClick={closeDrawer}>
-                            <IconUsers height="24px" />
+                    <If condition={library?.links?.update}>
+                        <NavLink to={`/libraries/${library.id}/edit`} className={classes.drawerLink} onClick={closeDrawer}>
+                            <IconSettings height="24px" />
                             <Space w="md" />
-                            {t('header.users')}
+                            {t('actions.manage')}
                         </NavLink >
                     </If>
                     <Divider my="sm" />
@@ -229,6 +237,7 @@ const LibraryHeader = ({ library }) => {
 
                     <Group my="sm" >
                         <AppSwitcher />
+                        <SettingsDrawer />
                     </Group>
 
                     <Divider my="sm" />
@@ -248,7 +257,7 @@ LibraryHeader.propTypes = {
         id: PropTypes.number,
         name: PropTypes.string,
         links: PropTypes.shape({
-            users: PropTypes.string,
+            update: PropTypes.string,
         })
     })
 };

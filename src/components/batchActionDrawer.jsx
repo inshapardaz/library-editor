@@ -1,71 +1,31 @@
 import PropTypes from 'prop-types';
-import { useCallback, useState } from "react";
+import { cloneElement, isValidElement, useCallback, useState } from "react";
 import { useEffect } from "react";
 
 // Ui Library imports
-import { Avatar, Button, Divider, Drawer, List, ScrollArea, Stack, Text, Tooltip } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
+import { Button, Divider, Drawer, Modal, ScrollArea, Stack, Tooltip } from '@mantine/core';
+import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 
 // Local imports
 import { ProcessStatus } from "@/models";
-import ProcessStatusIcon from '@/components/processStatusIcon';
 import { error, success } from '@/utils/notifications';
-// -------------------------------------------
-
-const getIconColor = (status) => {
-    switch (status) {
-        case ProcessStatus.Pending:
-            return 'gray';
-        case ProcessStatus.InProcess:
-            return 'blue';
-        case ProcessStatus.CreatingBook:
-        case ProcessStatus.UploadingContents:
-            return 'blue'
-        case ProcessStatus.Completed:
-            return 'green';
-        case ProcessStatus.Failed:
-            return 'red';
-        default:
-            return 'gray';
-    }
-}
-const RequestList = ({ requests, itemTitleFunc, itemDescriptionFunc }) => {
-    return (
-        <List>
-            {requests.map(request => (
-                <List.Item mb="xs" h={42} key={request.id} icon={
-                    <Avatar size={32}>
-                        <ProcessStatusIcon status={request.status} style={{ color: getIconColor(request.status) }} />
-                    </Avatar>}>
-                    <Text truncate="end">{itemTitleFunc ? itemTitleFunc(request.data) : request.id}</Text>
-                    {itemDescriptionFunc && <Text>{itemDescriptionFunc(request.data)}</Text>}
-                </List.Item>))
-            }
-        </List >);
-}
-
-RequestList.propTypes = {
-    itemTitleFunc: PropTypes.func,
-    itemDescriptionFunc: PropTypes.func,
-    requests: PropTypes.arrayOf(
-        PropTypes.shape({
-            id: PropTypes.number,
-            data: PropTypes.any,
-        })),
-};
-
+import RequestList from '@/components/requestList';
 // -------------------------------------------
 
 const BatchActionDrawer = ({
     title,
     icon,
     tooltip,
+    tooltipOpenDelay,
     buttonType,
+    buttonColor,
     buttonSize,
+    fullWidth,
     disabled,
     sliderTitle,
     position = 'right',
     size = 'sm',
+    presentation = 'drawer',
     // Called when ok button pressed. If returns false or null, it will do nothing.
     // Return payload for requests and it will call mutation with it
     // if payload is a function, this function will be called for each call to api and response from this function
@@ -95,6 +55,7 @@ const BatchActionDrawer = ({
 }) => {
     const [opened, { open, close }] = useDisclosure(false);
     const [requests, setRequests] = useState([]);
+    const isMobile = useMediaQuery('(max-width: 48em)');
 
     const onShowDrawer = () => {
         open(true);
@@ -166,45 +127,91 @@ const BatchActionDrawer = ({
         }
     }, [open, items, busy]);
 
-    return (
-        <>
-            <Tooltip label={tooltip}>
-                <Button
-                    variant={buttonType}
-                    size={buttonSize}
-                    onClick={onShowDrawer}
-                    disabled={disabled}
-                    leftSection={title ? icon : null}
-                >
-                    {title ? title : icon}
-                </Button>
-            </Tooltip>
-            <Drawer
-                title={sliderTitle}
-                position={position}
-                opened={opened}
-                onClose={onCloseDrawer}
-                size={size}
-                withCloseButton={!busy}
-                closeOnClickOutside={!busy}
-                scrollAreaComponent={ScrollArea.Autosize}>
-                <Stack style={{
-                    width: '100%',
-                }}
-                >
-                    {title}
-                    {children}
-                    <Button type="primary" onClick={onSubmit} disabled={busy}>
-                        {t('actions.ok')}
-                    </Button>
-                    <Divider />
+    const fillRemainingSpace = presentation === 'modal' && isMobile;
+
+    const body = (
+        <Stack style={fillRemainingSpace ? {
+            width: '100%',
+            height: '100%',
+            flex: 1,
+            minHeight: 0,
+        } : {
+            width: '100%',
+        }}
+        >
+            {title}
+            {children}
+            <Button type="primary" onClick={onSubmit} disabled={busy}>
+                {t('actions.ok')}
+            </Button>
+            <Divider />
+            {fillRemainingSpace ? (
+                <ScrollArea style={{ flex: 1, minHeight: 0 }} type="auto">
                     <RequestList
                         title={listTitle}
                         requests={requests}
                         itemTitleFunc={itemTitleFunc}
                         itemDescription={itemDescriptionFunc} />
-                </Stack>
-            </Drawer>
+                </ScrollArea>
+            ) : (
+                <ScrollArea.Autosize mah={300} type="auto">
+                    <RequestList
+                        title={listTitle}
+                        requests={requests}
+                        itemTitleFunc={itemTitleFunc}
+                        itemDescription={itemDescriptionFunc} />
+                </ScrollArea.Autosize>
+            )}
+        </Stack>
+    );
+
+    const displayIcon = disabled && isValidElement(icon)
+        ? cloneElement(icon, { style: { ...icon.props.style, color: 'var(--mantine-color-dimmed)' } })
+        : icon;
+
+    return (
+        <>
+            <Tooltip label={tooltip} openDelay={tooltipOpenDelay}>
+                <Button
+                    variant={buttonType}
+                    color={buttonColor}
+                    size={buttonSize}
+                    fullWidth={fullWidth}
+                    onClick={onShowDrawer}
+                    disabled={disabled}
+                    leftSection={title ? displayIcon : null}
+                >
+                    {title ? title : displayIcon}
+                </Button>
+            </Tooltip>
+            {presentation === 'modal' ? (
+                <Modal
+                    title={sliderTitle}
+                    opened={opened}
+                    onClose={onCloseDrawer}
+                    size={size}
+                    centered={!isMobile}
+                    fullScreen={isMobile}
+                    withCloseButton={!busy}
+                    closeOnClickOutside={!busy}
+                    styles={isMobile ? {
+                        content: { display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+                        body: { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' },
+                    } : undefined}>
+                    {body}
+                </Modal>
+            ) : (
+                <Drawer
+                    title={sliderTitle}
+                    position={position}
+                    opened={opened}
+                    onClose={onCloseDrawer}
+                    size={size}
+                    withCloseButton={!busy}
+                    closeOnClickOutside={!busy}>
+                    {body}
+                </Drawer>
+            )}
         </>);
 };
 
@@ -212,12 +219,16 @@ BatchActionDrawer.propTypes = {
     title: PropTypes.string,
     icon: PropTypes.node,
     tooltip: PropTypes.string,
+    tooltipOpenDelay: PropTypes.number,
     buttonType: PropTypes.string,
+    buttonColor: PropTypes.string,
     buttonSize: PropTypes.string,
+    fullWidth: PropTypes.bool,
     disabled: PropTypes.bool,
     sliderTitle: PropTypes.string,
     position: PropTypes.string,
     size: PropTypes.string,
+    presentation: PropTypes.oneOf(['drawer', 'modal']),
     onOkFunc: PropTypes.func,
     onShow: PropTypes.func,
     onClose: PropTypes.func,

@@ -6,22 +6,11 @@ import { Modal, LoadingOverlay } from '@mantine/core';
 import { Reader } from '@inshapardaz/qari/components/Reader';
 
 // Local imports
-import { API_URL } from '@/config';
-import { axiosPrivate, axiosPublic } from '@/utils/axios.helpers';
+import { fetchFileArrayBuffer } from '@/utils/fetchFileArrayBuffer';
 import { error as showError } from '@/utils/notifications';
 
 //---------------------------------
-const fetchEpubArrayBuffer = async (url) => {
-    const client = url.startsWith(API_URL) ? axiosPrivate : axiosPublic;
-    const response = await client({
-        url,
-        method: 'GET',
-        responseType: 'arraybuffer',
-    });
-    return response.data;
-};
-
-const EpubViewerModal = ({ opened, onClose, fileUrl, fileName, errorMessage }) => {
+const EpubViewerModal = ({ opened, onClose, fileUrl, fileName, errorMessage, sourceType = 'epub' }) => {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(false);
 
@@ -33,7 +22,7 @@ const EpubViewerModal = ({ opened, onClose, fileUrl, fileName, errorMessage }) =
 
         let cancelled = false;
         setLoading(true);
-        fetchEpubArrayBuffer(fileUrl)
+        fetchFileArrayBuffer(fileUrl)
             .then((buffer) => {
                 if (!cancelled) setData(buffer);
             })
@@ -59,7 +48,7 @@ const EpubViewerModal = ({ opened, onClose, fileUrl, fileName, errorMessage }) =
             <LoadingOverlay visible={loading} zIndex={1000} overlayProps={{ radius: 'sm', blur: 2 }} />
             {data && (
                 <Reader
-                    source={{ type: 'epub', data }}
+                    source={{ type: sourceType, data }}
                     bookInfo={{ title: fileName }}
                     showCloseButton
                     onClose={onClose}
@@ -79,6 +68,7 @@ EpubViewerModal.propTypes = {
     fileUrl: PropTypes.string,
     fileName: PropTypes.string,
     errorMessage: PropTypes.string,
+    sourceType: PropTypes.oneOf(['epub', 'pdf']),
 };
 
 export default EpubViewerModal;

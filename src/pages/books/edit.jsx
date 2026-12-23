@@ -3,16 +3,18 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
 // UI Library Imports
-import { Box, Card, Center, Container, Grid, LoadingOverlay, rem, Skeleton } from "@mantine/core";
+import { ActionIcon, Box, Button, Card, Center, Container, Grid, Group, LoadingOverlay, Stack, rem, Skeleton } from "@mantine/core";
 
 // Local imports
 import { useGetBookQuery, useAddBookMutation, useUpdateBookMutation, useUpdateBookImageMutation } from '@/store/slices/books.api';
 import PageHeader from "@/components/pageHeader";
 import Error from '@/components/error';
-import { IconBook } from '@/components/icons';
-import ImageUpload from '@/components/imageUpload';
-import BookForm from '@/components/books/bookForm';
+import { IconBook, IconSave, IconX } from '@/components/icons';
+import ImageEditor from '@/components/imageEditor';
+import BookForm, { useBookForm } from '@/components/books/bookForm';
+import IconNames from '@/components/iconNames';
 import { error, success } from '@/utils/notifications';
+import classes from './edit.module.css';
 //---------------------------------
 const PageLoading = () => {
     const PRIMARY_COL_HEIGHT = rem(300);
@@ -47,6 +49,8 @@ const EditBookPage = () => {
 
     const { data: book, refetch, error: errorLoading, isFetching } = useGetBookQuery({ libraryId, bookId }, { skip: !libraryId || !bookId });
 
+    const form = useBookForm({ book });
+
     useEffect(() => {
         if (book && !book?.links?.update) {
             navigate('/403')
@@ -59,7 +63,7 @@ const EditBookPage = () => {
                 .unwrap()
                 .then(() => uploadImage(bookId))
                 .then(() => success({ message: t("book.actions.edit.success") }))
-                .then(() => navigate(`/libraries/${libraryId}/books/${bookId}`))
+                .then(() => navigate(-1))
                 .catch(() => error({ message: t("book.actions.edit.error") }));
         } else {
             let response = null;
@@ -79,7 +83,7 @@ const EditBookPage = () => {
         }
     };
 
-    const icon = <Center h={450}><IconBook width={250} style={{ color: 'var(--ink-soft)' }} /></Center>;
+    const icon = <Center h="100%"><IconBook width={120} style={{ color: 'var(--ink-soft)' }} /></Center>;
 
     const title = book ? book.title : t("book.actions.add.title");
     if (isFetching) return <PageLoading />;
@@ -91,30 +95,47 @@ const EditBookPage = () => {
         </Container>)
     };
 
-    return (<Container fluid mt="sm">
-        <PageHeader title={title}>
+    return (<Container fluid>
+        <PageHeader title={title} defaultIcon={IconNames.Book}
+            breadcrumbs={[
+                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
+                { title: t('header.books'), href: `/libraries/${libraryId}/books`, icon: IconNames.Books },
+                { title: title, icon: IconNames.Book }
+            ]}>
         </PageHeader>
-        <Container size="responsive">
+        <Container size={1240}>
             <Box pos="relative">
                 <LoadingOverlay visible={isFetching || isAdding || isUpdating || isUpdatingImage} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />
-                <Grid
-                    mih={50}
-                >
-                    <Grid.Col span="content">
-                        <ImageUpload
+                <div className={classes.layout}>
+                    <div className={classes.image}>
+                        <ImageEditor
                             t={t}
                             src={book?.links?.image}
                             alt={book?.title}
                             fallback={icon}
+                            aspectRatio={2 / 3}
+                            width={260}
                             onChange={setImage}
                         />
-                    </Grid.Col>
-                    <Grid.Col span="auto" >
+                        <Stack mt="md" visibleFrom="sm">
+                            <Button fullWidth onClick={() => form.onSubmit(onSubmit)()}>{t('actions.save')}</Button>
+                            <Button fullWidth variant='light' onClick={() => navigate(-1)}>{t('actions.cancel')}</Button>
+                        </Stack>
+                    </div>
+                    <div className={classes.form}>
                         <Card withBorder maw={600}>
-                            <BookForm libraryId={libraryId} book={book} onSubmit={onSubmit} onCancel={() => navigate(-1)} />
+                            <BookForm form={form} libraryId={libraryId} onSubmit={onSubmit} />
                         </Card>
-                    </Grid.Col>
-                </Grid>
+                    </div>
+                </div>
+                <Group hiddenFrom="sm" justify="center" gap="md" className={classes.mobileActions}>
+                    <ActionIcon size={52} radius="xl" aria-label={t('actions.save')} onClick={() => form.onSubmit(onSubmit)()}>
+                        <IconSave style={{ width: rem(22), height: rem(22) }} />
+                    </ActionIcon>
+                    <ActionIcon size={52} radius="xl" variant="light" aria-label={t('actions.cancel')} onClick={() => navigate(-1)}>
+                        <IconX style={{ width: rem(22), height: rem(22) }} />
+                    </ActionIcon>
+                </Group>
             </Box>
         </Container>
     </Container >);

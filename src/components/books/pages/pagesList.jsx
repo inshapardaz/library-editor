@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -45,7 +45,6 @@ const BookPagesList = ({ libraryId, book, isLoading,
     const navigate = useNavigate();
     const location = useLocation();
     const [selection, setSelection] = useState([]);
-    const [selectedPages, setSelectedPages] = useState([]);
 
     //--- Data operations -------------------------
     const {
@@ -77,6 +76,7 @@ const BookPagesList = ({ libraryId, book, isLoading,
         status,
         pageNumber,
         pageSize]);
+
     const onOrderChanged = ({ destination, source }) => {
         if (!source || !destination) return;
         const fromIndex = source.index;
@@ -99,25 +99,23 @@ const BookPagesList = ({ libraryId, book, isLoading,
     }
 
     //--- Selection ------------------------------------
+    const selectedPages = useMemo(
+        () => pages?.data?.filter((p) => selection.includes(p.sequenceNumber)) ?? [],
+        [pages, selection]
+    );
+
     const onSelectChanged = (selectedPage, checked) => {
-        const newSelection = [...selection];
-
-        if (checked) {
-            newSelection.push(selectedPage.sequenceNumber);
-        } else {
-            const currentIndex = selection.indexOf(selectedPage.sequenceNumber);
-            newSelection.splice(currentIndex, 1);
-        }
-
-        setSelection(newSelection);
-        setSelectedPages(
-            pages.data.filter((p) => newSelection.includes(p.sequenceNumber))
-        );
+        setSelection((prev) => {
+            const has = prev.includes(selectedPage.sequenceNumber);
+            if (checked === has) return prev;
+            return checked
+                ? [...prev, selectedPage.sequenceNumber]
+                : prev.filter((s) => s !== selectedPage.sequenceNumber);
+        });
     };
 
     const clearSelection = () => {
         setSelection([]);
-        setSelectedPages([]);
     }
 
     const onSelectAll = () => {
@@ -125,7 +123,6 @@ const BookPagesList = ({ libraryId, book, isLoading,
             clearSelection();
         } else {
             setSelection(pages.data.map((p) => p.sequenceNumber));
-            setSelectedPages(pages.data);
         }
     };
 
@@ -216,7 +213,7 @@ const BookPagesList = ({ libraryId, book, isLoading,
                 }))} />
             </Group>
         }
-        cols={{ base: 1, xs: 2, sm: 2, md: 3, lg: 3, xl: 4 }}
+        fluid
 
     />;
 }

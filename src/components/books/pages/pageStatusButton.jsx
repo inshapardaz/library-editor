@@ -39,6 +39,7 @@ const PageStatusButton = ({ pages = [], t, type, showIcon = true, onCompleted = 
         <BatchActionDrawer t={t}
             tooltip={t('page.actions.updateStatus.title')}
             buttonType={type}
+            presentation="modal"
             disabled={count === 0}
             icon={showIcon && <IconStatus />}
             sliderTitle={t("page.actions.updateStatus.title", { count })}

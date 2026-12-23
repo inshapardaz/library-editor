@@ -26,7 +26,8 @@ const AuthorsPage = () => {
             title={t('header.authors')}
             defaultIcon={IconNames.Authors}
             breadcrumbs={[
-                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home }
+                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
+                { title: t('header.authors'), icon: IconNames.Authors }
             ]}
             actions={[
                 (<Button key="book-edit" component={Link} to={`/libraries/${libraryId}/authors/add`} variant='default' leftSection={<IconAdd />} >{t('author.actions.add.label')}</Button>)

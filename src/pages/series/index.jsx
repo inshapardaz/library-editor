@@ -27,7 +27,8 @@ const SeriesListPage = () => {
             title={t('header.series')}
             defaultIcon={IconNames.Series}
             breadcrumbs={[
-                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home }
+                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
+                { title: t('header.series'), icon: IconNames.Series }
             ]} actions={[
                 (<Button key="book-edit" component={Link} to={`/libraries/${libraryId}/series/add`} variant='default' leftSection={<IconAdd />} >{t('series.actions.add.label')}</Button>)
             ]} />

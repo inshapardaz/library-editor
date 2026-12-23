@@ -3,11 +3,12 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // UI library imports
-import { Badge, Card, Center, Divider, NavLink, SimpleGrid, Skeleton, useMantineTheme } from '@mantine/core';
+import { Badge, Box, Card, Center, Divider, Group, NavLink, SimpleGrid, Skeleton, Text, useMantineTheme } from '@mantine/core';
 
 // Local imports
 import { useGetCategoriesQuery } from '@/store/slices/categories.api';
-import { IconCategory, IconAdd, IconFavorite, IconWriting, IconWritings } from '@/components/icons';
+import { IconCategory, IconAdd, IconFavorite, IconFilter, IconWriting, IconWritings } from '@/components/icons';
+import classes from './writingsSidebar.module.css';
 
 //----------------------------------------------
 const WritingsSideBar = ({ selectedCategory, favorite, read }) => {
@@ -18,10 +19,20 @@ const WritingsSideBar = ({ selectedCategory, favorite, read }) => {
     const { data: categories, isFetching, error }
         = useGetCategoriesQuery({ libraryId }, { skip: libraryId == null });
 
+    const header = (<Box className={classes.header}>
+        <Group gap="xs">
+            <IconFilter height={18} />
+            <Text fw={700}>{t('writings.sidebar.title')}</Text>
+        </Group>
+    </Box>);
+
     if (isFetching) {
-        return (<Card withBorder>
+        return (<Card withBorder padding={0} radius="md">
+            {header}
+            <Divider />
             <SimpleGrid
                 cols={1}
+                p="md"
                 spacing={{ base: 10, sm: 'xl' }}
                 verticalSpacing={{ base: 'md', sm: 'xl' }}
             >
@@ -31,7 +42,9 @@ const WritingsSideBar = ({ selectedCategory, favorite, read }) => {
     }
 
     if (error) {
-        return (<Card withBorder>
+        return (<Card withBorder padding={0} radius="md">
+            {header}
+            <Divider />
             <Center maw={400} h={100} bg="var(--paper-deep)">
 
             </Center>
@@ -39,63 +52,69 @@ const WritingsSideBar = ({ selectedCategory, favorite, read }) => {
     }
 
     if (!categories || !categories.data || categories.data.length < 1) {
-        return (<Card withBorder>
+        return (<Card withBorder padding={0} radius="md">
+            {header}
+            <Divider />
             <Center maw={400} h={100} bg="var(--paper-deep)">
                 {t('categories.empty.title')}
             </Center>
         </Card>)
     }
 
-    return (<Card withBorder>
-        <NavLink
-            key="add"
-            component={Link}
-            to={`/libraries/${libraryId}/writings/add`}
-            label={t('writing.actions.add.title')}
-            leftSection={<IconAdd style={{ color: theme.colors.blue[9] }} />}
-        />
+    return (<Card withBorder padding={0} radius="md">
+        {header}
         <Divider />
-        <NavLink
-            key="favorites"
-            component={Link}
-            to={`/libraries/${libraryId}/writings?favorite=true`}
-            active={favorite}
-            label={t('writings.favorites')}
-            leftSection={<IconFavorite style={{ color: theme.colors.red[9] }} />}
-        />
-        <NavLink
-            key="read"
-            component={Link}
-            to={`/libraries/${libraryId}/writings?read=true`}
-            active={read}
-            label={t('writings.lastRead')}
-            leftSection={<IconWriting style={{ color: theme.colors.green[9] }} />}
-        />
-        <Divider />
-        <NavLink
-            key="all-writings"
-            component={Link}
-            to={`/libraries/${libraryId}/writings`}
-            label={t('writings.all')}
-            active={!selectedCategory && !favorite && !read}
-            leftSection={<IconWritings style={{ color: theme.colors.blue[9] }} />}
-        />
-        <Divider />
-        {
-            categories.data.filter(c => c.articleCount > 0).map(category => (<NavLink
-                key={category.id}
+        <Box p="md">
+            <NavLink
+                key="add"
                 component={Link}
-                active={selectedCategory == category.id}
-                to={`/libraries/${libraryId}/writings?category=${category.id}`}
-                label={category.name}
-                rightSection={
-                    <Badge size="xs" color="accent" circle>
-                        {category.articleCount}
-                    </Badge>
-                }
-                leftSection={<IconCategory />}
-            />))
-        }
+                to={`/libraries/${libraryId}/writings/add`}
+                label={t('writing.actions.add.title')}
+                leftSection={<IconAdd style={{ color: theme.colors.blue[9] }} />}
+            />
+            <Divider />
+            <NavLink
+                key="favorites"
+                component={Link}
+                to={`/libraries/${libraryId}/writings?favorite=true`}
+                active={favorite}
+                label={t('writings.favorites')}
+                leftSection={<IconFavorite style={{ color: theme.colors.red[9] }} />}
+            />
+            <NavLink
+                key="read"
+                component={Link}
+                to={`/libraries/${libraryId}/writings?read=true`}
+                active={read}
+                label={t('writings.lastRead')}
+                leftSection={<IconWriting style={{ color: theme.colors.green[9] }} />}
+            />
+            <Divider />
+            <NavLink
+                key="all-writings"
+                component={Link}
+                to={`/libraries/${libraryId}/writings`}
+                label={t('writings.all')}
+                active={!selectedCategory && !favorite && !read}
+                leftSection={<IconWritings style={{ color: theme.colors.blue[9] }} />}
+            />
+            <Divider />
+            {
+                categories.data.filter(c => c.articleCount > 0).map(category => (<NavLink
+                    key={category.id}
+                    component={Link}
+                    active={selectedCategory == category.id}
+                    to={`/libraries/${libraryId}/writings?category=${category.id}`}
+                    label={category.name}
+                    rightSection={
+                        <Badge size="xs" color="accent" circle>
+                            {category.articleCount}
+                        </Badge>
+                    }
+                    leftSection={<IconCategory />}
+                />))
+            }
+        </Box>
     </Card>);
 }
 

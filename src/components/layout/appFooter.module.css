@@ -5,42 +5,8 @@
 
 .inner {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  padding-top: var(--mantine-spacing-xl);
-  padding-bottom: var(--mantine-spacing-xl);
-
-  @media (max-width: $mantine-breakpoint-xs) {
-    flex-direction: column;
-  }
-}
-
-.inner :global(.mantine-ActionIcon-root),
-.inner :global(.mantine-Button-root[data-variant='transparent']),
-.inner :global(.mantine-UnstyledButton-root) {
-  --ai-color: var(--nw-chrome-fg);
-  --button-color: var(--nw-chrome-fg);
-  color: var(--nw-chrome-fg);
-}
-
-/* Bordered-square controls (appearance/language) sit transparent on the bar, outlined in its
-   soft text colour, matching main-site's footer. */
-.inner :global(.mantine-ActionIcon-root[data-variant='default']) {
-  --ai-bg: transparent;
-  background: transparent;
-  --ai-bd: rem(1px) solid var(--nw-chrome-fg-soft);
-}
-
-.inner :global(.mantine-Anchor-root) {
-  color: var(--nw-chrome-fg-soft);
-
-  @mixin hover {
-    color: var(--nw-chrome-highlight);
-  }
-}
-
-.links {
-  @media (max-width: $mantine-breakpoint-xs) {
-    margin-top: var(--mantine-spacing-md);
-  }
+  padding-top: var(--mantine-spacing-md);
+  padding-bottom: var(--mantine-spacing-md);
 }

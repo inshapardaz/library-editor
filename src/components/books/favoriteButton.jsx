@@ -11,7 +11,7 @@ import { error, success } from '@/utils/notifications';
 
 //---------------------------------------
 
-const FavoriteButton = ({ book, readonly, size }) => {
+const FavoriteButton = ({ book, readonly, size, className }) => {
     const { t } = useTranslation();
     const theme = useMantineTheme();
     const [addBookToFavorite, { isLoading: isAdding }] = useAddBookToFavoriteMutation();
@@ -41,7 +41,11 @@ const FavoriteButton = ({ book, readonly, size }) => {
 
     if (readonly) {
         if (book.links.remove_favorite) {
-            return (<IconFavoriteFill style={{ color: theme.colors.red[9] }} />);
+            return (<IconFavoriteFill height={size} className={className} style={{ color: theme.colors.red[9] }} />);
+        }
+
+        if (book.links.create_favorite) {
+            return (<IconFavorite height={size} className={className} style={{ color: 'var(--ink-soft)' }} />);
         }
 
         return null;
@@ -59,7 +63,7 @@ const FavoriteButton = ({ book, readonly, size }) => {
 
     if (icon) {
 
-        return (<ActionIcon variant="transparent" aria-label="favorite" onClick={onFavorite} loading={isAdding || isRemoving}>
+        return (<ActionIcon className={className} variant="transparent" aria-label="favorite" onClick={onFavorite} loading={isAdding || isRemoving}>
             {icon}
         </ActionIcon>);
     }
@@ -78,6 +82,7 @@ FavoriteButton.propTypes = {
         }),
     }),
     size: PropTypes.any,
+    className: PropTypes.string,
 };
 
 
