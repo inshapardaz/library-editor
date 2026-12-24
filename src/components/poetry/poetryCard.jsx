@@ -1,12 +1,11 @@
 import PropTypes from 'prop-types';
-import { Link } from 'react-router-dom';
 
 // Ui Library import
-import { ActionIcon, Checkbox, Group, Tooltip } from '@mantine/core';
+import { ActionIcon, Checkbox, Group, Menu, Stack, Text } from '@mantine/core';
 
 // Local imports
 import EntityCard from '@/components/entityCard';
-import { IconPoetry, IconEdit, IconReaderText } from '@/components/icons';
+import { IconPoetry, IconEdit, IconDotsVertical, IconWriter, IconReviewer } from '@/components/icons';
 import AuthorsAvatar from '@/components/authors/authorsAvatar';
 import EditingStatusIcon from '@/components/editingStatusIcon';
 import FavoriteButton from './favoriteButton';
@@ -16,7 +15,7 @@ import PoetryDeleteButton from './poetryDeleteButton';
 import PoetryEditForm from './poetryEditForm';
 //---------------------------------------
 
-const PoetryCard = ({ libraryId, poetry, t, width, isSelected = false, onSelectChanged = () => { } }) => {
+const PoetryCard = ({ libraryId, poetry, t, width, showAuthor = true, isSelected = false, onSelectChanged = () => { } }) => {
     const iconStyle = { color: 'var(--ink-soft)' };
 
     return (
@@ -27,44 +26,62 @@ const PoetryCard = ({ libraryId, poetry, t, width, isSelected = false, onSelectC
             icon={<IconPoetry width={44} style={iconStyle} />}
             width={width}
             nameTooltip
-            meta={
-                <>
-                    <Group gap="xs" mt="xs" wrap="nowrap" justify="space-between">
-                        <Group gap="xs" wrap="nowrap">
-                            <Checkbox size="sm" checked={isSelected}
-                                onChange={e => onSelectChanged(e.currentTarget.checked)} />
-                            <EditingStatusIcon editingStatus={poetry.status} width={16} style={iconStyle} />
-                        </Group>
-                        <FavoriteButton poetry={poetry} size={16} />
+            overlay={<FavoriteButton poetry={poetry} size={16} />}
+            hoverContent={
+                <Stack gap={4}>
+                    <Group gap={4} wrap="nowrap">
+                        <EditingStatusIcon editingStatus={poetry.status} width={14} style={{ color: 'white' }} />
+                        <Text size="xs" c="white">{t(`editingStatus.${poetry.status}`)}</Text>
                     </Group>
-                    <Group gap="xs" mt="xs" wrap="nowrap" justify="space-between">
-                        <AuthorsAvatar libraryId={libraryId} authors={poetry?.authors} size="sm" />
-                        <ActionIcon.Group>
-                            <Tooltip label={t('poetry.actions.read.title')}>
-                                <ActionIcon component={Link} to={`/libraries/${libraryId}/poetry/${poetry.id}/`}
-                                    variant="subtle" size="sm">
-                                    <IconReaderText height={14} />
-                                </ActionIcon>
-                            </Tooltip>
-                            <If condition={poetry.links?.update}>
-                                <PoetryAssignButton t={t} libraryId={libraryId}
-                                    articles={[poetry]} type="subtle" buttonSize="sm" />
-                            </If>
+                    <If condition={poetry.writerAccountId}>
+                        <Group gap={4} wrap="nowrap">
+                            <IconWriter height={14} style={{ color: 'white' }} />
+                            <Text size="xs" c="white">{poetry.writerAccountName}</Text>
+                        </Group>
+                    </If>
+                    <If condition={poetry.reviewerAccountId}>
+                        <Group gap={4} wrap="nowrap">
+                            <IconReviewer height={14} style={{ color: 'white' }} />
+                            <Text size="xs" c="white">{poetry.reviewerAccountName}</Text>
+                        </Group>
+                    </If>
+                    <If condition={poetry.links?.update}>
+                        <PoetryAssignButton t={t} libraryId={libraryId}
+                            articles={[poetry]} type="white" buttonSize="xs" />
+                    </If>
+                </Stack>
+            }
+            titleActions={
+                <If condition={poetry.links?.update || poetry.links?.delete != null}>
+                    <Menu shadow="md" width={180} position="bottom-end">
+                        <Menu.Target>
+                            <ActionIcon variant="transparent" color="accent" size="sm">
+                                <IconDotsVertical height={16} />
+                            </ActionIcon>
+                        </Menu.Target>
+                        <Menu.Dropdown>
                             <If condition={poetry.links?.update}>
                                 <PoetryEditForm libraryId={libraryId} article={poetry}>
-                                    <Tooltip label={t('actions.edit')}>
-                                        <ActionIcon variant="subtle" size="sm">
-                                            <IconEdit height={14} />
-                                        </ActionIcon>
-                                    </Tooltip>
+                                    <Menu.Item leftSection={<IconEdit height={16} />}>
+                                        {t('actions.edit')}
+                                    </Menu.Item>
                                 </PoetryEditForm>
                             </If>
                             <If condition={poetry.links?.delete != null}>
-                                <PoetryDeleteButton libraryId={libraryId} poetry={poetry} t={t} type="actionIcon" variant="subtle" size="sm" />
+                                <PoetryDeleteButton libraryId={libraryId} poetry={poetry} t={t} type="menuItem" />
                             </If>
-                        </ActionIcon.Group>
-                    </Group>
-                </>
+                        </Menu.Dropdown>
+                    </Menu>
+                </If>
+            }
+            meta={
+                <Group gap="xs" mt="xs" wrap="nowrap" justify="space-between">
+                    <Checkbox size="sm" checked={isSelected}
+                        onChange={e => onSelectChanged(e.currentTarget.checked)} />
+                    <If condition={showAuthor}>
+                        <AuthorsAvatar libraryId={libraryId} authors={poetry?.authors} size="sm" />
+                    </If>
+                </Group>
             } />
     );
 }
@@ -73,6 +90,7 @@ PoetryCard.propTypes = {
     libraryId: PropTypes.string,
     t: PropTypes.any,
     width: PropTypes.number,
+    showAuthor: PropTypes.bool,
     isSelected: PropTypes.bool,
     onSelectChanged: PropTypes.func,
     poetry: PropTypes.shape({
@@ -83,6 +101,10 @@ PoetryCard.propTypes = {
         authors: PropTypes.array,
         categories: PropTypes.array,
         status: PropTypes.string,
+        writerAccountId: PropTypes.number,
+        writerAccountName: PropTypes.string,
+        reviewerAccountId: PropTypes.number,
+        reviewerAccountName: PropTypes.string,
         links: PropTypes.shape({
             update: PropTypes.string,
             delete: PropTypes.string,

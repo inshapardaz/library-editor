@@ -27,6 +27,30 @@
 
 .overlay {
   position: absolute;
-  top: 6px;
-  inset-inline-end: 6px;
+  top: var(--mantine-spacing-xs);
+  inset-inline-end: var(--mantine-spacing-xs);
+  z-index: 1;
+  background-color: var(--paper-card);
+  border-radius: var(--mantine-radius-xl);
+}
+
+.hoverInfo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  background-color: rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  transition: opacity 150ms ease;
+  overflow-y: auto;
+}
+
+.tileWrap:hover .hoverInfo {
+  opacity: 1;
+}
+
+.hoverInfoContent {
+  width: 100%;
+  padding: var(--mantine-spacing-sm);
+  color: white;
 }

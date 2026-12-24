@@ -36,7 +36,7 @@ const IMAGE_WIDTH = 260;
 const COMPACT_WIDTH = 190;
 const COMPACT_IMAGE_HEIGHT = 240;
 
-const BookCard = ({ libraryId, book, compact = false }) => {
+const BookCard = ({ libraryId, book, compact = false, showAuthor = true }) => {
     const { t } = useTranslation();
 
     if (compact) {
@@ -49,7 +49,9 @@ const BookCard = ({ libraryId, book, compact = false }) => {
                 </Card.Section>
                 <Box p="sm">
                     <Text component={Link} to={`/libraries/${libraryId}/books/${book.id}`} truncate="end" fw={500}>{book.title}</Text>
-                    <AuthorsAvatar libraryId={libraryId} authors={book?.authors} />
+                    <If condition={showAuthor}>
+                        <AuthorsAvatar libraryId={libraryId} authors={book?.authors} />
+                    </If>
                 </Box>
             </Card>
         )
@@ -160,9 +162,11 @@ const BookCard = ({ libraryId, book, compact = false }) => {
                 </If>
             </Group>
 
-            <Group mb="xs">
-                <AuthorsAvatar libraryId={libraryId} authors={book?.authors} size="sm" />
-            </Group>
+            <If condition={showAuthor}>
+                <Group mb="xs">
+                    <AuthorsAvatar libraryId={libraryId} authors={book?.authors} size="sm" />
+                </Group>
+            </If>
         </Card>
     )
 }
@@ -170,6 +174,7 @@ const BookCard = ({ libraryId, book, compact = false }) => {
 BookCard.propTypes = {
     libraryId: PropTypes.string,
     compact: PropTypes.bool,
+    showAuthor: PropTypes.bool,
     book: PropTypes.shape({
         id: PropTypes.number,
         title: PropTypes.string,

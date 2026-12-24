@@ -135,21 +135,21 @@ const AuthorPage = () => {
                             title={t('header.books')}
                             viewAllLink={`/libraries/${libraryId}/books?author=${author.id}`}
                             items={books?.data}
-                            renderItem={(book) => <BookCard libraryId={libraryId} book={book} />} />
+                            renderItem={(book) => <BookCard libraryId={libraryId} book={book} showAuthor={false} />} />
 
                         <AuthorContentCarousel
                             icon={<IconWritings height={18} style={{ color: 'var(--ink-soft)' }} />}
                             title={t('header.writings')}
                             viewAllLink={`/libraries/${libraryId}/writings?author=${author.id}`}
                             items={writings?.data}
-                            renderItem={(writing) => <WritingCard t={t} libraryId={libraryId} writing={writing} />} />
+                            renderItem={(writing) => <WritingCard t={t} libraryId={libraryId} writing={writing} showAuthor={false} />} />
 
                         <AuthorContentCarousel
                             icon={<IconPoetries height={18} style={{ color: 'var(--ink-soft)' }} />}
                             title={t('header.poetry')}
                             viewAllLink={`/libraries/${libraryId}/poetry?author=${author.id}`}
                             items={poetry?.data}
-                            renderItem={(poem) => <PoetryCard t={t} libraryId={libraryId} poetry={poem} />} />
+                            renderItem={(poem) => <PoetryCard t={t} libraryId={libraryId} poetry={poem} showAuthor={false} />} />
 
                         {!hasContent && (
                             <Card withBorder>
