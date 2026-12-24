@@ -1155,6 +1155,7 @@ const en = {
         },
         sidebar: {
             title: "Filters",
+            searchPlaceholder: "Title, author...",
         },
     },
     writing: {
@@ -1264,6 +1265,7 @@ const en = {
         },
         sidebar: {
             title: "Filters",
+            searchPlaceholder: "Title, author...",
         },
     },
     poetry: {
@@ -1386,6 +1388,10 @@ const en = {
             required: "Name is required for series",
         },
         description: "Collection of series of books",
+        sidebar: {
+            title: "Filters",
+            searchPlaceholder: "Name of the series",
+        },
         actions: {
             add: {
                 label: "Add new series",
@@ -1443,6 +1449,7 @@ const en = {
         },
         sidebar: {
             title: "Filters",
+            searchPlaceholder: "Name of the periodical",
         },
     },
     periodical: {

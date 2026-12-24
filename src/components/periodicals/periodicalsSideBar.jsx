@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // UI library imports
@@ -10,21 +10,36 @@ import { useGetCategoriesQuery } from '@/store/slices/categories.api';
 import { IconCategory, IconFilter, IconPeriodicals } from '@/components/icons';
 import PeriodicalFrequency from '@/models/periodicalFrequency'
 import FrequencyIcon from './frequencyIcon'
+import { updateLinkToPeriodicalsPage } from '@/utils';
+import SidebarSearch from '@/components/sidebarSearch';
 import classes from './periodicalsSideBar.module.css';
 //----------------------------------------------
-const PeriodicalsSideBar = ({ selectedCategory, frequency }) => {
+const PeriodicalsSideBar = ({ query, selectedCategory, frequency }) => {
     const { t } = useTranslation();
     const { libraryId } = useParams();
     const theme = useMantineTheme();
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const onSearch = (search) => navigate(updateLinkToPeriodicalsPage(location, {
+        pageNumber: 1,
+        query: search,
+    }));
 
     const { data: categories, isFetching, error }
         = useGetCategoriesQuery({ libraryId }, { skip: libraryId == null });
 
     const header = (<Box className={classes.header}>
-        <Group gap="xs">
+        <Group gap="xs" mb="sm">
             <IconFilter height={18} />
             <Text fw={700}>{t('periodicals.sidebar.title')}</Text>
         </Group>
+        <SidebarSearch
+            query={query}
+            onSearch={onSearch}
+            placeholder={t('periodicals.sidebar.searchPlaceholder')}
+            className={classes.search}
+        />
     </Box>);
 
     if (isFetching) {
@@ -145,6 +160,7 @@ const PeriodicalsSideBar = ({ selectedCategory, frequency }) => {
 }
 
 PeriodicalsSideBar.propTypes = {
+    query: PropTypes.string,
     selectedCategory: PropTypes.string,
     frequency: PropTypes.string,
 };

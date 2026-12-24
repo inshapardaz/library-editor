@@ -35,6 +35,7 @@ const PeriodicalsPage = () => {
         <Grid type="container" breakpoints={{ xs: '100px', sm: '200px', md: '300px', lg: '400px', xl: '500px' }}>
             <Grid.Col span={{ md: 12, lg: 3, xl: 2 }} style={{ minWidth: rem(200) }}>
                 <PeriodicalsSideBar
+                    query={query}
                     selectedCategory={category}
                     frequency={frequency} />
             </Grid.Col>
@@ -48,7 +49,7 @@ const PeriodicalsPage = () => {
                     sortDirection={sortDirection}
                     pageNumber={pageNumber}
                     pageSize={pageSize}
-                    showSearch
+                    showSearch={false}
                     showTitle={false} />
             </Grid.Col>
         </Grid>

@@ -2,11 +2,12 @@ import { useTranslation } from "react-i18next";
 import { useParams, useSearchParams } from "react-router-dom";
 
 // UI Library Imports
-import { Container } from "@mantine/core";
+import { Container, Grid, rem } from "@mantine/core";
 
 // Local Import
 import { SortDirection } from "@/models";
 import SeriesList from "@/components/series/seriesList";
+import SeriesSideBar from "@/components/series/seriesSideBar";
 import PageHeader from "@/components/pageHeader";
 import IconNames from '@/components/iconNames';
 
@@ -29,14 +30,21 @@ const SeriesListPage = () => {
                 { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
                 { title: t('header.series'), icon: IconNames.Series }
             ]} />
-        <SeriesList
-            libraryId={libraryId}
-            query={query}
-            sortBy={sortBy}
-            sortDirection={sortDirection}
-            pageNumber={pageNumber}
-            pageSize={pageSize}
-            showSearch />
+        <Grid type="container" breakpoints={{ xs: '100px', sm: '200px', md: '300px', lg: '400px', xl: '500px' }}>
+            <Grid.Col span={{ md: 12, lg: 3, xl: 2 }} style={{ minWidth: rem(200) }}>
+                <SeriesSideBar query={query} />
+            </Grid.Col>
+            <Grid.Col span="auto">
+                <SeriesList
+                    libraryId={libraryId}
+                    query={query}
+                    sortBy={sortBy}
+                    sortDirection={sortDirection}
+                    pageNumber={pageNumber}
+                    pageSize={pageSize}
+                    showSearch={false} />
+            </Grid.Col>
+        </Grid>
     </Container>)
 }
 

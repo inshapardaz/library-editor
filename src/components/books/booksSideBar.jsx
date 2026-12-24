@@ -1,5 +1,4 @@
 import PropTypes from 'prop-types';
-import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -11,17 +10,14 @@ import {
     Button,
     Card,
     Center,
-    CloseButton,
     Divider,
     Group,
     NavLink,
     SimpleGrid,
     Skeleton,
     Text,
-    TextInput,
     useMantineTheme
 } from '@mantine/core';
-import { getHotkeyHandler } from '@mantine/hooks';
 
 // Local imports
 import { useGetCategoriesQuery } from '@/store/slices/categories.api';
@@ -34,30 +30,13 @@ import {
     IconBooks,
     IconAdd,
     IconEdit,
-    IconSearch,
     IconFilter
 } from '@/components/icons';
 import { BookStatus } from '@/models';
 import { updateLinkToBooksPage } from '@/utils';
+import SidebarSearch from '@/components/sidebarSearch';
 import classes from './booksSideBar.module.css';
 //----------------------------------------------
-
-const SidebarSearch = ({ query, onSearch }) => {
-    const { t } = useTranslation();
-    const [value, setValue] = useState(query || '');
-
-    const onSubmit = () => onSearch(value);
-
-    return (<TextInput
-        className={classes.search}
-        placeholder={t('books.sidebar.searchPlaceholder')}
-        value={value}
-        onChange={e => setValue(e.target.value)}
-        leftSection={<IconSearch height={16} />}
-        rightSection={value ? <CloseButton onClick={() => { setValue(''); onSearch(''); }} /> : null}
-        onKeyDown={getHotkeyHandler([['Enter', onSubmit]])}
-    />);
-}
 
 const BooksSideBar = ({ query, status, selectedCategory, favorite, read }) => {
     const { t } = useTranslation();
@@ -79,7 +58,12 @@ const BooksSideBar = ({ query, status, selectedCategory, favorite, read }) => {
             <IconFilter height={18} />
             <Text fw={700}>{t('books.sidebar.title')}</Text>
         </Group>
-        <SidebarSearch query={query} onSearch={onSearch} />
+        <SidebarSearch
+            query={query}
+            onSearch={onSearch}
+            placeholder={t('books.sidebar.searchPlaceholder')}
+            className={classes.search}
+        />
     </Box>);
 
     if (isFetching) {
@@ -187,11 +171,6 @@ const BooksSideBar = ({ query, status, selectedCategory, favorite, read }) => {
         </Box>
     </Card>);
 }
-
-SidebarSearch.propTypes = {
-    query: PropTypes.string,
-    onSearch: PropTypes.func,
-};
 
 BooksSideBar.propTypes = {
     query: PropTypes.string,

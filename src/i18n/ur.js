@@ -1103,6 +1103,7 @@ const ur = {
         },
         sidebar: {
             title: "فلٹرز",
+            searchPlaceholder: "عنوان، مصنف...",
         },
     },
     writing: {
@@ -1214,6 +1215,7 @@ const ur = {
         },
         sidebar: {
             title: "فلٹرز",
+            searchPlaceholder: "عنوان، مصنف...",
         },
     },
     poetry: {
@@ -1400,6 +1402,10 @@ const ur = {
             required: "سلسلے کے لیے نام ضروری ہے",
         },
         description: "کتابوں کے سلسلے",
+        sidebar: {
+            title: "فلٹرز",
+            searchPlaceholder: "سلسلے کا نام",
+        },
         error: {
             loading: {
                 title: "سلسلہ حاصل نہیں ہو سکیں",
@@ -1464,6 +1470,7 @@ const ur = {
         },
         sidebar: {
             title: "فلٹرز",
+            searchPlaceholder: "جریدے کا نام",
         },
     },
     periodical: {

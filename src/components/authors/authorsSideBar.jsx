@@ -1,34 +1,16 @@
 import PropTypes from 'prop-types';
-import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // UI library imports
-import { Box, Card, CloseButton, Divider, Group, NavLink, Text, TextInput, useMantineTheme } from '@mantine/core';
-import { getHotkeyHandler } from '@mantine/hooks';
+import { Box, Card, Divider, Group, NavLink, Text, useMantineTheme } from '@mantine/core';
 
 // Local imports
-import { IconAuthors, IconWriting, IconPoetries, IconSearch, IconFilter } from '@/components/icons';
+import { IconAuthors, IconWriting, IconPoetries, IconFilter } from '@/components/icons';
 import { updateLinkToAuthorsPage } from '@/utils';
+import SidebarSearch from '@/components/sidebarSearch';
 import classes from './authorsSideBar.module.css';
 //----------------------------------------------
-
-const SidebarSearch = ({ query, onSearch }) => {
-    const { t } = useTranslation();
-    const [value, setValue] = useState(query || '');
-
-    const onSubmit = () => onSearch(value);
-
-    return (<TextInput
-        className={classes.search}
-        placeholder={t('authors.sidebar.searchPlaceholder')}
-        value={value}
-        onChange={e => setValue(e.target.value)}
-        leftSection={<IconSearch height={16} />}
-        rightSection={value ? <CloseButton onClick={() => { setValue(''); onSearch(''); }} /> : null}
-        onKeyDown={getHotkeyHandler([['Enter', onSubmit]])}
-    />);
-}
 
 const AuthorsSideBar = ({ query, authorType }) => {
     const { t } = useTranslation();
@@ -47,7 +29,12 @@ const AuthorsSideBar = ({ query, authorType }) => {
             <IconFilter height={18} />
             <Text fw={700}>{t('authors.sidebar.title')}</Text>
         </Group>
-        <SidebarSearch query={query} onSearch={onSearch} />
+        <SidebarSearch
+            query={query}
+            onSearch={onSearch}
+            placeholder={t('authors.sidebar.searchPlaceholder')}
+            className={classes.search}
+        />
     </Box>);
 
     return (<Card withBorder padding={0} radius="md">
@@ -81,11 +68,6 @@ const AuthorsSideBar = ({ query, authorType }) => {
         </Box>
     </Card>);
 }
-
-SidebarSearch.propTypes = {
-    query: PropTypes.string,
-    onSearch: PropTypes.func,
-};
 
 AuthorsSideBar.propTypes = {
     query: PropTypes.string,
