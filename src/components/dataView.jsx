@@ -170,7 +170,7 @@ const DataView = ({
     if (isFetching) {
         if (effectiveViewType == 'card') {
             content = fluid ? (
-                <Group gap={{ base: 10, sm: 'xl' }}>
+                <Group gap={{ base: 10, sm: 'xl' }} justify="space-between">
                     {Array(12).fill(1).map((_, index) => <Skeleton key={index} height={327} width={260} />)}
                 </Group>
             ) : (
@@ -198,7 +198,7 @@ const DataView = ({
         if (effectiveViewType === 'card') {
             content = (<Stack>
                 {fluid ? (
-                    <Group gap={spacing}>
+                    <Group gap={spacing} justify="space-between">
                         {dataSource.data.map((item, index) => cardRender(item, index))}
                     </Group>
                 ) : (
