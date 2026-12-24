@@ -142,14 +142,14 @@ const AuthorPage = () => {
                             title={t('header.writings')}
                             viewAllLink={`/libraries/${libraryId}/writings?author=${author.id}`}
                             items={writings?.data}
-                            renderItem={(writing) => <WritingCard t={t} libraryId={libraryId} writing={writing} showAuthor={false} />} />
+                            renderItem={(writing) => <WritingCard t={t} libraryId={libraryId} writing={writing} showAuthor={false} showSelection={false} />} />
 
                         <AuthorContentCarousel
                             icon={<IconPoetries height={18} style={{ color: 'var(--ink-soft)' }} />}
                             title={t('header.poetry')}
                             viewAllLink={`/libraries/${libraryId}/poetry?author=${author.id}`}
                             items={poetry?.data}
-                            renderItem={(poem) => <PoetryCard t={t} libraryId={libraryId} poetry={poem} showAuthor={false} />} />
+                            renderItem={(poem) => <PoetryCard t={t} libraryId={libraryId} poetry={poem} showAuthor={false} showSelection={false} />} />
 
                         {!hasContent && (
                             <Card withBorder>

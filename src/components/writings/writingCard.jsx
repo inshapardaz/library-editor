@@ -15,7 +15,7 @@ import WritingDeleteButton from './writingDeleteButton';
 import WritingEditForm from './writingEditForm';
 //---------------------------------------
 
-const WritingCard = ({ libraryId, writing, t, width, showAuthor = true, isSelected = false, onSelectChanged = () => { } }) => {
+const WritingCard = ({ libraryId, writing, t, width, showAuthor = true, showSelection = true, isSelected = false, onSelectChanged = () => { } }) => {
     const iconStyle = { color: 'var(--ink-soft)' };
 
     return (
@@ -76,8 +76,10 @@ const WritingCard = ({ libraryId, writing, t, width, showAuthor = true, isSelect
             }
             meta={
                 <Group gap="xs" mt="xs" wrap="nowrap" justify="space-between">
-                    <Checkbox size="sm" checked={isSelected}
-                        onChange={e => onSelectChanged(e.currentTarget.checked)} />
+                    <If condition={showSelection}>
+                        <Checkbox size="sm" checked={isSelected}
+                            onChange={e => onSelectChanged(e.currentTarget.checked)} />
+                    </If>
                     <If condition={showAuthor}>
                         <AuthorsAvatar libraryId={libraryId} authors={writing?.authors} size="sm" />
                     </If>
@@ -91,6 +93,7 @@ WritingCard.propTypes = {
     t: PropTypes.any,
     width: PropTypes.number,
     showAuthor: PropTypes.bool,
+    showSelection: PropTypes.bool,
     isSelected: PropTypes.bool,
     onSelectChanged: PropTypes.func,
     writing: PropTypes.shape({
