@@ -1039,9 +1039,7 @@ const en = {
         poetryCount_zero: "No Poetry",
         poetryCount_one: "1 poetry",
         poetryCount_other: "{{count}} poetries",
-        booksTabLabel: "Books ({{count}})",
-        writingsTabLabel: "Writings ({{count}})",
-        poetryTabLabel: "Poetry ({{count}})",
+        noContent: "This author has no books, writings or poetry to show yet.",
         error: {
             loading: {
                 title: "Error loading author",

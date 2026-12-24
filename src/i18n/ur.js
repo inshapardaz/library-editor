@@ -1339,9 +1339,7 @@ const ur = {
         poetryCount_zero: "اشعار موجود نہیں",
         poetryCount_one: "1 اشعار",
         poetryCount_other: "{{count}} اشعار",
-        booksTabLabel: "کتب ({{count}})",
-        writingsTabLabel: "مضامین ({{count}})",
-        poetryTabLabel: "اشعار ({{count}})",
+        noContent: "اس مصنّف کی کوئی کتاب، مضمون یا شاعری ابھی موجود نہیں۔",
         error: {
             loading: {
                 title: "مصنّف حاصل نہیں ہو سکیں",

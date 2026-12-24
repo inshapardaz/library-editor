@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // UI library imports
@@ -6,10 +6,10 @@ import {
     Box,
     Button,
     Card,
+    Center,
     Container,
     Skeleton,
     Stack,
-    Tabs,
     Text,
     rem
 } from '@mantine/core';
@@ -17,12 +17,14 @@ import {
 // Local imports
 import { SortDirection } from "@/models";
 import { useGetAuthorQuery } from '@/store/slices/authors.api';
+import { useGetBooksQuery } from '@/store/slices/books.api';
+import { useGetArticlesQuery } from '@/store/slices/articles.api';
 import { IconBooks, IconWritings, IconPoetries, IconEdit, IconAuthor } from '@/components/icons';
 import IconNames from '@/components/iconNames'
-import { updateLinkToAuthorPage } from '@/utils';
-import BooksList from "@/components/books/booksList";
-import WritingsList from "@/components/writings/writingsList";
-import PoetryList from "@/components/poetry/poetryList";
+import BookCard from '@/components/books/bookCard';
+import WritingCard from '@/components/writings/writingCard';
+import PoetryCard from '@/components/poetry/poetryCard';
+import AuthorContentCarousel from '@/components/authors/authorContentCarousel';
 import Error from '@/components/error';
 import PageHeader from "@/components/pageHeader";
 import Img from '@/components/img';
@@ -31,18 +33,11 @@ import classes from './authorPage.module.css';
 //------------------------------------------------------
 
 const PRIMARY_COL_HEIGHT = rem(300);
+const LATEST_COUNT = 12;
 
 const AuthorPage = () => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
     const { libraryId, authorId } = useParams();
-    const [searchParams] = useSearchParams();
-    const query = searchParams.get("query");
-    const sortBy = searchParams.get("sortBy") ?? "name";
-    const sortDirection = searchParams.get("sortDirection") ?? SortDirection.Ascending;
-    const pageNumber = parseInt(searchParams.get("pageNumber") ?? "1");
-    const pageSize = parseInt(searchParams.get("pageSize") ?? "12");
-    const selectedTab = searchParams.get("tab") ?? "books";
     const {
         data: author,
         error: errorLoadingAuthor,
@@ -53,15 +48,20 @@ const AuthorPage = () => {
         authorId
     });
 
-    const SECONDARY_COL_HEIGHT = `calc(${PRIMARY_COL_HEIGHT} / 2 - var(--mantine-spacing-md) / 2)`;
-
-    const onTabChanged = (value) => {
-        navigate(updateLinkToAuthorPage(location, {
-            tab: value,
-            pageNumber: 1,
-            query: ""
-        }))
+    const latestQuery = {
+        libraryId,
+        author: authorId,
+        sortBy: 'dateCreated',
+        sortDirection: SortDirection.Descending,
+        pageNumber: 1,
+        pageSize: LATEST_COUNT,
     };
+
+    const { data: books } = useGetBooksQuery(latestQuery, { skip: !author?.bookCount });
+    const { data: writings } = useGetArticlesQuery({ ...latestQuery, type: 'writing' }, { skip: !author?.articleCount });
+    const { data: poetry } = useGetArticlesQuery({ ...latestQuery, type: 'poetry' }, { skip: !author?.poetryCount });
+
+    const SECONDARY_COL_HEIGHT = `calc(${PRIMARY_COL_HEIGHT} / 2 - var(--mantine-spacing-md) / 2)`;
 
     if (loadingAuthor) {
         return (<Container fluid>
@@ -83,6 +83,8 @@ const AuthorPage = () => {
                 onRetry={refetch} />
         </Container>)
     }
+
+    const hasContent = Boolean(author.bookCount || author.articleCount || author.poetryCount);
 
     return (<Container fluid>
         <PageHeader title={author.name}
@@ -115,63 +117,34 @@ const AuthorPage = () => {
                     </Stack>
                 </div>
                 <div className={classes.content}>
-                    <Card withBorder>
-                        <Tabs keepMounted={false} value={selectedTab} onChange={onTabChanged}>
-                            <Tabs.List>
-                                <Tabs.Tab value="books" leftSection={<IconBooks height={16} style={{ color: 'var(--ink-soft)' }} />}>
-                                    {t('author.booksTabLabel', { count: author.bookCount })}
-                                </Tabs.Tab>
-                                <Tabs.Tab value="writings" leftSection={<IconWritings height={16} style={{ color: 'var(--ink-soft)' }} />}>
-                                    {t('author.writingsTabLabel', { count: author.articleCount })}
-                                </Tabs.Tab>
-                                <Tabs.Tab value="poetry" leftSection={<IconPoetries height={16} style={{ color: 'var(--ink-soft)' }} />}>
-                                    {t('author.poetryTabLabel', { count: author.poetryCount })}
-                                </Tabs.Tab>
-                            </Tabs.List>
-                            <Tabs.Panel value="books">
-                                <Box mt="md">
-                                    <BooksList
-                                        libraryId={libraryId}
-                                        author={author?.id}
-                                        query={query}
-                                        sortBy={sortBy}
-                                        sortDirection={sortDirection}
-                                        pageNumber={pageNumber}
-                                        pageSize={pageSize}
-                                        showSearch
-                                        showTitle={false} />
-                                </Box>
-                            </Tabs.Panel>
-                            <Tabs.Panel value="writings">
-                                <Box mt="md">
-                                    <WritingsList
-                                        libraryId={libraryId}
-                                        author={author?.id}
-                                        query={query}
-                                        sortBy={sortBy}
-                                        sortDirection={sortDirection}
-                                        pageNumber={pageNumber}
-                                        pageSize={pageSize}
-                                        showSearch
-                                        showTitle={false} />
-                                </Box>
-                            </Tabs.Panel>
-                            <Tabs.Panel value="poetry">
-                                <Box mt="md">
-                                    <PoetryList
-                                        libraryId={libraryId}
-                                        author={author?.id}
-                                        query={query}
-                                        sortBy={sortBy}
-                                        sortDirection={sortDirection}
-                                        pageNumber={pageNumber}
-                                        pageSize={pageSize}
-                                        showSearch
-                                        showTitle={false} />
-                                </Box>
-                            </Tabs.Panel>
-                        </Tabs>
-                    </Card>
+                    <Stack gap="md">
+                        <AuthorContentCarousel
+                            icon={<IconBooks height={18} style={{ color: 'var(--ink-soft)' }} />}
+                            title={t('header.books')}
+                            viewAllLink={`/libraries/${libraryId}/books?author=${author.id}`}
+                            items={books?.data}
+                            renderItem={(book) => <BookCard libraryId={libraryId} book={book} />} />
+
+                        <AuthorContentCarousel
+                            icon={<IconWritings height={18} style={{ color: 'var(--ink-soft)' }} />}
+                            title={t('header.writings')}
+                            viewAllLink={`/libraries/${libraryId}/writings?author=${author.id}`}
+                            items={writings?.data}
+                            renderItem={(writing) => <WritingCard t={t} libraryId={libraryId} writing={writing} />} />
+
+                        <AuthorContentCarousel
+                            icon={<IconPoetries height={18} style={{ color: 'var(--ink-soft)' }} />}
+                            title={t('header.poetry')}
+                            viewAllLink={`/libraries/${libraryId}/poetry?author=${author.id}`}
+                            items={poetry?.data}
+                            renderItem={(poem) => <PoetryCard t={t} libraryId={libraryId} poetry={poem} />} />
+
+                        {!hasContent && (
+                            <Card withBorder>
+                                <Center h={100}><Text>{t('author.noContent')}</Text></Center>
+                            </Card>
+                        )}
+                    </Stack>
                 </div>
             </div>
         </Container>
