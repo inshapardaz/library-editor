@@ -16,6 +16,8 @@ import IconText from '@/components/iconText';
 import If from '@/components/if';
 import EditingStatusIcon from '@/components/editingStatusIcon';
 //-------------------------------------
+const ACTION_SIZE = 36;
+
 const PoetryListItem = ({ libraryId, poetry, t, showAuthor = true, showSelection = true, isSelected = false, onSelectChanged = () => { } }) => {
 
     const icon = <IconPoetry width={32} style={{ color: 'var(--ink-soft)' }} />;
@@ -23,11 +25,11 @@ const PoetryListItem = ({ libraryId, poetry, t, showAuthor = true, showSelection
     const iconStyle = { color: 'var(--ink-soft)' };
 
     const meta = renderMetaSegments([
+        showAuthor && <AuthorsAvatar key="authors" libraryId={libraryId} authors={poetry?.authors} size="sm" />,
         <Group key="status" gap={6} wrap="nowrap">
             <EditingStatusIcon editingStatus={poetry.status} width={16} style={iconStyle} />
             <Text c="dimmed" size="sm">{t(`editingStatus.${poetry.status}`)}</Text>
         </Group>,
-        showAuthor && <AuthorsAvatar key="authors" libraryId={libraryId} authors={poetry?.authors} size="sm" />,
         poetry.writerAccountId && (
             <IconText key="writer" text={poetry.writerAccountName} size="sm"
                 icon={<IconWriter style={iconStyle} />} />
@@ -53,30 +55,29 @@ const PoetryListItem = ({ libraryId, poetry, t, showAuthor = true, showSelection
             titleExtra={<FavoriteButton poetry={poetry} size={16} />}
             meta={meta}
             actions={
-                <Group gap="xs" wrap="nowrap" visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
+                <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
                     <If condition={poetry.links?.update}>
-                        <PoetryAssignButton t={t} libraryId={libraryId} articles={[poetry]} type="default" buttonSize="lg" />
+                        <PoetryAssignButton t={t} libraryId={libraryId} articles={[poetry]} type="default"
+                            buttonStyle={{ width: ACTION_SIZE, height: ACTION_SIZE, padding: 0 }} />
                     </If>
-                    <ActionIcon.Group>
-                        <If condition={poetry.links?.update}>
-                            <PoetryEditForm libraryId={libraryId} article={poetry}>
-                                <Tooltip label={t('actions.edit')}>
-                                    <ActionIcon variant="default" size="lg">
-                                        <IconEdit height={16} />
-                                    </ActionIcon>
-                                </Tooltip>
-                            </PoetryEditForm>
-                        </If>
-                        <If condition={poetry.links?.delete != null}>
-                            <PoetryDeleteButton libraryId={libraryId} poetry={poetry} t={t} type="actionIcon" variant="default" size="lg" />
-                        </If>
-                        <Tooltip label={t('poetry.actions.read.title')}>
-                            <ActionIcon component={Link} to={`/libraries/${libraryId}/poetry/${poetry.id}/`} variant="light" size="lg">
-                                <IconReaderText height={16} />
-                            </ActionIcon>
-                        </Tooltip>
-                    </ActionIcon.Group>
-                </Group>
+                    <If condition={poetry.links?.update}>
+                        <PoetryEditForm libraryId={libraryId} article={poetry}>
+                            <Tooltip label={t('actions.edit')}>
+                                <ActionIcon variant="default" size={ACTION_SIZE}>
+                                    <IconEdit height={16} />
+                                </ActionIcon>
+                            </Tooltip>
+                        </PoetryEditForm>
+                    </If>
+                    <If condition={poetry.links?.delete != null}>
+                        <PoetryDeleteButton libraryId={libraryId} poetry={poetry} t={t} type="actionIcon" variant="default" size={ACTION_SIZE} />
+                    </If>
+                    <Tooltip label={t('poetry.actions.read.title')}>
+                        <ActionIcon component={Link} to={`/libraries/${libraryId}/poetry/${poetry.id}/`} variant="light" size={ACTION_SIZE}>
+                            <IconReaderText height={16} />
+                        </ActionIcon>
+                    </Tooltip>
+                </ActionIcon.Group>
             } />
     );
 }

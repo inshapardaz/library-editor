@@ -16,6 +16,8 @@ import IconText from '@/components/iconText';
 import WritingEditForm from './writingEditForm';
 import EditingStatusIcon from '@/components/editingStatusIcon';
 //-------------------------------------
+const ACTION_SIZE = 36;
+
 const WritingListItem = ({ libraryId, writing, t, showAuthor = true, showSelection = true, isSelected = false, onSelectChanged = () => { } }) => {
 
     const icon = <IconWriting width={32} style={{ color: 'var(--ink-soft)' }} />;
@@ -23,11 +25,11 @@ const WritingListItem = ({ libraryId, writing, t, showAuthor = true, showSelecti
     const iconStyle = { color: 'var(--ink-soft)' };
 
     const meta = renderMetaSegments([
+        showAuthor && <AuthorsAvatar key="authors" libraryId={libraryId} authors={writing?.authors} size="sm" />,
         <Group key="status" gap={6} wrap="nowrap">
             <EditingStatusIcon editingStatus={writing.status} width={16} style={iconStyle} />
             <Text c="dimmed" size="sm">{t(`editingStatus.${writing.status}`)}</Text>
         </Group>,
-        showAuthor && <AuthorsAvatar key="authors" libraryId={libraryId} authors={writing?.authors} size="sm" />,
         writing.writerAccountId && (
             <IconText key="writer" text={writing.writerAccountName} size="sm"
                 icon={<IconWriter style={iconStyle} />} />
@@ -53,30 +55,29 @@ const WritingListItem = ({ libraryId, writing, t, showAuthor = true, showSelecti
             titleExtra={<FavoriteButton article={writing} size={16} />}
             meta={meta}
             actions={
-                <Group gap="xs" wrap="nowrap" visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
+                <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
                     <If condition={writing.links?.update}>
-                        <WritingAssignButton t={t} libraryId={libraryId} articles={[writing]} type="default" buttonSize="lg" />
+                        <WritingAssignButton t={t} libraryId={libraryId} articles={[writing]} type="default"
+                            buttonStyle={{ width: ACTION_SIZE, height: ACTION_SIZE, padding: 0 }} />
                     </If>
-                    <ActionIcon.Group>
-                        <If condition={writing.links?.update}>
-                            <WritingEditForm libraryId={libraryId} article={writing}>
-                                <Tooltip label={t('actions.edit')}>
-                                    <ActionIcon variant="default" size="lg">
-                                        <IconEdit height={16} />
-                                    </ActionIcon>
-                                </Tooltip>
-                            </WritingEditForm>
-                        </If>
-                        <If condition={writing.links?.delete != null}>
-                            <WritingDeleteButton libraryId={libraryId} writing={writing} t={t} type="actionIcon" variant="default" size="lg" />
-                        </If>
-                        <Tooltip label={t('writing.actions.read.title')}>
-                            <ActionIcon component={Link} to={`/libraries/${libraryId}/writings/${writing.id}/`} variant="light" size="lg">
-                                <IconReaderText height={16} />
-                            </ActionIcon>
-                        </Tooltip>
-                    </ActionIcon.Group>
-                </Group>
+                    <If condition={writing.links?.update}>
+                        <WritingEditForm libraryId={libraryId} article={writing}>
+                            <Tooltip label={t('actions.edit')}>
+                                <ActionIcon variant="default" size={ACTION_SIZE}>
+                                    <IconEdit height={16} />
+                                </ActionIcon>
+                            </Tooltip>
+                        </WritingEditForm>
+                    </If>
+                    <If condition={writing.links?.delete != null}>
+                        <WritingDeleteButton libraryId={libraryId} writing={writing} t={t} type="actionIcon" variant="default" size={ACTION_SIZE} />
+                    </If>
+                    <Tooltip label={t('writing.actions.read.title')}>
+                        <ActionIcon component={Link} to={`/libraries/${libraryId}/writings/${writing.id}/`} variant="light" size={ACTION_SIZE}>
+                            <IconReaderText height={16} />
+                        </ActionIcon>
+                    </Tooltip>
+                </ActionIcon.Group>
             } />
     );
 }

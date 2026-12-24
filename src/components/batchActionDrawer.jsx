@@ -20,6 +20,7 @@ const BatchActionDrawer = ({
     buttonType,
     buttonColor,
     buttonSize,
+    buttonStyle,
     fullWidth,
     disabled,
     sliderTitle,
@@ -176,6 +177,7 @@ const BatchActionDrawer = ({
                     variant={buttonType}
                     color={buttonColor}
                     size={buttonSize}
+                    style={buttonStyle}
                     fullWidth={fullWidth}
                     onClick={onShowDrawer}
                     disabled={disabled}
@@ -223,6 +225,7 @@ BatchActionDrawer.propTypes = {
     buttonType: PropTypes.string,
     buttonColor: PropTypes.string,
     buttonSize: PropTypes.string,
+    buttonStyle: PropTypes.object,
     fullWidth: PropTypes.bool,
     disabled: PropTypes.bool,
     sliderTitle: PropTypes.string,
