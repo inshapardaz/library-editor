@@ -119,7 +119,7 @@ const AuthorsList = ({
                 {showTypeToggle && <AuthorTypeToggle value={authorType} onChange={onAuthorTypeChanged} />}
             </>
         }
-        cols={{ base: 1, xs: 2, sm: 3, md: 4, lg: 4, xl: 6 }}
+        fluid
     />;
 }
 

@@ -13,7 +13,9 @@ import If from '@/components/if';
 import AuthorDeleteButton from './authorDeleteButton';
 //---------------------------------------
 
-const AuthorCard = ({ libraryId, author, width }) => {
+const CARD_WIDTH = 220;
+
+const AuthorCard = ({ libraryId, author, width = CARD_WIDTH }) => {
     const { t } = useTranslation();
     const iconStyle = { color: 'var(--ink-soft)' };
     const hasActions = Boolean(author.links?.update || author.links?.delete);
