@@ -44,15 +44,13 @@ const PoetryListItem = ({ libraryId, poetry, t, showAuthor = true, showSelection
             name={poetry.title}
             image={poetry?.links?.image}
             icon={icon}
-            titleExtra={
-                <Group gap="xs" wrap="nowrap">
-                    <If condition={showSelection}>
-                        <Checkbox size="sm" checked={isSelected}
-                            onChange={e => onSelectChanged(e.currentTarget.checked)} />
-                    </If>
-                    <FavoriteButton poetry={poetry} size={16} />
-                </Group>
+            titleLeading={
+                <If condition={showSelection}>
+                    <Checkbox size="sm" checked={isSelected}
+                        onChange={e => onSelectChanged(e.currentTarget.checked)} />
+                </If>
             }
+            titleExtra={<FavoriteButton poetry={poetry} size={16} />}
             meta={meta}
             actions={
                 <Group gap="xs" wrap="nowrap" visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
