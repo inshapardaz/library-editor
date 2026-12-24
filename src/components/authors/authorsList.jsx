@@ -120,6 +120,7 @@ const AuthorsList = ({
             </>
         }
         fluid
+        fluidMinWidth={220}
     />;
 }
 

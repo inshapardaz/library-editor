@@ -119,6 +119,8 @@ const DataView = ({
     // instead of a fixed number of columns per breakpoint -- for card
     // components (e.g. BookCard) that already set their own fixed width.
     fluid = false,
+    // The minimum width a fluid card's column can shrink to before wrapping to a new line.
+    fluidMinWidth = 220,
 }) => {
     const [viewType, setViewType] = useLocalStorage({
         key: viewToggleKey,
@@ -170,9 +172,9 @@ const DataView = ({
     if (isFetching) {
         if (effectiveViewType == 'card') {
             content = fluid ? (
-                <Group gap={{ base: 10, sm: 'xl' }} justify="space-between">
-                    {Array(12).fill(1).map((_, index) => <Skeleton key={index} height={327} width={260} />)}
-                </Group>
+                <div className={classes.fluidGrid} style={{ '--fluid-min-width': `${fluidMinWidth}px` }}>
+                    {Array(12).fill(1).map((_, index) => <Skeleton key={index} height={327} />)}
+                </div>
             ) : (
                 <SimpleGrid
                     cols={cols}
@@ -198,9 +200,15 @@ const DataView = ({
         if (effectiveViewType === 'card') {
             content = (<Stack>
                 {fluid ? (
-                    <Group gap={spacing} justify="space-between">
-                        {dataSource.data.map((item, index) => cardRender(item, index))}
-                    </Group>
+                    draggable ? (
+                        <Group gap={spacing} justify="space-between">
+                            {dataSource.data.map((item, index) => cardRender(item, index))}
+                        </Group>
+                    ) : (
+                        <div className={classes.fluidGrid} style={{ '--fluid-min-width': `${fluidMinWidth}px` }}>
+                            {dataSource.data.map((item, index) => cardRender(item, index))}
+                        </div>
+                    )
                 ) : (
                     <SimpleGrid
                         cols={cols}
@@ -331,6 +339,7 @@ DataView.propTypes = {
     spacing: PropTypes.any,
     verticalSpacing: PropTypes.any,
     fluid: PropTypes.bool,
+    fluidMinWidth: PropTypes.number,
 }
 
 export default DataView;

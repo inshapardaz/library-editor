@@ -130,6 +130,7 @@ const BooksList = ({
             </Group>
         }
         fluid
+        fluidMinWidth={260}
 
     />;
 }

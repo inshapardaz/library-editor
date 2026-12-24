@@ -13,9 +13,9 @@ import If from '@/components/if';
 import AuthorDeleteButton from './authorDeleteButton';
 //---------------------------------------
 
-const CARD_WIDTH = 220;
-
-const AuthorCard = ({ libraryId, author, width = CARD_WIDTH }) => {
+// No fixed width by default: the fluid grid's own column tracks size the card, so it stretches
+// to fill its cell evenly instead of leaving a gutter when the track is wider than a fixed size.
+const AuthorCard = ({ libraryId, author, width }) => {
     const { t } = useTranslation();
     const iconStyle = { color: 'var(--ink-soft)' };
     const hasActions = Boolean(author.links?.update || author.links?.delete);
