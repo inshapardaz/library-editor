@@ -64,7 +64,7 @@ const AuthorPage = () => {
     };
 
     if (loadingAuthor) {
-        return (<Container fluid mt="sm">
+        return (<Container fluid>
             <div className={classes.layout}>
                 <div className={classes.sidebarTop}>
                     <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
@@ -84,7 +84,7 @@ const AuthorPage = () => {
         </Container>)
     }
 
-    return (<Container fluid mt='md'>
+    return (<Container fluid>
         <PageHeader title={author.name}
             defaultIcon={IconNames.Author}
             breadcrumbs={[
