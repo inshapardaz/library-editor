@@ -3,68 +3,60 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { Divider, Group, Stack, Text, Tooltip, useMantineTheme } from '@mantine/core';
+import { ActionIcon, Tooltip } from '@mantine/core';
 
 // Local Imports
-import { IconPages, IconEdit } from '@/components/icons';
+import { IconPeriodical, IconPages, IconEdit, IconReaderText } from '@/components/icons';
 import IconText from '@/components/iconText';
 import FrequencyIcon from './frequencyIcon';
-import { IconPeriodical } from '@/components/icons';
 import If from '@/components/if';
-import Img from '@/components/img';
+import EntityListItem, { renderMetaSegments } from '@/components/entityListItem';
 import PeriodicalDeleteButton from './periodicalDeleteButton';
 //-------------------------------------
-const IMAGE_WIDTH = 150;
 
 const PeriodicalListItem = ({ libraryId, periodical }) => {
     const { t } = useTranslation();
-    const theme = useMantineTheme();
 
+    const icon = <IconPeriodical width={32} style={{ color: 'var(--ink-soft)' }} />;
+    const link = `/libraries/${libraryId}/periodicals/${periodical.id}`;
+    const iconStyle = { color: 'var(--ink-soft)' };
 
-    const icon = <IconPeriodical width={IMAGE_WIDTH} style={{ color: 'var(--ink-soft)' }} />;
+    const meta = renderMetaSegments([
+        <FrequencyIcon key="frequency" frequency={periodical.frequency} showLabel c="dimmed" size="sm" height={16} style={iconStyle} />,
+        periodical.issueCount != null && (
+            <IconText key="issues" size="sm" icon={<IconPages height={16} style={iconStyle} />}
+                text={t('periodical.issueCount', { count: periodical.issueCount })} />
+        ),
+    ]);
 
-    return (<>
-        <Group gap="sm" wrap="nowrap">
-            <Img w={IMAGE_WIDTH} radius="sm" src={periodical?.links?.image} fallback={icon} />
-            <Stack>
-                <Group justify="space-between">
-                    <Text component={Link} to={`/libraries/${libraryId}/periodicals/${periodical.id}`} truncate="end" fw={500}>{periodical.title}</Text>
-                </Group>
-                <If condition={periodical?.description}
-                    elseChildren={<Text size="sm" fs="italic" c="dimmed" lineClamp={1}>
-                        {t('periodical.noDescription')}
-                    </Text>}>
-                    <Tooltip label={periodical.description} withArrow>
-                        <Text size="sm" c="dimmed" lineClamp={1}>
-                            {periodical.language}
-                        </Text>
+    return (
+        <EntityListItem
+            to={link}
+            name={periodical.title}
+            image={periodical?.links?.image}
+            icon={icon}
+            meta={meta}
+            actions={
+                <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
+                    <If condition={periodical.links?.update}>
+                        <Tooltip label={t('actions.edit')}>
+                            <ActionIcon component={Link} to={`/libraries/${libraryId}/periodicals/${periodical.id}/edit`}
+                                variant="default" size="lg">
+                                <IconEdit height={16} />
+                            </ActionIcon>
+                        </Tooltip>
+                    </If>
+                    <If condition={periodical.links?.delete}>
+                        <PeriodicalDeleteButton libraryId={libraryId} t={t} periodical={periodical} type="actionIcon" variant="default" size="lg" />
+                    </If>
+                    <Tooltip label={t('actions.view')}>
+                        <ActionIcon component={Link} to={link} variant="light" size="lg">
+                            <IconReaderText height={16} />
+                        </ActionIcon>
                     </Tooltip>
-                </If>
-                <Group mt="md">
-                    <FrequencyIcon frequency={periodical.frequency} showLabel c="dimmed" size="sm" height={16} style={{ color: theme.colors.gray[6] }} />
-                    <If condition={periodical.issueCount != null} >
-                        <>
-                            <Divider orientation="vertical" />
-                            <IconText icon={<IconPages height={16} style={{ color: 'var(--ink-soft)' }} />} text={t('periodical.issueCount', { count: periodical.issueCount })} />
-                        </>
-                    </If>
-                    <If condition={periodical.links.update} >
-                        <Divider />
-                        <IconText
-                            icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />}
-                            tooltip={t('actions.edit')}
-                            link={`/libraries/${libraryId}/periodicals/${periodical.id}/edit`}
-                        />
-                    </If>
-                    <If condition={periodical.links.delete} >
-                        <Divider orientation='vertical' />
-                        <PeriodicalDeleteButton libraryId={libraryId} t={t} periodical={periodical} />
-                    </If>
-                </Group>
-            </Stack >
-        </Group>
-        <Divider />
-    </>)
+                </ActionIcon.Group>
+            } />
+    );
 }
 
 PeriodicalListItem.propTypes = {

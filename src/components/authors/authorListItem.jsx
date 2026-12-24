@@ -1,24 +1,17 @@
 import PropTypes from 'prop-types';
-import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { ActionIcon, Divider, Group, Paper, Stack, Text, Tooltip, rem } from '@mantine/core';
+import { ActionIcon, Tooltip } from '@mantine/core';
 
 // local imports
 import { IconAuthor, IconBooks, IconWritings, IconPoetries, IconReaderText, IconEdit } from '@/components/icons';
 import IconText from '@/components/iconText';
 import If from '@/components/if';
-import Img from '@/components/img';
+import EntityListItem, { renderMetaSegments } from '@/components/entityListItem';
 import AuthorDeleteButton from './authorDeleteButton';
-import classes from './authorListItem.module.css';
 //-------------------------------------
-
-// An author has no description, page/chapter counts or series info, so its row needs much less
-// height than a book's - overriding the shared card/cover sizing inline, where it reliably wins.
-const ITEM_HEIGHT = rem(120);
-const COVER_WIDTH = rem(120);
 
 const AuthorListItem = ({ libraryId, author }) => {
     const { t } = useTranslation();
@@ -27,7 +20,7 @@ const AuthorListItem = ({ libraryId, author }) => {
     const link = `/libraries/${libraryId}/authors/${author.id}`;
     const iconStyle = { color: 'var(--ink-soft)' };
 
-    const metaSegments = [
+    const meta = renderMetaSegments([
         author.bookCount > 0 && (
             <IconText key="books" size="sm" link={`/libraries/${libraryId}/books?author=${author.id}`}
                 icon={<IconBooks height={16} style={iconStyle} />} text={t('author.bookCount', { count: author.bookCount })} />
@@ -40,31 +33,16 @@ const AuthorListItem = ({ libraryId, author }) => {
             <IconText key="poetry" size="sm" link={`/libraries/${libraryId}/poetry?author=${author.id}`}
                 icon={<IconPoetries height={16} style={iconStyle} />} text={t('author.poetryCount', { count: author.poetryCount })} />
         ),
-    ].filter(Boolean);
+    ]);
 
     return (
-        <Paper withBorder radius="md" className={classes.item} style={{ height: ITEM_HEIGHT }}>
-            <Group gap="md" wrap="nowrap" align="stretch" className={classes.row}>
-                <div className={classes.cover} style={{ width: COVER_WIDTH }}>
-                    <Img src={author?.links?.image} alt="" loading="lazy" w="100%" h="100%" fit="cover"
-                        className={classes.coverImage}
-                        fallback={<div className={classes.coverFallback}>{icon}</div>} />
-                </div>
-                <Stack gap={6} py="md" style={{ flex: 1, minWidth: 0 }}>
-                    <Text component={Link} to={link} truncate="end" fw={700} size="lg">{author.name}</Text>
-                    <Stack gap={6} mt="auto">
-                        <If condition={metaSegments.length > 0}>
-                            <Group gap="sm" wrap="wrap">
-                                {metaSegments.map((segment, index) => (
-                                    <Fragment key={index}>
-                                        {index > 0 && <Divider orientation="vertical" />}
-                                        {segment}
-                                    </Fragment>
-                                ))}
-                            </Group>
-                        </If>
-                    </Stack>
-                </Stack>
+        <EntityListItem
+            to={link}
+            name={author.name}
+            image={author?.links?.image}
+            icon={icon}
+            meta={meta}
+            actions={
                 <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
                     <If condition={author.links?.update}>
                         <Tooltip label={t('actions.edit')}>
@@ -83,8 +61,7 @@ const AuthorListItem = ({ libraryId, author }) => {
                         </ActionIcon>
                     </Tooltip>
                 </ActionIcon.Group>
-            </Group>
-        </Paper>
+            } />
     );
 };
 
