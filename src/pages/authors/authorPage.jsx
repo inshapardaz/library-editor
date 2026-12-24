@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // UI library imports
@@ -19,12 +19,13 @@ import { SortDirection } from "@/models";
 import { useGetAuthorQuery } from '@/store/slices/authors.api';
 import { useGetBooksQuery } from '@/store/slices/books.api';
 import { useGetArticlesQuery } from '@/store/slices/articles.api';
-import { IconBooks, IconWritings, IconPoetries, IconEdit, IconAuthor } from '@/components/icons';
+import { IconBooks, IconWritings, IconPoetries, IconEdit, IconDelete, IconAuthor } from '@/components/icons';
 import IconNames from '@/components/iconNames'
 import BookCard from '@/components/books/bookCard';
 import WritingCard from '@/components/writings/writingCard';
 import PoetryCard from '@/components/poetry/poetryCard';
 import AuthorContentCarousel from '@/components/authors/authorContentCarousel';
+import AuthorDeleteButton from '@/components/authors/authorDeleteButton';
 import Error from '@/components/error';
 import PageHeader from "@/components/pageHeader";
 import Img from '@/components/img';
@@ -37,6 +38,7 @@ const LATEST_COUNT = 12;
 
 const AuthorPage = () => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const { libraryId, authorId } = useParams();
     const {
         data: author,
@@ -92,9 +94,6 @@ const AuthorPage = () => {
             breadcrumbs={[
                 { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
                 { title: t('header.authors'), href: `/libraries/${libraryId}/authors`, icon: IconNames.Author },
-            ]}
-            actions={[
-                (<Button key="author-edit" component={Link} to={`/libraries/${libraryId}/authors/${author.id}/edit`} variant='default' leftSection={<IconEdit />} >{t('actions.edit')}</Button>)
             ]} />
 
         <Container size="responsive">
@@ -113,6 +112,19 @@ const AuthorPage = () => {
                                 </Card.Section>
                                 <Text size="sm" p="md" style={{ lineHeight: 1.7 }}>{author.description}</Text>
                             </Card>
+                        )}
+                        {author.links?.update && (
+                            <Button component={Link} to={`/libraries/${libraryId}/authors/${author.id}/edit`}
+                                variant="default" leftSection={<IconEdit height={16} />} fullWidth>
+                                {t('actions.edit')}
+                            </Button>
+                        )}
+                        {author.links?.delete && (
+                            <AuthorDeleteButton libraryId={libraryId} t={t} author={author}
+                                type="default" variant="outline" color="red" fullWidth
+                                label={t('actions.delete')}
+                                icon={<IconDelete height={16} />}
+                                onDeleted={() => navigate(`/libraries/${libraryId}/authors`)} />
                         )}
                     </Stack>
                 </div>

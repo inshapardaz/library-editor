@@ -9,7 +9,9 @@ import IconText from '@/components/iconText';
 import { IconDelete } from '@/components/icons';
 import { error, success } from '@/utils/notifications';
 //---------------------------------
-const DeleteButton = ({ title, message, tooltip, icon, successMessage, errorMessage, type = "icon", isDeleting, onDelete = () => { }, onDeleted = () => { }, ...props }) => {
+const DeleteButton = ({ title, message, tooltip, icon, label, successMessage, errorMessage, type = "icon", isDeleting, onDelete = () => { }, onDeleted = () => { }, ...props }) => {
+    const buttonLabel = label ?? title;
+
     const openDeleteModal = () =>
         modals.openConfirmModal({
             title: title,
@@ -54,14 +56,14 @@ const DeleteButton = ({ title, message, tooltip, icon, successMessage, errorMess
                 color="red"
                 onClick={openDeleteModal}
                 leftSection={icon || <IconDelete height={16} />}>
-                {title}
+                {buttonLabel}
             </Menu.Item>)
     } else {
         return (
             <Button {...props}
                 onClick={openDeleteModal}
                 leftSection={icon || <IconDelete height={16} />}>
-                {title}
+                {buttonLabel}
             </Button >)
     }
 }
@@ -72,6 +74,7 @@ DeleteButton.propTypes = {
     message: PropTypes.string,
     tooltip: PropTypes.string,
     icon: PropTypes.any,
+    label: PropTypes.string,
     successMessage: PropTypes.string,
     errorMessage: PropTypes.string,
     isDeleting: PropTypes.bool,
