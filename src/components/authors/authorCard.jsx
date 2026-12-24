@@ -48,13 +48,13 @@ const AuthorCard = ({ libraryId, author, width = CARD_WIDTH }) => {
                             <If condition={author.links?.update}>
                                 <Tooltip label={t('actions.edit')}>
                                     <ActionIcon component={Link} to={`/libraries/${libraryId}/authors/${author.id}/edit`}
-                                        variant="default" size="sm">
+                                        variant="subtle" size="sm">
                                         <IconEdit height={14} />
                                     </ActionIcon>
                                 </Tooltip>
                             </If>
                             <If condition={author.links?.delete}>
-                                <AuthorDeleteButton libraryId={libraryId} t={t} author={author} type="actionIcon" variant="default" size="sm" />
+                                <AuthorDeleteButton libraryId={libraryId} t={t} author={author} type="actionIcon" variant="subtle" size="sm" />
                             </If>
                         </ActionIcon.Group>
                     </If>
