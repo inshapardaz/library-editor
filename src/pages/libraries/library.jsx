@@ -17,7 +17,7 @@ const LibraryPage = () => {
         const { libraryId } = useParams();
         const { library } = useContext(LibraryContext);
 
-        return (<Container fluid mt="sm">
+        return (<Container fluid>
                 <PageHeader
                         title={library?.name}
                         imageLink={library?.links.image}
