@@ -117,6 +117,8 @@ const PoetryList = ({
         errorDetail={t('poetries.error.loading.detail')}
         showViewToggle={true}
         viewToggleKey='poetries-list-view'
+        fluid
+        fluidMinWidth={220}
         cardRender={poetry => (<PoetryCard
             libraryId={libraryId} key={poetry.id} poetry={poetry} t={t}
             isSelected={selection.indexOf(

@@ -116,6 +116,8 @@ const WritingsList = ({
         errorDetail={t('writings.error.loading.detail')}
         showViewToggle={true}
         viewToggleKey='writings-list-view'
+        fluid
+        fluidMinWidth={220}
         cardRender={writing => (<WritingCard
             libraryId={libraryId} key={writing.id} writing={writing} t={t}
             isSelected={selection.indexOf(

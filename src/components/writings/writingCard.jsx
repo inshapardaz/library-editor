@@ -2,77 +2,77 @@ import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 
 // Ui Library import
-import { Card, Text, Group, Center, Divider, rem, Checkbox } from '@mantine/core';
+import { ActionIcon, Checkbox, Group, Tooltip } from '@mantine/core';
 
 // Local imports
+import EntityCard from '@/components/entityCard';
 import { IconWriting, IconEdit, IconReaderText } from '@/components/icons';
 import AuthorsAvatar from '@/components/authors/authorsAvatar';
+import EditingStatusIcon from '@/components/editingStatusIcon';
 import FavoriteButton from './favoriteButton';
-import IconText from '@/components/iconText';
 import If from '@/components/if';
-import Img from '@/components/img';
+import WritingAssignButton from './writingAssignButton';
 import WritingDeleteButton from './writingDeleteButton';
 import WritingEditForm from './writingEditForm';
-import WritingAssignButton from './writingAssignButton';
-import EditingStatusIcon from '@/components/editingStatusIcon';
 //---------------------------------------
-const IMAGE_HEIGHT = 450;
 
-const WritingCard = ({ libraryId, writing, t, isSelected = false, onSelectChanged = () => { } }) => {
-
-    const icon = <Center h={IMAGE_HEIGHT}><IconWriting width={rem(150)} style={{ color: 'var(--ink-soft)' }} /></Center>;
+const WritingCard = ({ libraryId, writing, t, width, isSelected = false, onSelectChanged = () => { } }) => {
+    const iconStyle = { color: 'var(--ink-soft)' };
 
     return (
-        <Card shadow="sm" padding="lg" radius="md" key={writing.id} withBorder>
-            <Card.Section>
-                <Img h={IMAGE_HEIGHT} radius="sm" src={writing?.links?.image} fallback={icon} />
-            </Card.Section>
-
-            <Group justify="space-between" mt="md" mb="xs">
-                <Group>
-                    <Checkbox checked={isSelected}
-                        onChange={e => onSelectChanged(e.currentTarget.checked)} />
-                    <EditingStatusIcon editingStatus={writing.status} width={24} style={{ color: 'var(--ink-soft)' }} />
-                    <Text component={Link} to={`/libraries/${libraryId}/writings/${writing.id}/contents/edit`} truncate="end" fw={500}>{writing.title}</Text>
-                </Group>
-                <FavoriteButton article={writing} readonly />
-            </Group>
-
-            <Group justify="space-between" mt="md" mb="xs">
-                <AuthorsAvatar libraryId={libraryId} authors={writing?.authors} />
-            </Group>
-            <Group justify='center'>
-                <IconText
-                    icon={<IconReaderText height={16} style={{ color: 'var(--ink-soft)' }} />}
-                    tooltip={t('writing.actions.read.title')}
-                    link={`/libraries/${libraryId}/writings/${writing.id}/`} />
-                <If condition={writing.links.update}>
-                    <>
-                        <Divider orientation="vertical" />
-                        <WritingAssignButton t={t} libraryId={libraryId}
-                            articles={[writing]} type="transparent" />
-                        <Divider orientation="vertical" />
-                        <WritingEditForm libraryId={libraryId} article={writing} >
-                            <IconText
-                                tooltip={t('actions.edit')}
-                                icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />} />
-                        </WritingEditForm>
-                    </>
-                </If>
-                <If condition={writing.links.delete != null}>
-                    <>
-                        <Divider orientation="vertical" />
-                        <WritingDeleteButton libraryId={libraryId} writing={writing} t={t} />
-                    </>
-                </If>
-            </Group>
-        </Card >
-    )
+        <EntityCard
+            to={`/libraries/${libraryId}/writings/${writing.id}/contents/edit`}
+            name={writing.title}
+            image={writing?.links?.image}
+            icon={<IconWriting width={44} style={iconStyle} />}
+            width={width}
+            nameTooltip
+            meta={
+                <>
+                    <Group gap="xs" mt="xs" wrap="nowrap" justify="space-between">
+                        <Group gap="xs" wrap="nowrap">
+                            <Checkbox size="sm" checked={isSelected}
+                                onChange={e => onSelectChanged(e.currentTarget.checked)} />
+                            <EditingStatusIcon editingStatus={writing.status} width={16} style={iconStyle} />
+                        </Group>
+                        <FavoriteButton article={writing} size={16} />
+                    </Group>
+                    <Group gap="xs" mt="xs" wrap="nowrap" justify="space-between">
+                        <AuthorsAvatar libraryId={libraryId} authors={writing?.authors} size="sm" />
+                        <ActionIcon.Group>
+                            <Tooltip label={t('writing.actions.read.title')}>
+                                <ActionIcon component={Link} to={`/libraries/${libraryId}/writings/${writing.id}/`}
+                                    variant="subtle" size="sm">
+                                    <IconReaderText height={14} />
+                                </ActionIcon>
+                            </Tooltip>
+                            <If condition={writing.links?.update}>
+                                <WritingAssignButton t={t} libraryId={libraryId}
+                                    articles={[writing]} type="subtle" buttonSize="sm" />
+                            </If>
+                            <If condition={writing.links?.update}>
+                                <WritingEditForm libraryId={libraryId} article={writing}>
+                                    <Tooltip label={t('actions.edit')}>
+                                        <ActionIcon variant="subtle" size="sm">
+                                            <IconEdit height={14} />
+                                        </ActionIcon>
+                                    </Tooltip>
+                                </WritingEditForm>
+                            </If>
+                            <If condition={writing.links?.delete != null}>
+                                <WritingDeleteButton libraryId={libraryId} writing={writing} t={t} type="actionIcon" variant="subtle" size="sm" />
+                            </If>
+                        </ActionIcon.Group>
+                    </Group>
+                </>
+            } />
+    );
 }
 
 WritingCard.propTypes = {
     libraryId: PropTypes.string,
     t: PropTypes.any,
+    width: PropTypes.number,
     isSelected: PropTypes.bool,
     onSelectChanged: PropTypes.func,
     writing: PropTypes.shape({
