@@ -5,11 +5,11 @@ import { useDeletePeriodicalMutation } from '@/store/slices/periodicals.api';
 import DeleteButton from "@/components/deleteButton";
 //---------------------------------
 
-const PeriodicalDeleteButton = ({ libraryId, periodical, t, onDeleted }) => {
+const PeriodicalDeleteButton = ({ libraryId, periodical, t, onDeleted, ...props }) => {
 
     const [deletePeriodical, { isLoading: isDeleting }] = useDeletePeriodicalMutation();
 
-    return (<DeleteButton
+    return (<DeleteButton {...props}
         title={t("periodical.actions.delete.title")}
         message={t("periodical.actions.delete.message", { title: periodical.title })}
         tooltip={t('periodical.actions.delete.label', { title: periodical.title })}

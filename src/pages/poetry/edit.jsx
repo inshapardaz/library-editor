@@ -163,7 +163,7 @@ const PoetryContentEditPage = () => {
         </Tooltip>
     </Group> : null;
 
-    return (<Container fluid mt="sm" bg="var(--mantine-color-body)" ref={ref}>
+    return (<Container fluid bg="var(--mantine-color-body)" ref={ref}>
         <PageHeader title={title} defaultIcon={IconNames.Chapters}
             subTitle={
                 <Group visibleFrom='md'>

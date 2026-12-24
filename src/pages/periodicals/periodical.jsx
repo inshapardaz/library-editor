@@ -64,7 +64,7 @@ const PeriodicalPage = () => {
         </Container>)
     }
 
-    return (<Container fluid mt="sm">
+    return (<Container fluid>
         <PageHeader title={periodical.title}
             imageLink={periodical.links?.image}
             defaultIcon={IconNames.Periodical}

@@ -160,7 +160,7 @@ const EditSeriesPage = () => {
         </Container>)
     };
 
-    return (<Container fluid mt="sm">
+    return (<Container fluid>
         <PageHeader title={title}>
         </PageHeader>
         <Container size="responsive">

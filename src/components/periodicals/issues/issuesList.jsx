@@ -81,7 +81,8 @@ const IssuesList = ({
                 sortDirection: dir,
             }))} />
         }
-        cols={{ base: 1, xs: 2, sm: 2, md: 3, lg: 3, xl: 4 }}
+        fluid
+        fluidMinWidth={220}
     />;
 }
 
