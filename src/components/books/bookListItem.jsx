@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { ActionIcon, Group, Tooltip } from '@mantine/core';
+import { ActionIcon, Tooltip } from '@mantine/core';
 
 // Local Imports
 import AuthorsAvatar from '@/components/authors/authorsAvatar';
@@ -28,6 +28,12 @@ const BookListItem = ({ libraryId, book, showAuthor = true }) => {
 
     const meta = renderMetaSegments([
         showAuthor && <AuthorsAvatar key="authors" libraryId={libraryId} authors={book?.authors} size="sm" />,
+        book.status != null && (
+            <Tooltip key="status" label={getBookStatusText({ status: book.status, t })}>
+                <BookStatusIcon status={book.status} height={18} style={{ color: 'var(--ink-soft)', flexShrink: 0 }} />
+            </Tooltip>
+        ),
+        book?.categories?.length > 0 && <CategoriesList key="categories" categories={book.categories} size={14} showIcon={false} />,
         book.seriesName && <BookSeriesInfo key="series" libraryId={libraryId} book={book} iconSize={16} />,
         book.chapterCount > 0 && (
             <IconText key="chapters" size="sm" gap={4} icon={<IconChapters height={16} style={iconStyle} />} text={book.chapterCount} />
@@ -58,19 +64,7 @@ const BookListItem = ({ libraryId, book, showAuthor = true }) => {
             name={book.title}
             image={book?.links?.image}
             icon={icon}
-            titleExtra={
-                <Group gap="xs" wrap="nowrap">
-                    <If condition={book.status != null}>
-                        <Tooltip label={getBookStatusText({ status: book.status, t })}>
-                            <BookStatusIcon status={book.status} height={18} style={{ color: 'var(--ink-soft)', flexShrink: 0 }} />
-                        </Tooltip>
-                    </If>
-                    <FavoriteButton book={book} size={16} />
-                    <If condition={book?.categories?.length > 0}>
-                        <CategoriesList categories={book.categories} size={14} showIcon={false} />
-                    </If>
-                </Group>
-            }
+            titleExtra={<FavoriteButton book={book} size={16} />}
             meta={meta}
             actions={
                 <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
