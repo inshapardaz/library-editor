@@ -24,12 +24,7 @@ const WritingListItem = ({ libraryId, writing, t, showAuthor = true, showSelecti
     const link = `/libraries/${libraryId}/writings/${writing.id}/contents/edit`;
     const iconStyle = { color: 'var(--ink-soft)' };
 
-    const meta = renderMetaSegments([
-        showAuthor && <AuthorsAvatar key="authors" libraryId={libraryId} authors={writing?.authors} size="sm" />,
-        <Group key="status" gap={6} wrap="nowrap">
-            <EditingStatusIcon editingStatus={writing.status} width={16} style={iconStyle} />
-            <Text c="dimmed" size="sm">{t(`editingStatus.${writing.status}`)}</Text>
-        </Group>,
+    const otherFacts = renderMetaSegments([
         writing.writerAccountId && (
             <IconText key="writer" text={writing.writerAccountName} size="sm"
                 icon={<IconWriter style={iconStyle} />} />
@@ -39,6 +34,20 @@ const WritingListItem = ({ libraryId, writing, t, showAuthor = true, showSelecti
                 icon={<IconReviewer style={iconStyle} />} />
         ),
     ]);
+
+    const meta = (
+        <Group gap="sm" wrap="nowrap">
+            <If condition={showAuthor}>
+                <AuthorsAvatar libraryId={libraryId} authors={writing?.authors} size="sm" />
+            </If>
+            {otherFacts}
+            <span style={{ flex: 1 }}></span>
+            <Group gap={6} wrap="nowrap">
+                <EditingStatusIcon editingStatus={writing.status} width={16} style={iconStyle} />
+                <Text c="dimmed" size="sm">{t(`editingStatus.${writing.status}`)}</Text>
+            </Group>
+        </Group>
+    );
 
     return (
         <EntityListItem

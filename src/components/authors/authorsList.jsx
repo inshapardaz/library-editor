@@ -108,7 +108,7 @@ const AuthorsList = ({
         }))}
         extraFilters={
             <>
-                <SortMenu options={authorSortOptions} value={sortBy} onChange={value => navigate(updateLinkToAuthorsPage(location, {
+                <SortMenu options={authorSortOptions} value={sortBy} iconOnly onChange={value => navigate(updateLinkToAuthorsPage(location, {
                     pageNumber: 1,
                     sortBy: value,
                 }))} />

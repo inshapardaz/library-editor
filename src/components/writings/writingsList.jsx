@@ -160,7 +160,7 @@ const WritingsList = ({
         }
         extraFilters={
             <>
-                <SortMenu options={writingSortOptions} value={sortBy} onChange={value => navigate(updateLinkToWritingsPage(location, {
+                <SortMenu options={writingSortOptions} value={sortBy} iconOnly onChange={value => navigate(updateLinkToWritingsPage(location, {
                     pageNumber: 1,
                     sortBy: value,
                 }))} />

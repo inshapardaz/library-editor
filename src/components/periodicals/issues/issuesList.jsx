@@ -1,6 +1,9 @@
 import PropTypes from 'prop-types';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
+
+// Ui Library
+import { Button } from '@mantine/core';
 
 // Local imports
 import { useGetIssuesQuery } from '@/store/slices/issues.api';
@@ -10,6 +13,8 @@ import DataView from '@/components/dataView';
 import IssueCard from './issueCard';
 import IssueListItem from './issueListItem';
 import SortDirectionToggle from '@/components/sortDirectionToggle';
+import { IconAdd } from '@/components/icons';
+import If from '@/components/if';
 //------------------------------
 
 const IssuesList = ({
@@ -17,7 +22,8 @@ const IssuesList = ({
     periodicalId = null,
     volumeNumber = null,
     frequency,
-    showTitle = true
+    showTitle = true,
+    showAddButton = false
 }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -58,6 +64,11 @@ const IssuesList = ({
         errorDetail={t('issues.error.loading.detail')}
         showViewToggle={true}
         viewToggleKey='issues-list-view'
+        actions={
+            <If condition={showAddButton}>
+                <Button variant='default' leftSection={<IconAdd />} component={Link} to={`/libraries/${libraryId}/periodicals/${periodicalId}/issues/add`}>{t('issue.actions.add.label')}</Button>
+            </If>
+        }
         cardRender={issue => (<IssueCard libraryId={libraryId} key={issue.id} issue={issue} frequency={frequency} />)}
         listItemRender={issue => (<IssueListItem libraryId={libraryId} key={issue.id} issue={issue} frequency={frequency} />)}
         onReload={refetch}
@@ -92,6 +103,7 @@ IssuesList.propTypes = {
     volumeNumber: PropTypes.string,
     frequency: PropTypes.string,
     showTitle: PropTypes.bool,
+    showAddButton: PropTypes.bool,
 }
 
 export default IssuesList;

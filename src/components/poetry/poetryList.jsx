@@ -160,7 +160,7 @@ const PoetryList = ({
         }
         extraFilters={
             <>
-                <SortMenu options={poetrySortOptions} value={sortBy} onChange={value => navigate(updateLinkToWritingsPage(location, {
+                <SortMenu options={poetrySortOptions} value={sortBy} iconOnly onChange={value => navigate(updateLinkToWritingsPage(location, {
                     pageNumber: 1,
                     sortBy: value,
                 }))} />

@@ -77,11 +77,11 @@ const iconTheme = {
         sort: "arrows-sort",
         sortAscending: "sort-ascending",
         sortDescending: "sort-descending",
-        name: "list-letters",
-        type: "list-details",
-        title: "list-letters",
-        dateCreated: "list-letters",
-        seriesIndex: "list-letters",
+        name: "user",
+        type: "category",
+        title: "letter-a",
+        dateCreated: "calendar-plus",
+        seriesIndex: "list-numbers",
         filter: "filter",
         availableForTyping: "file",
         beingTyping: "keyboard",
@@ -133,6 +133,8 @@ const iconTheme = {
         uploadReject: "x",
         filePdf: "file-type-pdf",
         fileWord: "file-word",
+        fileEpub: "book-2",
+        fileMarkdown: "markdown",
         downloadDocument: "file-download",
         processDocument: "file-settings",
         save: "device-floppy",
@@ -288,6 +290,8 @@ export const IconDelete = (props) => getIcon(IconNames.Delete, props)
 export const IconGripVertical = (props) => getIcon(IconNames.GripVertical, props)
 export const IconFiles = (props) => getIcon(IconNames.Files, props)
 export const IconFilePdf = (props) => getIcon(IconNames.FilePdf, props)
+export const IconFileEpub = (props) => getIcon(IconNames.FileEpub, props)
+export const IconFileMarkdown = (props) => getIcon(IconNames.FileMarkdown, props)
 export const IconAssign = (props) => getIcon(IconNames.Assign, props)
 export const IconUpload = (props) => getIcon(IconNames.Upload, props)
 export const IconBusy = (props) => getIcon(IconNames.Busy, props)

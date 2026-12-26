@@ -4,11 +4,12 @@ import cx from 'clsx';
 
 // UI library imports
 import {
+    Button,
     Checkbox,
     Divider,
     Group,
-    Stack,
-    Text
+    Text,
+    Tooltip
 } from '@mantine/core';
 import { Draggable } from '@hello-pangea/dnd';
 
@@ -17,9 +18,7 @@ import { IconEdit, IconReaderText, IconGripVertical, IconWriter, IconReviewer } 
 import classes from './items.module.css';
 import IconText from '@/components/iconText';
 import If from '@/components/if';
-//import PageEditForm from './pageEditForm';
 import PageDeleteButton from './pageDeleteButton';
-import EditingStatusIcon from '@/components/editingStatusIcon';
 import PageEditForm from './pageEditForm';
 
 //---------------------------------------------
@@ -37,55 +36,56 @@ const PageListItem = ({ t, libraryId, issue, page, index, isSelected = false, on
                     </div>
                     <Checkbox className={classes.selection} checked={isSelected}
                         onChange={e => onSelectChanged(e.currentTarget.checked)} />
-                    <EditingStatusIcon editingStatus={page.status} width={32} style={{ color: 'var(--ink-soft)' }} />
                     <Text pr="md" className={classes.symbol} component={Link} to={`/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/pages/${page.sequenceNumber}/contents/edit`}>
                         {page.sequenceNumber}
                     </Text>
-                    <Group mt="md" className={classes.details}>
-                        <Stack gap="sm">
-                            <If condition={page.articleName}>
-                                <Text mx="sm" component={Link} to={`/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/pages/${page.sequenceNumber}/contents/edit`}>{page.articleName}</Text>
-                            </If>
-                            <Group>
-                                <Text c="dimmed" size="sm">
-                                    {t(`editingStatus.${page.status}`)}
-                                </Text>
-                                <If condition={page.writerAccountId}>
-                                    <>
-                                        <Divider orientation='vertical' />
-                                        <IconText text={page.writerAccountName} size="sm"
-                                            icon={<IconWriter style={{ color: 'var(--ink-soft)' }} />} />
-                                    </>
-                                </If>
-                                <If condition={page.reviewerAccountId}>
-                                    <>
-                                        <Divider orientation='vertical' />
-                                        <IconText text={page.reviewerAccountName} size="sm"
-                                            icon={<IconReviewer style={{ color: 'var(--ink-soft)' }} />} />
-                                    </>
-                                </If>
-                            </Group>
-                        </Stack>
+                    <Group className={classes.details}>
+                        <If condition={page.articleName}>
+                            <Text fw={700} component={Link} to={`/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/pages/${page.sequenceNumber}/contents/edit`}>{page.articleName}</Text>
+                        </If>
+                        <If condition={page.writerAccountId}>
+                            <>
+                                <Divider orientation='vertical' />
+                                <IconText text={page.writerAccountName} size="sm"
+                                    icon={<IconWriter style={{ color: 'var(--ink-soft)' }} />} />
+                            </>
+                        </If>
+                        <If condition={page.reviewerAccountId}>
+                            <>
+                                <Divider orientation='vertical' />
+                                <IconText text={page.reviewerAccountName} size="sm"
+                                    icon={<IconReviewer style={{ color: 'var(--ink-soft)' }} />} />
+                            </>
+                        </If>
                         <span style={{ flex: 1 }}></span>
-                        <If condition={page.links.update}>
-                            <IconText
-                                icon={<IconReaderText height={16} style={{ color: 'var(--ink-soft)' }} />}
-                                tooltip={t('issueArticle.actions.read.title')}
-                                link={`/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/pages/${page.sequenceNumber}`} />
-                        </If>
-                        <If condition={page.links.update}>
-                            <Divider orientation='vertical' />
-                            <PageEditForm libraryId={libraryId}
-                                issue={issue}
-                                page={page}>
-                                <IconText
-                                    icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />}
-                                    tooltip={t('actions.edit')} />
-                            </PageEditForm>
-                        </If>
-                        <If condition={page.links.delete}>
-                            <Divider orientation='vertical' />
-                            <PageDeleteButton pages={[page]} t={t} type='default' />
+                        <Text c="dimmed" size="sm">
+                            {t(`editingStatus.${page.status}`)}
+                        </Text>
+                        <If condition={page.links.update || page.links.delete}>
+                            <Button.Group>
+                                <If condition={page.links.update}>
+                                    <Tooltip label={t('issueArticle.actions.read.title')}>
+                                        <Button component={Link} variant='default' size='xs'
+                                            to={`/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/pages/${page.sequenceNumber}`}>
+                                            <IconReaderText height={14} />
+                                        </Button>
+                                    </Tooltip>
+                                </If>
+                                <If condition={page.links.update}>
+                                    <PageEditForm libraryId={libraryId}
+                                        issue={issue}
+                                        page={page}>
+                                        <Tooltip label={t('actions.edit')}>
+                                            <Button variant='default' size='xs'>
+                                                <IconEdit height={14} />
+                                            </Button>
+                                        </Tooltip>
+                                    </PageEditForm>
+                                </If>
+                                <If condition={page.links.delete}>
+                                    <PageDeleteButton pages={[page]} t={t} type='default' size='xs' />
+                                </If>
+                            </Button.Group>
                         </If>
                     </Group>
                 </div>

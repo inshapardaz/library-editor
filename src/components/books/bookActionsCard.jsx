@@ -65,7 +65,7 @@ const BookActionsCard = ({ libraryId, book }) => {
             <SplitButton
                 fullWidth
                 size={42}
-                button={<Button size="md" leftSection={readOptions[0].icon} onClick={readOptions[0].onClick}>{t('book.actions.read.title')}</Button>}
+                button={<Button size="md" leftSection={readOptions[0]?.icon} onClick={readOptions[0]?.onClick}>{t('book.actions.read.title')}</Button>}
                 options={readOptions}
             />
         </If>

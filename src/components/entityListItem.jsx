@@ -29,7 +29,7 @@ export const renderMetaSegments = (segments) => {
     </Group>);
 };
 
-const EntityListItem = ({ to, name, titleLeading, titleExtra, image, icon, meta, actions, height = rem(120), coverWidth = rem(120), nameSize = 'lg' }) => {
+const EntityListItem = ({ to, name, titleLeading, titleExtra, description, image, icon, meta, actions, height = rem(120), coverWidth = rem(120), nameSize = 'lg' }) => {
     return (
         <Paper withBorder radius="md" className={classes.item} style={{ height }}>
             <Group gap="md" wrap="nowrap" align="stretch" className={classes.row}>
@@ -44,6 +44,9 @@ const EntityListItem = ({ to, name, titleLeading, titleExtra, image, icon, meta,
                         <Text component={Link} to={to} truncate="end" fw={700} size={nameSize} style={{ flex: 1, minWidth: 0 }}>{name}</Text>
                         {titleExtra}
                     </Group>
+                    {description && (
+                        <Text c="dimmed" size="sm" truncate="end">{description}</Text>
+                    )}
                     <Stack gap={6} mt="auto">
                         {meta}
                     </Stack>
@@ -59,6 +62,7 @@ EntityListItem.propTypes = {
     name: PropTypes.string,
     titleLeading: PropTypes.node,
     titleExtra: PropTypes.node,
+    description: PropTypes.node,
     image: PropTypes.string,
     icon: PropTypes.node,
     meta: PropTypes.node,

@@ -29,10 +29,10 @@ const IssueListItem = ({ libraryId, issue, frequency }) => {
             link={`/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}`} />,
         <IconText key="issue" size="sm" icon={<IconIssueNumber height={16} style={iconStyle} />}
             text={t('issue.issueNumber.title', { issueNumber: issue.issueNumber })} />,
-        issue.pageCount != null && (
+        issue.pageCount > 0 && (
             <IconText key="pages" size="sm" icon={<IconPages height={16} style={iconStyle} />} text={t('issue.pageCount', { count: issue.pageCount })} />
         ),
-        issue.articleCount != null && (
+        issue.articleCount > 0 && (
             <IconText key="articles" size="sm" icon={<IconIssueArticle height={16} style={iconStyle} />} text={t('issue.articleCount', { count: issue.articleCount })} />
         ),
     ]);

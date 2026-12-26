@@ -15,7 +15,7 @@ import {
     ENGLISH_LOOKUP_DICTIONARY_STORES,
     loadNawishtaLookupDictionaryStores,
 } from './stores';
-import { selectedTheme } from '@/store/slices/uiSlice';
+import { selectedTheme, selectedAccentOverrides } from '@/store/slices/uiSlice';
 import { THEME_ACCENT, DEFAULT_ACCENT } from '@/theme/accent';
 
 // likhari-react's own localStorage-backed stores, paired with the API adapters
@@ -104,7 +104,8 @@ const Editor = forwardRef(({
     const colorScheme = useComputedColorScheme('light');
     const locale = useMemo(() => (language === 'ur' ? 'ur' : 'en'), [language]);
     const themeName = useSelector(selectedTheme);
-    const accentColor = THEME_ACCENT[themeName] ?? DEFAULT_ACCENT;
+    const accentOverrides = useSelector(selectedAccentOverrides);
+    const accentColor = accentOverrides?.[themeName] ?? THEME_ACCENT[themeName] ?? DEFAULT_ACCENT;
 
     const [uniformFont, setUniformFont] = useLocalStorage({
         key: 'likhari-uniform-font',

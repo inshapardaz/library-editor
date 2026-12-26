@@ -128,6 +128,8 @@ const IconNames = {
     UplaodDocument: "uplaodDocument",
     FilePdf: "filePdf",
     FileWord: "fileWord",
+    FileEpub: "fileEpub",
+    FileMarkdown: "fileMarkdown",
     DownloadDocument: "downloadDocument",
     ProcessDocument: "processDocument",
     Save: "save",

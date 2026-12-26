@@ -6,18 +6,24 @@
 @import '@fontsource/estedad/400.css';
 @import '@fontsource/estedad/700.css';
 
-:root[lang^='ur'][data-urdu-font='nastaleeq'] {
-    --mantine-font-family: 'MehrNastaleeq', 'Mehr Nastaliq Web', 'Noto Nastaliq Urdu Variable', 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif;
-    --mantine-font-family-headings: 'MehrNastaleeq', 'Mehr Nastaliq Web', 'Noto Nastaliq Urdu Variable', 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif;
+/* Gated on data-urdu-font alone, not the UI language (lang=) - the app's own chrome may be in
+   English while book/article content is authored in Urdu script, and that content should still
+   render in the chosen Urdu typeface. 'Open Sans Variable'/'Open Sans' (the default Latin
+   typeface, see theme/index.js) are kept in the stack so Latin text is unaffected: those glyphs
+   simply aren't in the Urdu fonts ahead of them, so the browser's per-character font fallback
+   still picks Open Sans for them. */
+:root[data-urdu-font='nastaleeq'] {
+    --mantine-font-family: 'MehrNastaleeq', 'Mehr Nastaliq Web', 'Noto Nastaliq Urdu Variable', 'Noto Nastaliq Urdu', 'Open Sans Variable', 'Open Sans', 'Segoe UI', Tahoma, sans-serif;
+    --mantine-font-family-headings: 'MehrNastaleeq', 'Mehr Nastaliq Web', 'Noto Nastaliq Urdu Variable', 'Noto Nastaliq Urdu', 'Open Sans Variable', 'Open Sans', 'Segoe UI', Tahoma, sans-serif;
 }
 
-:root[lang^='ur'][data-urdu-font='naskh'] {
-    --mantine-font-family: 'Estedad', 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans Arabic', sans-serif;
-    --mantine-font-family-headings: 'Estedad', 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans Arabic', sans-serif;
+:root[data-urdu-font='naskh'] {
+    --mantine-font-family: 'Estedad', 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Open Sans Variable', 'Open Sans', 'Segoe UI', Tahoma, sans-serif;
+    --mantine-font-family-headings: 'Estedad', 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Open Sans Variable', 'Open Sans', 'Segoe UI', Tahoma, sans-serif;
 }
 
 /* Nastaleeq needs far more vertical room than Latin or Naskh text */
-:root[lang^='ur'][data-urdu-font='nastaleeq'] body {
+:root[data-urdu-font='nastaleeq'] body {
     line-height: 2;
 }
 

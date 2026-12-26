@@ -35,7 +35,7 @@ const PoetriesPage = () => {
                 { title: t('header.poetry'), icon: IconNames.Poetry }
             ]} />
         <Grid type="container" breakpoints={{ xs: '100px', sm: '200px', md: '300px', lg: '400px', xl: '500px' }}>
-            <Grid.Col span={{ md: 12, lg: 3, xl: 2 }} style={{ minWidth: rem(200) }}>
+            <Grid.Col span={{ md: 12, lg: 3, xl: 2 }} style={{ minWidth: rem(200), maxWidth: rem(280) }}>
                 <PoetrySideBar
                     query={query}
                     selectedCategory={category}

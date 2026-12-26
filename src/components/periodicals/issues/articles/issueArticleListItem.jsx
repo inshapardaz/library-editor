@@ -4,20 +4,20 @@ import cx from 'clsx';
 
 // UI library imports
 import {
+    Button,
     Checkbox,
-    Divider,
     Group,
     Stack,
-    Text
+    Text,
+    Tooltip
 } from '@mantine/core';
 import { Draggable } from '@hello-pangea/dnd';
 
 // Local imports
-import { IconEdit, IconReaderText, IconGripVertical, IconWriter, IconReviewer } from '@/components/icons';
+import { IconEdit, IconDelete, IconReaderText, IconGripVertical, IconWriter, IconReviewer } from '@/components/icons';
 import classes from './items.module.css';
 import IconText from '@/components/iconText';
 import If from '@/components/if';
-import EditingStatusIcon from '@/components/editingStatusIcon';
 import IssueArticleDeleteButton from './issueArticleDeleteButton';
 import IssueArticleEditForm from './issueArticleEditForm';
 
@@ -37,12 +37,11 @@ const IssueArticleListItem = ({ t, libraryId, periodicalId, issue, article, inde
                     <Checkbox className={classes.selection}
                         checked={isSelected}
                         onChange={(e) => onSelectChanged(e.currentTarget.checked)} />
-                    <EditingStatusIcon editingStatus={article.status} width={32} style={{ color: 'var(--ink-soft)' }} />
-                    <Text pr="md" className={classes.symbol}>{article.sequenceNumber}</Text>
-                    <Group mt="md" className={classes.details}>
+                    <Text c="accent" className={classes.symbol}>{article.sequenceNumber}</Text>
+                    <Group className={classes.details}>
                         <Stack gap="sm">
                             <Group gap="xs">
-                                <Text component={Link} to={`/libraries/${libraryId}/periodicals/${periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/articles/${article.sequenceNumber}/contents/edit`}>
+                                <Text fw={700} component={Link} to={`/libraries/${libraryId}/periodicals/${periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/articles/${article.sequenceNumber}/contents/edit`}>
                                     {article.title}
                                 </Text>
                                 <If condition={article.authors && article.authors.length > 0}>
@@ -51,44 +50,43 @@ const IssueArticleListItem = ({ t, libraryId, periodicalId, issue, article, inde
                                     </Text>
                                 </If>
                             </Group>
-                            <Group>
-                                <Text c="dimmed" size="sm">
-                                    {t(`editingStatus.${article.status}`)}
-                                </Text>
-                                <If condition={article.writerAccountId}>
-                                    <>
-                                        <Divider orientation='vertical' />
-                                        <IconText text={article.writerAccountName} size="sm"
-                                            icon={<IconWriter style={{ color: 'var(--ink-soft)' }} />} />
-                                    </>
-                                </If>
-                                <If condition={article.reviewerAccountId}>
-                                    <>
-                                        <Divider orientation='vertical' />
-                                        <IconText text={article.reviewerAccountName} size="sm"
-                                            icon={<IconReviewer style={{ color: 'var(--ink-soft)' }} />} />
-                                    </>
-                                </If>
-                            </Group>
                         </Stack>
                         <span style={{ flex: 1 }}></span>
-                        <If condition={article.links.update} >
-                            <IconText
-                                icon={<IconReaderText height={16} style={{ color: 'var(--ink-soft)' }} />}
-                                tooltip={t('issueArticle.actions.read.title')}
-                                link={`/libraries/${libraryId}/periodicals/${periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/articles/${article.sequenceNumber}`}
-                            />
+                        <If condition={article.writerAccountId}>
+                            <IconText text={article.writerAccountName} size="sm"
+                                icon={<IconWriter style={{ color: 'var(--ink-soft)' }} />} />
                         </If>
-                        <If condition={article.links.update} >
-                            <Divider orientation='vertical' />
-                            <IssueArticleEditForm libraryId={libraryId} issue={issue} article={article} >
-                                <IconText icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />}
-                                    tooltip={t('actions.edit')} />
-                            </IssueArticleEditForm>
+                        <If condition={article.reviewerAccountId}>
+                            <IconText text={article.reviewerAccountName} size="sm"
+                                icon={<IconReviewer style={{ color: 'var(--ink-soft)' }} />} />
                         </If>
-                        <If condition={article.links.delete} >
-                            <Divider orientation='vertical' />
-                            <IssueArticleDeleteButton t={t} issueArticle={article} />
+                        <Text c="dimmed" size="sm">
+                            {t(`editingStatus.${article.status}`)}
+                        </Text>
+                        <If condition={article.links.update || article.links.delete}>
+                            <Button.Group>
+                                <If condition={article.links.update}>
+                                    <Tooltip label={t('issueArticle.actions.read.title')}>
+                                        <Button component={Link} variant='default' size='xs'
+                                            to={`/libraries/${libraryId}/periodicals/${periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/articles/${article.sequenceNumber}`}>
+                                            <IconReaderText height={14} />
+                                        </Button>
+                                    </Tooltip>
+                                </If>
+                                <If condition={article.links.update}>
+                                    <IssueArticleEditForm libraryId={libraryId} issue={issue} article={article}>
+                                        <Tooltip label={t('actions.edit')}>
+                                            <Button variant='default' size='xs'>
+                                                <IconEdit height={14} />
+                                            </Button>
+                                        </Tooltip>
+                                    </IssueArticleEditForm>
+                                </If>
+                                <If condition={article.links.delete}>
+                                    <IssueArticleDeleteButton t={t} issueArticle={article} type='default' variant='default' size='xs'
+                                        label="" icon={<IconDelete height={14} />} />
+                                </If>
+                            </Button.Group>
                         </If>
                     </Group>
                 </div>

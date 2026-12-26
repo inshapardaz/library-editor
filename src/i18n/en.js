@@ -35,6 +35,17 @@ const en = {
             sunny: "Sunny",
             solarised: "Solarised",
         },
+        accentColor: "Accent colour",
+        accentDefault: "Default",
+        accentColors: {
+            blue: "Blue",
+            violet: "Violet",
+            teal: "Teal",
+            green: "Green",
+            orange: "Orange",
+            pink: "Pink",
+            red: "Red",
+        },
         urduFont: "Urdu font",
         language: "Switch language",
         languageTitle: "Language",
@@ -79,7 +90,8 @@ const en = {
         reset: "Reset",
         help: "Help",
         selectAll: "Select all",
-        discard: "Discard changes"
+        discard: "Discard changes",
+        go: "Go"
     },
     errors: {
         imageRequired:
@@ -551,6 +563,8 @@ const en = {
                 ebook: "Read as eBook",
                 pages: "Read scanned pages",
                 epub: "Read EPUB",
+                pdf: "Read PDF",
+                markdown: "Read text",
             },
             download: {
                 title: "Download book"
@@ -1521,6 +1535,7 @@ const en = {
         },
     },
     issue: {
+        details: "Details",
         articleCount_zero: "No article",
         articleCount_one: "1 article",
         articleCount_other: "{{count}} articles",
@@ -1581,7 +1596,12 @@ const en = {
             upload: {
                 title: "Drag images here or click to select files",
                 message: "Attach as many files as you like, each file should not exceed 300mb",
-            }
+            },
+            checksum: {
+                title: "Checksum",
+                copied: "Checksum copied to clipboard",
+            },
+            duplicateWarning: "This file has the same content as another file in this issue",
         },
         pages: {
             title: "Pages",
@@ -1594,6 +1614,10 @@ const en = {
             }
         },
         actions: {
+            read: {
+                title: "Read issue",
+                pdf: "Read PDF",
+            },
             add: {
                 label: "Add new issue",
                 title: "New issue",
@@ -1618,6 +1642,11 @@ const en = {
                 title: "Upload file",
                 success: "File uploaded successfully.",
                 error: "Error uploading file.",
+                invalidFileTypeError: "Unacceptable file type. You can upload PDF or Word Documents",
+                duplicateConfirm: {
+                    title: "Duplicate file?",
+                    message: "A file with the exact same content already exists on this issue. Do you still want to upload it?",
+                }
             },
             deleteFile: {
                 title: "Delete file?",
@@ -1631,6 +1660,12 @@ const en = {
             viewFile: {
                 title: "View file",
                 error: "Error opening file.",
+            },
+            setCover: {
+                title: "Set cover image",
+                message: "Are you sure you want to set cover image for the issue?",
+                success: "Issue cover image set successfully.",
+                error: "Error setting issue cover image.",
             },
             loadFileImages: {
                 title: "Load File Images",

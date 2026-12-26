@@ -39,13 +39,13 @@ const IssueCard = ({ libraryId, issue, frequency }) => {
                             <IconIssueNumber height={14} style={{ color: 'white' }} />
                             <Text size="xs" c="white">{t('issue.issueNumber.title', { issueNumber: issue.issueNumber })}</Text>
                         </Group>
-                        <If condition={issue.pageCount != null}>
+                        <If condition={issue.pageCount > 0}>
                             <Group gap={4} wrap="nowrap">
                                 <IconPages height={14} style={{ color: 'white' }} />
                                 <Text size="xs" c="white">{t('issue.pageCount', { count: issue.pageCount })}</Text>
                             </Group>
                         </If>
-                        <If condition={issue.articleCount != null}>
+                        <If condition={issue.articleCount > 0}>
                             <Group gap={4} wrap="nowrap">
                                 <IconIssueArticle height={14} style={{ color: 'white' }} />
                                 <Text size="xs" c="white">{t('issue.articleCount', { count: issue.articleCount })}</Text>

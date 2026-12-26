@@ -5,10 +5,10 @@ import { useDeleteIssueArticleMutation } from '@/store/slices/issueArticles.api'
 import DeleteButton from "@/components/deleteButton";
 //---------------------------------
 
-const IssueArticleDeleteButton = ({ issueArticle, t, onDeleted }) => {
+const IssueArticleDeleteButton = ({ issueArticle, t, onDeleted, ...props }) => {
 
     const [deleteIssueArticle, { isLoading: isDeleting }] = useDeleteIssueArticleMutation();
-    return (<DeleteButton
+    return (<DeleteButton {...props}
         title={t("issueArticle.actions.delete.title")}
         message={t("issueArticle.actions.delete.message", { name: issueArticle.title })}
         tooltip={t('issueArticle.actions.delete.label', { name: issueArticle.title })}

@@ -35,7 +35,7 @@ const WritingsPage = () => {
                 { title: t('header.writings'), icon: IconNames.Writings }
             ]} />
         <Grid type="container" breakpoints={{ xs: '100px', sm: '200px', md: '300px', lg: '400px', xl: '500px' }}>
-            <Grid.Col span={{ md: 12, lg: 3, xl: 2 }} style={{ minWidth: rem(200) }}>
+            <Grid.Col span={{ md: 12, lg: 3, xl: 2 }} style={{ minWidth: rem(200), maxWidth: rem(280) }}>
                 <WritingsSideBar
                     query={query}
                     selectedCategory={category}

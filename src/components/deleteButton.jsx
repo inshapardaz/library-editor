@@ -58,6 +58,13 @@ const DeleteButton = ({ title, message, tooltip, icon, label, successMessage, er
                 leftSection={icon || <IconDelete height={16} />}>
                 {buttonLabel}
             </Menu.Item>)
+    } else if (!buttonLabel) {
+        return (
+            <Tooltip label={tooltip}>
+                <Button {...props} onClick={openDeleteModal}>
+                    {icon || <IconDelete height={16} />}
+                </Button>
+            </Tooltip>)
     } else {
         return (
             <Button {...props}

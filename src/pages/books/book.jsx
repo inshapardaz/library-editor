@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import {
     Badge,
     Box,
-    Card,
     Center,
     Container,
     Divider,
@@ -159,43 +158,41 @@ const BookPage = () => {
                     <BookActionsCard libraryId={libraryId} book={book} />
                 </div>
                 <div className={classes.content}>
-                    <Card withBorder>
-                        <Tabs value={section} onChange={onChange}>
-                            <Tabs.List>
-                                <Tabs.Tab value="chapters" leftSection={<IconChapters style={{ color: 'var(--ink-soft)' }} />}
-                                    rightSection={<Badge size="xs" color="accent" circle>{book.chapterCount ?? 0}</Badge>}>
-                                    <Box visibleFrom='md' component='span'>{t('book.chapters')}</Box>
-                                </Tabs.Tab>
-                                <Tabs.Tab value="pages" leftSection={<IconPages style={{ color: 'var(--ink-soft)' }} />}
-                                    rightSection={<Badge size="xs" color="accent" circle>{book.pageCount ?? 0}</Badge>}>
-                                    <Box visibleFrom='md' component='span'>{t('book.pages')}</Box>
-                                </Tabs.Tab>
-                                <Tabs.Tab value="files" leftSection={<IconFiles style={{ color: 'var(--ink-soft)' }} />}
-                                    rightSection={<Badge size="xs" color="accent" circle>{book.contents?.length ?? 0}</Badge>}>
-                                    <Box visibleFrom='md' component='span'>{t('book.files.title')}</Box>
-                                </Tabs.Tab>
-                            </Tabs.List>
+                    <Tabs value={section} onChange={onChange}>
+                        <Tabs.List>
+                            <Tabs.Tab value="chapters" leftSection={<IconChapters style={{ color: 'var(--ink-soft)' }} />}
+                                rightSection={<Badge size="xs" color="accent" circle>{book.chapterCount ?? 0}</Badge>}>
+                                <Box visibleFrom='md' component='span'>{t('book.chapters')}</Box>
+                            </Tabs.Tab>
+                            <Tabs.Tab value="pages" leftSection={<IconPages style={{ color: 'var(--ink-soft)' }} />}
+                                rightSection={<Badge size="xs" color="accent" circle>{book.pageCount ?? 0}</Badge>}>
+                                <Box visibleFrom='md' component='span'>{t('book.pages')}</Box>
+                            </Tabs.Tab>
+                            <Tabs.Tab value="files" leftSection={<IconFiles style={{ color: 'var(--ink-soft)' }} />}
+                                rightSection={<Badge size="xs" color="accent" circle>{book.contents?.length ?? 0}</Badge>}>
+                                <Box visibleFrom='md' component='span'>{t('book.files.title')}</Box>
+                            </Tabs.Tab>
+                        </Tabs.List>
 
-                            <Tabs.Panel value="chapters" pt="md">
-                                <BookChaptersList libraryId={libraryId} book={book} isLoading={loadingBook} />
-                            </Tabs.Panel>
+                        <Tabs.Panel value="chapters" pt="md">
+                            <BookChaptersList libraryId={libraryId} book={book} isLoading={loadingBook} />
+                        </Tabs.Panel>
 
-                            <Tabs.Panel value="pages" pt="md">
-                                <BookPagesList libraryId={libraryId} book={book} isLoading={loadingBook}
-                                    writerAssignmentFilter={writerAssignmentFilter}
-                                    reviewerAssignmentFilter={reviewerAssignmentFilter}
-                                    sortDirection={sortDirection}
-                                    status={status}
-                                    pageNumber={pageNumber}
-                                    pageSize={pageSize}
-                                />
-                            </Tabs.Panel>
+                        <Tabs.Panel value="pages" pt="md">
+                            <BookPagesList libraryId={libraryId} book={book} isLoading={loadingBook}
+                                writerAssignmentFilter={writerAssignmentFilter}
+                                reviewerAssignmentFilter={reviewerAssignmentFilter}
+                                sortDirection={sortDirection}
+                                status={status}
+                                pageNumber={pageNumber}
+                                pageSize={pageSize}
+                            />
+                        </Tabs.Panel>
 
-                            <Tabs.Panel value="files" pt="md">
-                                <BookFilesList libraryId={libraryId} book={book} isLoading={loadingBook} />
-                            </Tabs.Panel>
-                        </Tabs>
-                    </Card>
+                        <Tabs.Panel value="files" pt="md">
+                            <BookFilesList libraryId={libraryId} book={book} isLoading={loadingBook} />
+                        </Tabs.Panel>
+                    </Tabs>
                 </div>
                 <div className={classes.sidebarBottom}>
                     <Stack hiddenFrom='md'>

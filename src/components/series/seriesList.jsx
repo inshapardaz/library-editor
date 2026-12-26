@@ -13,7 +13,7 @@ import DataView from '@/components/dataView';
 import { updateLinkToSeriesPage } from '@/utils';
 import SortMenu from '@/components/sortMenu';
 import SortDirectionToggle from '@/components/sortDirectionToggle';
-import { IconTitle, IconDateCreated, IconAdd } from '@/components/icons';
+import { IconTitle, IconBooks, IconAdd } from '@/components/icons';
 import If from '@/components/if';
 //------------------------------
 
@@ -54,7 +54,7 @@ const SeriesList = ({
     }, {
         label: t('series.noOfBooks'),
         value: 'bookCount',
-        icon: <IconDateCreated />
+        icon: <IconBooks />
     }];
 
     return <DataView
@@ -90,7 +90,7 @@ const SeriesList = ({
         }))}
         extraFilters={
             <>
-                <SortMenu options={seriesSortOptions} value={sortBy} onChange={value => navigate(updateLinkToSeriesPage(location, {
+                <SortMenu options={seriesSortOptions} value={sortBy} iconOnly onChange={value => navigate(updateLinkToSeriesPage(location, {
                     pageNumber: 1,
                     sortBy: value,
                 }))} />

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { Button, Menu } from '@mantine/core';
+import { ActionIcon, Button, Menu, Tooltip } from '@mantine/core';
 
 // Local imports
 import {
@@ -14,7 +14,7 @@ import BookStatus from '@/models/bookStatus';
 import { getBookStatusText, BookStatusIcon } from './bookStatusIcon';
 
 //--------------------------
-const BookFilterMenu = ({ value, onChange = () => { } }) => {
+const BookFilterMenu = ({ value, onChange = () => { }, iconOnly = false }) => {
     const { t } = useTranslation()
     const [opened, setOpened] = useState(false);
 
@@ -53,16 +53,26 @@ const BookFilterMenu = ({ value, onChange = () => { } }) => {
     </Menu.Item>);
 
     const selectedOption = options.find(o => o.value === value) ?? options[0];
+    const target = iconOnly ? (
+        <Tooltip label={selectedOption?.label}>
+            <ActionIcon variant='default' size='lg'>
+                {selectedOption?.icon ?? <IconFilter />}
+            </ActionIcon>
+        </Tooltip>
+    ) : (
+        <Button variant='default' leftSection={<IconFilter />}
+            rightSection={<IconChevronUp style={{
+                transform: opened ? "rotate(0)" : "rotate(180deg)",
+                transitionDuration: "250ms"
+            }}
+            />}>
+            {selectedOption?.label}
+        </Button>
+    );
+
     return (<Menu shadow="md" width={200} opened={opened} onChange={setOpened}>
         <Menu.Target>
-            <Button variant='default' leftSection={<IconFilter />}
-                rightSection={<IconChevronUp style={{
-                    transform: opened ? "rotate(0)" : "rotate(180deg)",
-                    transitionDuration: "250ms"
-                }}
-                />}>
-                {selectedOption?.label}
-            </Button>
+            {target}
         </Menu.Target>
         <Menu.Dropdown>
             {comboOptions}
@@ -72,7 +82,8 @@ const BookFilterMenu = ({ value, onChange = () => { } }) => {
 
 BookFilterMenu.propTypes = {
     value: PropTypes.string,
-    onChange: PropTypes.func
+    onChange: PropTypes.func,
+    iconOnly: PropTypes.bool
 };
 
 export default BookFilterMenu;

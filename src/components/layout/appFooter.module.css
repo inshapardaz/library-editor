@@ -1,6 +1,6 @@
 .footer {
   background-color: var(--nw-chrome-footer-bg);
-  border-top: rem(3px) solid var(--nw-chrome-rule);
+  border-top: rem(1px) solid var(--nw-chrome-rule);
 }
 
 .inner {

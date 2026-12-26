@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 
 // Ui Library
-import { Button, Group } from '@mantine/core';
+import { ActionIcon, Button, Group, Tooltip } from '@mantine/core';
 
 // Local imports
 import { useGetBooksQuery } from "@/store/slices/books.api";
@@ -89,9 +89,19 @@ const BooksList = ({
         viewToggleKey='books-list-view'
         actions={
             <If condition={showAddButton}>
-                <Group gap="sm" wrap="wrap">
-                    <Button variant='default' leftSection={<IconAdd />} component={Link} to={`/libraries/${libraryId}/books/add`}>{t('book.actions.add.label')}</Button>
-                    <Button variant='default' leftSection={<IconUpload />} component={Link} to={`/libraries/${libraryId}/books/upload`}>{t('book.actions.upload.label')}</Button>
+                <Group gap="sm" wrap="nowrap">
+                    <Button visibleFrom='sm' variant='default' leftSection={<IconAdd />} component={Link} to={`/libraries/${libraryId}/books/add`}>{t('book.actions.add.label')}</Button>
+                    <Tooltip hiddenFrom='sm' label={t('book.actions.add.label')}>
+                        <ActionIcon hiddenFrom='sm' variant='default' size='lg' component={Link} to={`/libraries/${libraryId}/books/add`} aria-label={t('book.actions.add.label')}>
+                            <IconAdd height={18} />
+                        </ActionIcon>
+                    </Tooltip>
+                    <Button visibleFrom='sm' variant='default' leftSection={<IconUpload />} component={Link} to={`/libraries/${libraryId}/books/upload`}>{t('book.actions.upload.label')}</Button>
+                    <Tooltip hiddenFrom='sm' label={t('book.actions.upload.label')}>
+                        <ActionIcon hiddenFrom='sm' variant='default' size='lg' component={Link} to={`/libraries/${libraryId}/books/upload`} aria-label={t('book.actions.upload.label')}>
+                            <IconUpload height={18} />
+                        </ActionIcon>
+                    </Tooltip>
                 </Group>
             </If>
         }
@@ -115,11 +125,11 @@ const BooksList = ({
         extraFilters={
             <Group gap="sm" wrap="wrap">
                 <If condition={showStatusFilter}>
-                    <BookFilterMenu value={status} onChange={value => navigate(updateLinkToBooksPage(location, {
+                    <BookFilterMenu value={status} iconOnly onChange={value => navigate(updateLinkToBooksPage(location, {
                         status: value
                     }))} />
                 </If>
-                <SortMenu options={bookSortOptions} value={sortBy} onChange={value => navigate(updateLinkToBooksPage(location, {
+                <SortMenu options={bookSortOptions} value={sortBy} iconOnly onChange={value => navigate(updateLinkToBooksPage(location, {
                     pageNumber: 1,
                     sortBy: value,
                 }))} />

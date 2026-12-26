@@ -17,6 +17,10 @@ import { makeAccentPalette, THEME_ACCENT, DEFAULT_ACCENT } from './accent';
 export const THEMES = ['nawishta', 'white', 'dark', 'sunny', 'solarised'];
 export const DEFAULT_THEME = 'nawishta';
 
+// Only these two generic themes let the user pick their own accent colour; Nawishta/Sunny/
+// Solarised keep their own fixed brand colour.
+export const ACCENT_THEMES = ['white', 'dark'];
+
 export const FORCED_COLOR_SCHEME = {
     nawishta: undefined,
     white: 'light',
@@ -31,11 +35,11 @@ const FONT_FALLBACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "H
 // --spine/--paper/--gold custom properties those components are built from).
 const SPINE = ['#eaf1ee', '#cfe0d9', '#a9c9bd', '#7fb09d', '#5a9882', '#3d7f69', '#2a6654', '#1f4a40', '#163831', '#0f2621'];
 
-export const createAppTheme = (variant = DEFAULT_THEME) => createTheme({
+export const createAppTheme = (variant = DEFAULT_THEME, accentOverride = null) => createTheme({
     scale: 0.94,
     primaryColor: 'accent',
     primaryShade: { light: 6, dark: 5 },
-    colors: { accent: makeAccentPalette(THEME_ACCENT[variant] ?? DEFAULT_ACCENT), spine: SPINE },
+    colors: { accent: makeAccentPalette(accentOverride ?? THEME_ACCENT[variant] ?? DEFAULT_ACCENT), spine: SPINE },
     fontFamily: `"Open Sans Variable", "Open Sans", ${FONT_FALLBACK}`,
     headings: {
         fontFamily: `"Open Sans Variable", "Open Sans", ${FONT_FALLBACK}`,

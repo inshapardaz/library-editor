@@ -1,0 +1,10 @@
+.header {
+  background-color: var(--nw-chrome-bg);
+  color: var(--nw-chrome-fg);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+}
+
+.progressHeader {
+  background-color: var(--paper-deep);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+}
