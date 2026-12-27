@@ -1,11 +1,12 @@
 import PropTypes from 'prop-types';
+import { Link } from 'react-router-dom';
 
 // Ui Library import
 import { ActionIcon, Checkbox, Group, Menu, Stack, Text } from '@mantine/core';
 
 // Local imports
 import EntityCard from '@/components/entityCard';
-import { IconWriting, IconEdit, IconDotsVertical, IconWriter, IconReviewer } from '@/components/icons';
+import { IconWriting, IconEdit, IconDotsVertical, IconReaderText, IconWriter, IconReviewer } from '@/components/icons';
 import AuthorsAvatar from '@/components/authors/authorsAvatar';
 import EditingStatusIcon from '@/components/editingStatusIcon';
 import FavoriteButton from './favoriteButton';
@@ -28,51 +29,59 @@ const WritingCard = ({ libraryId, writing, t, width, showAuthor = true, showSele
             nameTooltip
             overlay={<FavoriteButton article={writing} size={16} />}
             hoverContent={
-                <Stack gap={4}>
-                    <Group gap={4} wrap="nowrap">
-                        <EditingStatusIcon editingStatus={writing.status} width={14} style={{ color: 'white' }} />
-                        <Text size="xs" c="white">{t(`editingStatus.${writing.status}`)}</Text>
-                    </Group>
-                    <If condition={writing.writerAccountId}>
+                <>
+                    <ActionIcon component={Link} to={`/libraries/${libraryId}/writings/${writing.id}/`}
+                        variant="outline" size="lg"
+                        style={{
+                            position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
+                            backgroundColor: 'transparent', borderColor: 'white', color: 'white'
+                        }}>
+                        <IconReaderText height={20} />
+                    </ActionIcon>
+                    <Stack gap={4}>
                         <Group gap={4} wrap="nowrap">
-                            <IconWriter height={14} style={{ color: 'white' }} />
-                            <Text size="xs" c="white">{writing.writerAccountName}</Text>
+                            <EditingStatusIcon editingStatus={writing.status} width={14} style={{ color: 'white' }} />
+                            <Text size="xs" c="white">{t(`editingStatus.${writing.status}`)}</Text>
                         </Group>
-                    </If>
-                    <If condition={writing.reviewerAccountId}>
-                        <Group gap={4} wrap="nowrap">
-                            <IconReviewer height={14} style={{ color: 'white' }} />
-                            <Text size="xs" c="white">{writing.reviewerAccountName}</Text>
-                        </Group>
-                    </If>
-                    <If condition={writing.links?.update}>
-                        <WritingAssignButton t={t} libraryId={libraryId}
-                            articles={[writing]} type="white" buttonSize="xs" />
-                    </If>
-                </Stack>
+                        <If condition={writing.writerAccountId}>
+                            <Group gap={4} wrap="nowrap">
+                                <IconWriter height={14} style={{ color: 'white' }} />
+                                <Text size="xs" c="white">{writing.writerAccountName}</Text>
+                            </Group>
+                        </If>
+                        <If condition={writing.reviewerAccountId}>
+                            <Group gap={4} wrap="nowrap">
+                                <IconReviewer height={14} style={{ color: 'white' }} />
+                                <Text size="xs" c="white">{writing.reviewerAccountName}</Text>
+                            </Group>
+                        </If>
+                    </Stack>
+                </>
             }
             titleActions={
-                <If condition={writing.links?.update || writing.links?.delete != null}>
-                    <Menu shadow="md" width={180} position="bottom-end">
-                        <Menu.Target>
-                            <ActionIcon variant="transparent" color="accent" size="sm">
-                                <IconDotsVertical height={16} />
-                            </ActionIcon>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                            <If condition={writing.links?.update}>
-                                <WritingEditForm libraryId={libraryId} article={writing}>
-                                    <Menu.Item leftSection={<IconEdit height={16} />}>
-                                        {t('actions.edit')}
-                                    </Menu.Item>
-                                </WritingEditForm>
-                            </If>
-                            <If condition={writing.links?.delete != null}>
-                                <WritingDeleteButton libraryId={libraryId} writing={writing} t={t} type="menuItem" />
-                            </If>
-                        </Menu.Dropdown>
-                    </Menu>
-                </If>
+                <Menu shadow="md" width={180} position="bottom-end">
+                    <Menu.Target>
+                        <ActionIcon variant="transparent" color="accent" size="sm">
+                            <IconDotsVertical height={16} />
+                        </ActionIcon>
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                        <If condition={writing.links?.update}>
+                            <WritingEditForm libraryId={libraryId} article={writing}>
+                                <Menu.Item leftSection={<IconEdit height={16} />}>
+                                    {t('actions.edit')}
+                                </Menu.Item>
+                            </WritingEditForm>
+                        </If>
+                        <If condition={writing.links?.update}>
+                            <WritingAssignButton t={t} libraryId={libraryId}
+                                articles={[writing]} type="menuItem" />
+                        </If>
+                        <If condition={writing.links?.delete != null}>
+                            <WritingDeleteButton libraryId={libraryId} writing={writing} t={t} type="menuItem" />
+                        </If>
+                    </Menu.Dropdown>
+                </Menu>
             }
             meta={
                 <Group gap="xs" mt="xs" wrap="nowrap" justify="space-between">

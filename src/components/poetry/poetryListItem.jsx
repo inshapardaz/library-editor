@@ -55,6 +55,9 @@ const PoetryListItem = ({ libraryId, poetry, t, showAuthor = true, showSelection
             name={poetry.title}
             image={poetry?.links?.image}
             icon={icon}
+            height={90}
+            coverWidth={90}
+            nameSize="md"
             titleLeading={
                 <If condition={showSelection}>
                     <Checkbox size="sm" checked={isSelected}
@@ -65,6 +68,11 @@ const PoetryListItem = ({ libraryId, poetry, t, showAuthor = true, showSelection
             meta={meta}
             actions={
                 <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
+                    <Tooltip label={t('poetry.actions.read.title')}>
+                        <ActionIcon component={Link} to={`/libraries/${libraryId}/poetry/${poetry.id}/`} variant="default" size={ACTION_SIZE}>
+                            <IconReaderText height={16} />
+                        </ActionIcon>
+                    </Tooltip>
                     <If condition={poetry.links?.update}>
                         <PoetryAssignButton t={t} libraryId={libraryId} articles={[poetry]} type="default"
                             buttonStyle={{ width: ACTION_SIZE, height: ACTION_SIZE, padding: 0 }} />
@@ -81,11 +89,6 @@ const PoetryListItem = ({ libraryId, poetry, t, showAuthor = true, showSelection
                     <If condition={poetry.links?.delete != null}>
                         <PoetryDeleteButton libraryId={libraryId} poetry={poetry} t={t} type="actionIcon" variant="default" size={ACTION_SIZE} />
                     </If>
-                    <Tooltip label={t('poetry.actions.read.title')}>
-                        <ActionIcon component={Link} to={`/libraries/${libraryId}/poetry/${poetry.id}/`} variant="light" size={ACTION_SIZE}>
-                            <IconReaderText height={16} />
-                        </ActionIcon>
-                    </Tooltip>
                 </ActionIcon.Group>
             } />
     );

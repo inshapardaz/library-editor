@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import cx from 'clsx';
 
@@ -20,9 +21,27 @@ import IconText from '@/components/iconText';
 import If from '@/components/if';
 import IssueArticleDeleteButton from './issueArticleDeleteButton';
 import IssueArticleEditForm from './issueArticleEditForm';
+import { useGetIssuePagesQuery } from '@/store/slices/issues.api';
+import { PageStatus } from '@/models';
 
 //---------------------------------------------
 const IssueArticleListItem = ({ t, libraryId, periodicalId, issue, article, index, isSelected = false, onSelectChanged = () => { } }) => {
+    // Prefer the article's own typed content; if it has none but scanned pages have been
+    // assigned to it, read those instead (opening on the article's first page), rather than
+    // linking to an empty text reader.
+    const hasArticleContent = article.contents?.length > 0;
+    const { data: pages } = useGetIssuePagesQuery({
+        url: issue?.links?.pages,
+        status: PageStatus.All,
+        pageSize: issue?.pageCount,
+    }, { skip: hasArticleContent || !issue?.links?.pages || !(issue?.pageCount > 0) });
+    const hasArticlePages = useMemo(() => pages?.data?.some(p => p.articleId === article.id) ?? false, [pages, article.id]);
+    const readLink = hasArticleContent
+        ? `/libraries/${libraryId}/periodicals/${periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/articles/${article.sequenceNumber}`
+        : hasArticlePages
+            ? `/libraries/${libraryId}/periodicals/${periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/ebook?mode=pages&articleId=${article.id}`
+            : null;
+
     return (
         <Draggable key={article.id} index={index} draggableId={`${article.id}`}>
             {(provided, snapshot) => (
@@ -63,16 +82,15 @@ const IssueArticleListItem = ({ t, libraryId, periodicalId, issue, article, inde
                         <Text c="dimmed" size="sm">
                             {t(`editingStatus.${article.status}`)}
                         </Text>
+                        <If condition={readLink}>
+                            <Button component={Link} to={readLink}
+                                variant='light' color='accent' radius='xl' size='xs'
+                                leftSection={<IconReaderText height={14} />}>
+                                {t('issueArticle.actions.read.title')}
+                            </Button>
+                        </If>
                         <If condition={article.links.update || article.links.delete}>
                             <Button.Group>
-                                <If condition={article.links.update}>
-                                    <Tooltip label={t('issueArticle.actions.read.title')}>
-                                        <Button component={Link} variant='default' size='xs'
-                                            to={`/libraries/${libraryId}/periodicals/${periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/articles/${article.sequenceNumber}`}>
-                                            <IconReaderText height={14} />
-                                        </Button>
-                                    </Tooltip>
-                                </If>
                                 <If condition={article.links.update}>
                                     <IssueArticleEditForm libraryId={libraryId} issue={issue} article={article}>
                                         <Tooltip label={t('actions.edit')}>
@@ -114,6 +132,7 @@ IssueArticleListItem.propTypes = {
         articleCount: PropTypes.number,
         links: PropTypes.shape({
             image: PropTypes.string,
+            pages: PropTypes.string,
             update: PropTypes.string,
             delete: PropTypes.string,
         })
@@ -124,6 +143,7 @@ IssueArticleListItem.propTypes = {
         sequenceNumber: PropTypes.number,
         status: PropTypes.string,
         description: PropTypes.string,
+        contents: PropTypes.arrayOf(PropTypes.object),
         writerAccountId: PropTypes.number,
         writerAccountName: PropTypes.string,
         reviewerAccountId: PropTypes.number,

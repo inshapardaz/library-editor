@@ -55,6 +55,9 @@ const WritingListItem = ({ libraryId, writing, t, showAuthor = true, showSelecti
             name={writing.title}
             image={writing?.links?.image}
             icon={icon}
+            height={90}
+            coverWidth={90}
+            nameSize="md"
             titleLeading={
                 <If condition={showSelection}>
                     <Checkbox size="sm" checked={isSelected}
@@ -65,6 +68,11 @@ const WritingListItem = ({ libraryId, writing, t, showAuthor = true, showSelecti
             meta={meta}
             actions={
                 <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
+                    <Tooltip label={t('writing.actions.read.title')}>
+                        <ActionIcon component={Link} to={`/libraries/${libraryId}/writings/${writing.id}/`} variant="default" size={ACTION_SIZE}>
+                            <IconReaderText height={16} />
+                        </ActionIcon>
+                    </Tooltip>
                     <If condition={writing.links?.update}>
                         <WritingAssignButton t={t} libraryId={libraryId} articles={[writing]} type="default"
                             buttonStyle={{ width: ACTION_SIZE, height: ACTION_SIZE, padding: 0 }} />
@@ -81,11 +89,6 @@ const WritingListItem = ({ libraryId, writing, t, showAuthor = true, showSelecti
                     <If condition={writing.links?.delete != null}>
                         <WritingDeleteButton libraryId={libraryId} writing={writing} t={t} type="actionIcon" variant="default" size={ACTION_SIZE} />
                     </If>
-                    <Tooltip label={t('writing.actions.read.title')}>
-                        <ActionIcon component={Link} to={`/libraries/${libraryId}/writings/${writing.id}/`} variant="light" size={ACTION_SIZE}>
-                            <IconReaderText height={16} />
-                        </ActionIcon>
-                    </Tooltip>
                 </ActionIcon.Group>
             } />
     );

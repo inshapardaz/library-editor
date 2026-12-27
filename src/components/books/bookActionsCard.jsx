@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
+import { useMemo } from 'react';
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from 'react-router-dom';
-import { useDisclosure } from '@mantine/hooks';
 
 // UI Library Imports
 import { ActionIcon, Button, Stack, Tooltip } from "@mantine/core";
@@ -12,29 +12,58 @@ import If from '@/components/if';
 import SplitButton from '@/components/splitButton';
 import PublishButton from './publishButton';
 import BookDeleteButton from './bookDeleteButton';
-import EpubViewerModal from '@/components/files/epubViewerModal';
 import isEpubFile from '@/components/files/isEpubFile';
+import isPdfFile from '@/components/files/isPdfFile';
+import { useGetBookChaptersQuery } from '@/store/slices/books.api';
 
 //------------------------------------------------------
 
 const BookActionsCard = ({ libraryId, book }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const [epubOpened, { open: openEpub, close: closeEpub }] = useDisclosure(false);
+
+    // A book can have chapter records (titles/structure added while digitizing)
+    // before any of them actually have typed content - chapterCount alone isn't
+    // enough to know the book is readable as text, so check the chapters' own
+    // content too.
+    const { data: chapters } = useGetBookChaptersQuery({
+        libraryId,
+        bookId: book?.id
+    }, { skip: !book?.id || !(book?.chapterCount > 0) });
+    const hasChapterContent = useMemo(() => chapters?.data?.some(c => c.contents?.length > 0) ?? false, [chapters]);
 
     if (!book) {
         return null;
     }
 
-    const epubContent = book.contents?.find(isEpubFile);
+    const hasEpub = book.contents?.some(isEpubFile);
+    const hasPdf = book.contents?.some(isPdfFile);
 
+    // Order here is also the default/preferred read method: whichever is
+    // available first becomes readOptions[0], used as the main button/action.
     const readOptions = [];
-    if (book.chapterCount > 0) {
+    if (hasEpub) {
+        readOptions.push({
+            key: 'epub',
+            label: t('book.actions.read.epub'),
+            icon: <IconReaderText />,
+            onClick: () => navigate(`/libraries/${libraryId}/books/${book.id}/ebook?mode=epub`),
+        });
+    }
+    if (hasPdf) {
+        readOptions.push({
+            key: 'pdf',
+            label: t('book.actions.read.pdf'),
+            icon: <IconReaderText />,
+            onClick: () => navigate(`/libraries/${libraryId}/books/${book.id}/ebook?mode=pdf`),
+        });
+    }
+    if (hasChapterContent) {
         readOptions.push({
             key: 'ebook',
             label: t('book.actions.read.ebook'),
             icon: <IconReaderText />,
-            onClick: () => navigate(`/libraries/${libraryId}/books/${book.id}/ebook`),
+            onClick: () => navigate(`/libraries/${libraryId}/books/${book.id}/ebook?mode=markdown`),
         });
     }
     if (book.pageCount > 0) {
@@ -42,15 +71,7 @@ const BookActionsCard = ({ libraryId, book }) => {
             key: 'pages',
             label: t('book.actions.read.pages'),
             icon: <IconReaderImage />,
-            onClick: () => navigate(`/libraries/${libraryId}/books/${book.id}/read`),
-        });
-    }
-    if (epubContent != null) {
-        readOptions.push({
-            key: 'epub',
-            label: t('book.actions.read.epub'),
-            icon: <IconReaderText />,
-            onClick: openEpub,
+            onClick: () => navigate(`/libraries/${libraryId}/books/${book.id}/ebook?mode=pages`),
         });
     }
 
@@ -67,16 +88,6 @@ const BookActionsCard = ({ libraryId, book }) => {
                 size={42}
                 button={<Button size="md" leftSection={readOptions[0]?.icon} onClick={readOptions[0]?.onClick}>{t('book.actions.read.title')}</Button>}
                 options={readOptions}
-            />
-        </If>
-
-        <If condition={readOptions.length > 0}>
-            <EpubViewerModal
-                opened={epubOpened}
-                onClose={closeEpub}
-                fileUrl={epubContent?.links?.download}
-                fileName={epubContent?.fileName}
-                errorMessage={t('book.actions.viewFile.error')}
             />
         </If>
 

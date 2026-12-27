@@ -66,6 +66,7 @@ const en = {
         no: "No",
         close: "Close",
         retry: "Retry",
+        back: "Back",
         save: "Save",
         edit: "Edit",
         manage: "Manage",
@@ -1616,6 +1617,9 @@ const en = {
         actions: {
             read: {
                 title: "Read issue",
+                ebook: "Read articles",
+                pages: "Read scanned pages",
+                epub: "Read EPUB",
                 pdf: "Read PDF",
             },
             add: {
@@ -1845,6 +1849,12 @@ const en = {
                 titleMissing: "Content Not Available.",
                 subTitle: "Please try a different language below.",
                 subTitleMissing: "Please visit us later.",
+            },
+        },
+        error: {
+            loading: {
+                title: "Error loading article",
+                detail: "Unexpected error occured loading article. Please retry again."
             },
         },
     },

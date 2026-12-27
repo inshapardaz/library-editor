@@ -78,7 +78,7 @@ const BookListItem = ({ libraryId, book, showAuthor = true }) => {
     // The kinds of files this book is readable as, shown as icons on the metadata row's trailing side.
     const contents = book.contents ?? [];
     const formatIcons = [
-        (contents.some(c => c.mimeType === BookFormat.Epub) || hasChapters) && {
+        contents.some(c => c.mimeType === BookFormat.Epub) && {
             key: 'epub', label: t('book.actions.read.epub'), icon: <IconFileEpub height={16} style={iconStyle} />,
         },
         contents.some(c => c.mimeType === BookFormat.Pdf) && {

@@ -23,6 +23,17 @@ import ChapterDeleteButton from './chapterDeleteButton';
 
 //---------------------------------------------
 const BookChapterListItem = ({ t, libraryId, book, chapter, index, isSelected = false, onSelectChanged = () => { } }) => {
+    // Prefer the chapter's own typed content; if it has none but scanned
+    // pages have been assigned to it, read those instead (opening on the
+    // chapter's first page), rather than linking to an empty text reader.
+    const hasChapterContent = chapter.contents?.length > 0;
+    const hasChapterPages = chapter.firstPageIndex != null;
+    const readLink = hasChapterContent
+        ? `/libraries/${libraryId}/books/${book.id}/chapters/${chapter.chapterNumber}`
+        : hasChapterPages
+            ? `/libraries/${libraryId}/books/${book.id}/ebook?mode=pages&chapterId=${chapter.id}`
+            : null;
+
     return (
         <Draggable key={chapter.id} index={index} draggableId={`${chapter.id}`}>
             {(provided, snapshot) => (
@@ -56,11 +67,13 @@ const BookChapterListItem = ({ t, libraryId, book, chapter, index, isSelected = 
                         <Text c="dimmed" size="sm">
                             {t(`editingStatus.${chapter.status}`)}
                         </Text>
-                        <Button component={Link} to={`/libraries/${libraryId}/books/${book.id}/chapters/${chapter.chapterNumber}`}
-                            variant='light' color='accent' radius='xl' size='xs'
-                            leftSection={<IconReaderText height={14} />}>
-                            {t('book.actions.read.title')}
-                        </Button>
+                        <If condition={readLink}>
+                            <Button component={Link} to={readLink}
+                                variant='light' color='accent' radius='xl' size='xs'
+                                leftSection={<IconReaderText height={14} />}>
+                                {t('book.actions.read.title')}
+                            </Button>
+                        </If>
                         <If condition={chapter.links.update || chapter.links.delete}>
                             <Button.Group>
                                 <If condition={chapter.links.update}>
@@ -104,6 +117,8 @@ BookChapterListItem.propTypes = {
         writerAccountName: PropTypes.string,
         reviewerAccountId: PropTypes.number,
         reviewerAccountName: PropTypes.string,
+        firstPageIndex: PropTypes.number,
+        contents: PropTypes.arrayOf(PropTypes.object),
         categories: PropTypes.arrayOf(PropTypes.shape({
             id: PropTypes.number,
             name: PropTypes.string

@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { useDisclosure } from '@mantine/hooks';
 import { modals } from '@mantine/modals';
 
 // UI library imports
@@ -27,17 +26,16 @@ import { IconAlert, IconChecksum, IconCopyCheck, IconDelete, IconDownloadDocumen
 import { error, success } from '@/utils/notifications';
 import { computeFileChecksum } from '@/utils';
 import isEpubFile from '@/components/files/isEpubFile';
-import EpubViewerModal from '@/components/files/epubViewerModal';
-import BookFormat from '@/models/bookFormat';
+import isPdfFile from '@/components/files/isPdfFile';
 //------ ---------------------------------------
 const ALLOWED_UPLOAD_MIME_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
 
 const IssueFileListItem = ({ t, libraryId, issue, content, isDuplicate = false }) => {
     const [updateIssueContent, { isLoading: isUpdating }] = useUpdateIssueContentMutation();
-    const [viewerOpened, { open: openViewer, close: closeViewer }] = useDisclosure(false);
     const isEpub = isEpubFile(content);
-    const isPdf = content.mimeType === BookFormat.Pdf;
+    const isPdf = isPdfFile(content);
     const canRead = isEpub || isPdf;
+    const readLink = `/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/ebook?fileId=${content.id}`;
 
     const otherChecksums = useMemo(() =>
         new Set((issue?.contents ?? [])
@@ -83,14 +81,14 @@ const IssueFileListItem = ({ t, libraryId, issue, content, isDuplicate = false }
             });
     }
 
-    return (<>
+    return (
         <div className={classes.item}>
             <FileImage mimeType={content.mimeType} width={32} style={{ color: 'var(--ink-soft)' }} />
             <Group className={classes.details}>
                 <Stack gap={4}>
                     <Group gap="xs" wrap="nowrap">
                         <If condition={canRead}>
-                            <Text fw={700} component="a" onClick={openViewer} style={{ cursor: 'pointer' }}>
+                            <Text fw={700} component={Link} to={readLink}>
                                 {content.fileName}
                             </Text>
                         </If>
@@ -127,7 +125,7 @@ const IssueFileListItem = ({ t, libraryId, issue, content, isDuplicate = false }
                 <Button.Group>
                     <If condition={canRead}>
                         <Tooltip label={t('issue.actions.viewFile.title')}>
-                            <Button onClick={openViewer} variant='default' size='xs'>
+                            <Button component={Link} to={readLink} variant='default' size='xs'>
                                 <IconReaderText height={14} />
                             </Button>
                         </Tooltip>
@@ -167,17 +165,7 @@ const IssueFileListItem = ({ t, libraryId, issue, content, isDuplicate = false }
                 </Button.Group>
             </Group>
         </div>
-        <If condition={canRead}>
-            <EpubViewerModal
-                opened={viewerOpened}
-                onClose={closeViewer}
-                sourceType={isPdf ? 'pdf' : 'epub'}
-                fileUrl={content.links.download}
-                fileName={content.fileName}
-                errorMessage={t('issue.actions.viewFile.error')}
-            />
-        </If>
-    </>);
+    );
 };
 
 

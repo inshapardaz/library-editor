@@ -25,7 +25,6 @@ import EditingStatusIcon from "@/components/editingStatusIcon";
 import AuthorsAvatar from '@/components/authors/authorsAvatar';
 import Editor from "@/components/editor";
 import { error, success } from '@/utils/notifications';
-import PoetrytLayoutSelect from "@/components/poetry/poetryLayoutSelect";
 import useFullscreen from '@/hooks/useFullscreen';
 //------------------------------------------
 const getLanguage = (article, language) => {
@@ -129,8 +128,6 @@ const PoetryContentEditPage = () => {
 
     const title = article?.title;
     const actions = article ? <Group justify="flex-end" gap="xs" mb="md">
-        <PoetrytLayoutSelect t={t} defaultValue={layout}
-            onChange={setLayout} />
         {showCompleteButton && (
             <Tooltip label={t("actions.done")}>
                 <Button onClick={onComplete} variant="outline" color="green">

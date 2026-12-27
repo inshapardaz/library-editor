@@ -33,7 +33,7 @@ const BookFileListItem = ({ t, libraryId, book, content, isDuplicate = false }) 
     const isEpub = isEpubFile(content);
     const isPdf = content.mimeType === 'application/pdf';
     const canRead = isEpub || isPdf;
-    const openReader = () => navigate(`/libraries/${libraryId}/books/${book.id}/files/${content.id}/read`);
+    const openReader = () => navigate(`/libraries/${libraryId}/books/${book.id}/ebook?fileId=${content.id}`);
 
     const otherChecksums = useMemo(() =>
         new Set((book?.contents ?? [])

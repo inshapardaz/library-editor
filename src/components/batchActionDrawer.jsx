@@ -1,15 +1,16 @@
 import PropTypes from 'prop-types';
-import { cloneElement, isValidElement, useCallback, useState } from "react";
+import { cloneElement, isValidElement, useCallback, useRef, useState } from "react";
 import { useEffect } from "react";
 
 // Ui Library imports
-import { Button, Divider, Drawer, Modal, ScrollArea, Stack, Tooltip } from '@mantine/core';
+import { ActionIcon, Box, Button, Divider, Drawer, Group, Menu, Modal, Progress, ScrollArea, Stack, Text, Tooltip } from '@mantine/core';
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 
 // Local imports
 import { ProcessStatus } from "@/models";
 import { error, success } from '@/utils/notifications';
 import RequestList from '@/components/requestList';
+import { IconChevronDown, IconChevronUp } from '@/components/icons';
 // -------------------------------------------
 
 const BatchActionDrawer = ({
@@ -55,8 +56,18 @@ const BatchActionDrawer = ({
     children,
 }) => {
     const [opened, { open, close }] = useDisclosure(false);
+    const [listExpanded, { toggle: toggleListExpanded }] = useDisclosure(false);
+    const [started, setStarted] = useState(false);
     const [requests, setRequests] = useState([]);
+    const requestsRef = useRef(requests);
+    requestsRef.current = requests;
     const isMobile = useMediaQuery('(max-width: 48em)');
+
+    const total = requests.length;
+    const completedCount = requests.filter(x => x.status === ProcessStatus.Completed).length;
+    const failedCount = requests.filter(x => x.status === ProcessStatus.Failed).length;
+    const completedPercent = total > 0 ? (completedCount / total) * 100 : 0;
+    const failedPercent = total > 0 ? (failedCount / total) * 100 : 0;
 
     const onShowDrawer = () => {
         open(true);
@@ -64,21 +75,25 @@ const BatchActionDrawer = ({
     }
     const onCloseDrawer = useCallback(() => {
         close();
+        setStarted(false);
         if (onClose) {
             onClose();
         }
     }, [close, onClose]);
 
     const onProgress = useCallback((request) => {
-        let newRequests = [...requests];
-        let index = newRequests.findIndex(x => x.id === request.id);
-        if (index === -1) return;
-        if (request.status) {
-            newRequests[index].status = request.status;
-        }
+        setRequests(current => {
+            let index = current.findIndex(x => x.id === request.id);
+            if (index === -1) return current;
 
-        setRequests(newRequests);
-    }, [requests]);
+            let newRequests = [...current];
+            if (request.status) {
+                newRequests[index] = { ...newRequests[index], status: request.status };
+            }
+
+            return newRequests;
+        });
+    }, []);
 
     const onSubmit = useCallback(async () => {
         try {
@@ -88,11 +103,13 @@ const BatchActionDrawer = ({
                 return;
             }
 
+            setStarted(true);
+
             if (mutation) {
                 await mutation({ requests, payload, onProgress })
             }
 
-            const hasFailure = requests.find(x => x.status == ProcessStatus.Failed);
+            const hasFailure = requestsRef.current.find(x => x.status == ProcessStatus.Failed);
 
             if (hasFailure) {
                 if (errorMessage) {
@@ -145,23 +162,45 @@ const BatchActionDrawer = ({
             <Button type="primary" onClick={onSubmit} disabled={busy}>
                 {t('actions.ok')}
             </Button>
-            <Divider />
-            {fillRemainingSpace ? (
-                <ScrollArea style={{ flex: 1, minHeight: 0 }} type="auto">
-                    <RequestList
-                        title={listTitle}
-                        requests={requests}
-                        itemTitleFunc={itemTitleFunc}
-                        itemDescription={itemDescriptionFunc} />
-                </ScrollArea>
-            ) : (
-                <ScrollArea.Autosize mah={300} type="auto">
-                    <RequestList
-                        title={listTitle}
-                        requests={requests}
-                        itemTitleFunc={itemTitleFunc}
-                        itemDescription={itemDescriptionFunc} />
-                </ScrollArea.Autosize>
+            {started && (
+                <>
+                    <Divider />
+                    <Group gap="xs" wrap="nowrap" align="center">
+                        <Box style={{ flex: 1 }}>
+                            <Progress.Root size="xl">
+                                <Progress.Section value={completedPercent} color="green" />
+                                <Progress.Section value={failedPercent} color="red" />
+                            </Progress.Root>
+                        </Box>
+                        <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+                            {completedCount + failedCount}/{total}
+                        </Text>
+                        <Tooltip label={t(listExpanded ? 'actions.hide' : 'actions.showMore')}>
+                            <ActionIcon variant="default" onClick={toggleListExpanded}>
+                                {listExpanded ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
+                            </ActionIcon>
+                        </Tooltip>
+                    </Group>
+                    {listExpanded && (
+                        fillRemainingSpace ? (
+                            <ScrollArea style={{ flex: 1, minHeight: 0 }} type="auto">
+                                <RequestList
+                                    title={listTitle}
+                                    requests={requests}
+                                    itemTitleFunc={itemTitleFunc}
+                                    itemDescription={itemDescriptionFunc} />
+                            </ScrollArea>
+                        ) : (
+                            <ScrollArea.Autosize mah={300} type="auto">
+                                <RequestList
+                                    title={listTitle}
+                                    requests={requests}
+                                    itemTitleFunc={itemTitleFunc}
+                                    itemDescription={itemDescriptionFunc} />
+                            </ScrollArea.Autosize>
+                        )
+                    )}
+                </>
             )}
         </Stack>
     );
@@ -172,20 +211,31 @@ const BatchActionDrawer = ({
 
     return (
         <>
-            <Tooltip label={tooltip} openDelay={tooltipOpenDelay}>
-                <Button
-                    variant={buttonType}
+            {buttonType === 'menuItem' ? (
+                <Menu.Item
                     color={buttonColor}
-                    size={buttonSize}
-                    style={buttonStyle}
-                    fullWidth={fullWidth}
                     onClick={onShowDrawer}
                     disabled={disabled}
-                    leftSection={title ? displayIcon : null}
+                    leftSection={displayIcon}
                 >
-                    {title ? title : displayIcon}
-                </Button>
-            </Tooltip>
+                    {title ? title : tooltip}
+                </Menu.Item>
+            ) : (
+                <Tooltip label={tooltip} openDelay={tooltipOpenDelay}>
+                    <Button
+                        variant={buttonType}
+                        color={buttonColor}
+                        size={buttonSize}
+                        style={buttonStyle}
+                        fullWidth={fullWidth}
+                        onClick={onShowDrawer}
+                        disabled={disabled}
+                        leftSection={title ? displayIcon : null}
+                    >
+                        {title ? title : displayIcon}
+                    </Button>
+                </Tooltip>
+            )}
             {presentation === 'modal' ? (
                 <Modal
                     title={sliderTitle}

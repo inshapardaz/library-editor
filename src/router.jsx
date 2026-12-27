@@ -31,7 +31,6 @@ const Router = () => {
                         <Route path="/libraries/:libraryId/books" element={<Pages.BooksPage />} />
                         <Route path="/libraries/:libraryId/periodicals/:periodicalId/issues/add" element={<Pages.EditIssuePage />} />
                         <Route path="/libraries/:libraryId/periodicals/:periodicalId/volumes/:volumeNumber/issues/:issueNumber/edit" element={<Pages.EditIssuePage />} />
-                        <Route path="/libraries/:libraryId/periodicals/:periodicalId/volumes/:volumeNumber/issues/:issueNumber/articles/:articleNumber" element={<Pages.IssueArticlePage />} />
                         <Route path="/libraries/:libraryId/periodicals/:periodicalId/volumes/:volumeNumber/issues/:issueNumber" element={<Pages.IssuePage />} />
                         <Route path="/libraries/:libraryId/periodicals/:periodicalId/volumes/:volumeNumber" element={<Pages.PeriodicalPage />} />
                         <Route path="/libraries/:libraryId/periodicals/add" element={<Pages.EditPeriodicalPage />} />
@@ -59,10 +58,11 @@ const Router = () => {
                 </Route>
                 <Route element={<LayoutWithHeader />}>
                     <Route element={<SecurePage />}>
-                        <Route path="/libraries/:libraryId/books/:bookId/read" element={<Pages.BookReaderPage />} />
                         <Route path="/libraries/:libraryId/books/:bookId/ebook" element={<Pages.EBookReaderPage />} />
                         <Route path="/libraries/:libraryId/books/:bookId/files/:fileId/process" element={<Pages.BookProcessPage />} />
-                        <Route path="/libraries/:libraryId/books/:bookId/files/:fileId/read" element={<Pages.BookFileReaderPage />} />
+                        <Route path="/libraries/:libraryId/books/:bookId/chapters/:chapterNumber" element={<Pages.ChapterReaderPage />} />
+                        <Route path="/libraries/:libraryId/periodicals/:periodicalId/volumes/:volumeNumber/issues/:issueNumber/ebook" element={<Pages.IssueEBookReaderPage />} />
+                        <Route path="/libraries/:libraryId/periodicals/:periodicalId/volumes/:volumeNumber/issues/:issueNumber/articles/:articleNumber" element={<Pages.IssueArticleReaderPage />} />
                         <Route path="/libraries/:libraryId/writings/:articleId/contents/edit" element={<Pages.WritingContentEditPage />} />
                         <Route path="/libraries/:libraryId/poetry/:articleId/contents/edit" element={<Pages.PoetryContentEditPage />} />
                         <Route path="/libraries/:libraryId/writings/:articleId" element={<Pages.WritingPage />} />

@@ -9,9 +9,8 @@ import LibraryPage from "./libraries/library";
 import BooksPage from "./books";
 import BookPage from "./books/book";
 import EditBookPage from "./books/edit";
-import BookReaderPage from "./books/reader";
 import EBookReaderPage from "./books/ebookReader";
-import BookFileReaderPage from "./books/fileReader";
+import ChapterReaderPage from "./books/chapterReader";
 import ChapterEditorPage from "./books/chapters/edit";
 import AuthorsPage from "./authors";
 import AuthorPage from "./authors/authorPage";
@@ -29,7 +28,8 @@ import PeriodicalsPage from "./periodicals";
 import PeriodicalPage from "./periodicals/periodical";
 import EditPeriodicalPage from "./periodicals/edit";
 import IssuePage from "./periodicals/issue";
-import IssueArticlePage from "./periodicals/issue/article";
+import IssueEBookReaderPage from "./periodicals/issue/ebookReader";
+import IssueArticleReaderPage from "./periodicals/issue/article/articleReader";
 import EditIssuePage from "./periodicals/issue/edit";
 import IssueArticleContentEditPage from "./periodicals/issue/article/edit";
 import CorrectionsRedirectPage from "./tools/correctionsRedirect";
@@ -54,9 +54,8 @@ const Pages = {
     BooksPage,
     BookPage,
     EditBookPage,
-    BookReaderPage,
     EBookReaderPage,
-    BookFileReaderPage,
+    ChapterReaderPage,
     ChapterEditorPage,
     AuthorsPage,
     AuthorPage,
@@ -75,7 +74,8 @@ const Pages = {
     EditPeriodicalPage,
     IssuePage,
     EditIssuePage,
-    IssueArticlePage,
+    IssueEBookReaderPage,
+    IssueArticleReaderPage,
     IssueArticleContentEditPage,
     CorrectionsRedirectPage,
     BookPageEditPage,
