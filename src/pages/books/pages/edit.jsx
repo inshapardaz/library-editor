@@ -67,7 +67,7 @@ const BookPageEditPage = () => {
     const language = useMemo(() => book?.language ?? lang?.key ?? 'en', [book?.language, lang?.key]);
 
     const {
-        currentData: page,
+        data: page,
         error: pageError,
         isFetching: loadingPage,
         refetch: refetchPage
@@ -137,7 +137,7 @@ const BookPageEditPage = () => {
     const canComplete = useMemo(() => page && (page.status === EditingStatus.Typing || page.status === EditingStatus.InReview), [page]);
 
     const onComplete = () => {
-        if (canComplete) {
+        if (canComplete && !isBusy) {
             // Read the editor's live content rather than trusting page.text: right
             // after a save, the RTK Query cache for this page can still be the
             // pre-save snapshot (the refetch triggered by that save's invalidation
@@ -165,7 +165,7 @@ const BookPageEditPage = () => {
     const actions = page ? <Toolbar withBorder={false} bg="transparent">
         {canComplete && (
             <Tooltip label={t("actions.done")}>
-                <ActionIcon variant="outline" color="green" size="lg" onClick={onComplete}>
+                <ActionIcon variant="outline" color="green" size="lg" disabled={isBusy} onClick={onComplete}>
                     <IconDone height={20} />
                 </ActionIcon>
             </Tooltip>
