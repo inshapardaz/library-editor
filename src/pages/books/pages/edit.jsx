@@ -285,7 +285,19 @@ const BookPageEditPage = () => {
         height="100%"
         onSave={onEditorSave} />;
 
-    return (<Container fluid ref={ref} bg="var(--mantine-color-body)" >
+    return (<Container fluid ref={ref} bg="var(--mantine-color-body)" style={{
+        // Sized to exactly fill the viewport below AppShell's fixed header (60px;
+        // gone once fullscreened, since the fullscreened element then covers the
+        // whole screen), as a flex column: PageHeader keeps its natural height and
+        // the Box below takes whatever is left via flex/minHeight, instead of this
+        // page having to guess PageHeader's rendered height with a second magic
+        // number - any mismatch there is exactly what used to leave a page-level
+        // scrollbar.
+        height: `calc(100dvh - ${fullscreen ? '0px' : '60px'})`,
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+    }}>
         <LoadingOverlay visible={isBusy || isAddingPage || isUpdatingPage || isUpdatingImage} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />
         <PageHeader
             compact
@@ -301,7 +313,8 @@ const BookPageEditPage = () => {
             actions={actions}
         />
         <Box style={{
-            height: `calc(100vh - ${fullscreen ? '68px' : '128px'})`,
+            flex: 1,
+            minHeight: 0,
             overflow: 'hidden',
             position: 'relative',
             margin: '0 calc(var(--mantine-spacing-md) * -1)',
