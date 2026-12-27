@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -67,7 +67,7 @@ const BookPageEditPage = () => {
     const language = useMemo(() => book?.language ?? lang?.key ?? 'en', [book?.language, lang?.key]);
 
     const {
-        currentData: page,
+        data: page,
         error: pageError,
         isFetching: loadingPage,
         refetch: refetchPage
@@ -76,6 +76,16 @@ const BookPageEditPage = () => {
         { skip: !book || !pageNumber || !language }
     );
 
+    // The last page object known to be correct: seeded from the query and
+    // refreshed with the server's own response whenever a save succeeds, so
+    // it never goes stale (or briefly undefined, like the query's `data` can
+    // while a save's own cache-invalidation refetch is in flight) between a
+    // save and a "mark complete" click. `onComplete` below must build its
+    // payload from this rather than the raw query `page`.
+    const lastKnownPageRef = useRef(page);
+    useEffect(() => {
+        if (page) lastKnownPageRef.current = page;
+    }, [page]);
 
     // ----------------------------------------
     const isNewContent = useMemo(() => page && pageError?.status === 404, [page, pageError?.status]);
@@ -126,7 +136,10 @@ const BookPageEditPage = () => {
             };
             return updateBookPage({ page: payload })
                 .unwrap()
-                .then(uploadImage)
+                .then((saved) => {
+                    lastKnownPageRef.current = saved;
+                    return uploadImage(saved);
+                })
                 .then(() => setImage(null))
                 .then(() => success({ message: t("page.actions.add.success") }))
                 .catch(() => error({ message: t("page.actions.add.error") }))
@@ -137,26 +150,32 @@ const BookPageEditPage = () => {
     const canComplete = useMemo(() => page && (page.status === EditingStatus.Typing || page.status === EditingStatus.InReview), [page]);
 
     const onComplete = () => {
-        if (canComplete) {
-            // Read the editor's live content rather than trusting page.text: right
-            // after a save, the RTK Query cache for this page can still be the
-            // pre-save snapshot (the refetch triggered by that save's invalidation
-            // hasn't resolved yet), and spreading that stale object here would
-            // silently overwrite the just-saved content with the old text.
-            const text = editorRef.current?.getContent('markdown') ?? page.text;
+        if (canComplete && !isBusy) {
+            const base = lastKnownPageRef.current ?? page;
+            // Prefer the editor's live content over `base.text` so unsaved edits
+            // aren't lost - but only when it is non-empty: getContent() returns
+            // '' (not undefined/null) whenever the editor has no loaded state
+            // (e.g. briefly after a remount), and '' is a valid value, so a plain
+            // `?? base.text` would never fall back to it and would instead wipe
+            // the page's actual content.
+            const liveText = editorRef.current?.getContent('markdown');
+            const text = liveText ? liveText : base.text;
             const payload = {
-                bookId: page.bookId,
-                chapterId: page.chapterId,
-                reviewerAccountId: page.reviewerAccountId,
-                reviewerAssignTimeStamp: page.reviewerAssignTimeStamp,
-                sequenceNumber: page.sequenceNumber,
-                status: page.status === EditingStatus.Typing ? EditingStatus.Typed : EditingStatus.Completed,
+                bookId: base.bookId,
+                chapterId: base.chapterId,
+                reviewerAccountId: base.reviewerAccountId,
+                reviewerAssignTimeStamp: base.reviewerAssignTimeStamp,
+                sequenceNumber: base.sequenceNumber,
+                status: base.status === EditingStatus.Typing ? EditingStatus.Typed : EditingStatus.Completed,
                 text,
-                links: page.links,
+                links: base.links,
             };
             return updateBookPage({ page: payload })
                 .unwrap()
-                .then(() => success({ message: t("page.actions.edit.success") }))
+                .then((saved) => {
+                    lastKnownPageRef.current = saved;
+                    success({ message: t("page.actions.edit.success") });
+                })
                 .catch(() => error({ message: t("page.actions.edit.error") }));
         }
     };
@@ -165,7 +184,7 @@ const BookPageEditPage = () => {
     const actions = page ? <Toolbar withBorder={false} bg="transparent">
         {canComplete && (
             <Tooltip label={t("actions.done")}>
-                <ActionIcon variant="outline" color="green" size="lg" onClick={onComplete}>
+                <ActionIcon variant="outline" color="green" size="lg" disabled={isBusy} onClick={onComplete}>
                     <IconDone height={20} />
                 </ActionIcon>
             </Tooltip>
