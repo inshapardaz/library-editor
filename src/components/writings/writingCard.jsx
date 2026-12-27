@@ -2,77 +2,107 @@ import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 
 // Ui Library import
-import { Card, Text, Group, Center, Divider, rem, Checkbox } from '@mantine/core';
+import { ActionIcon, Checkbox, Group, Menu, Stack, Text } from '@mantine/core';
 
 // Local imports
-import { IconWriting, IconEdit, IconReaderText } from '@/components/icons';
+import EntityCard from '@/components/entityCard';
+import { IconWriting, IconEdit, IconDotsVertical, IconReaderText, IconWriter, IconReviewer } from '@/components/icons';
 import AuthorsAvatar from '@/components/authors/authorsAvatar';
+import EditingStatusIcon from '@/components/editingStatusIcon';
 import FavoriteButton from './favoriteButton';
-import IconText from '@/components/iconText';
 import If from '@/components/if';
-import Img from '@/components/img';
+import WritingAssignButton from './writingAssignButton';
 import WritingDeleteButton from './writingDeleteButton';
 import WritingEditForm from './writingEditForm';
-import WritingAssignButton from './writingAssignButton';
-import EditingStatusIcon from '@/components/editingStatusIcon';
 //---------------------------------------
-const IMAGE_HEIGHT = 450;
 
-const WritingCard = ({ libraryId, writing, t, isSelected = false, onSelectChanged = () => { } }) => {
-
-    const icon = <Center h={IMAGE_HEIGHT}><IconWriting width={rem(150)} style={{ color: 'var(--ink-soft)' }} /></Center>;
+const WritingCard = ({ libraryId, writing, t, width, showAuthor = true, showSelection = true, isSelected = false, onSelectChanged = () => { } }) => {
+    const iconStyle = { color: 'var(--ink-soft)' };
 
     return (
-        <Card shadow="sm" padding="lg" radius="md" key={writing.id} withBorder>
-            <Card.Section>
-                <Img h={IMAGE_HEIGHT} radius="sm" src={writing?.links?.image} fallback={icon} />
-            </Card.Section>
-
-            <Group justify="space-between" mt="md" mb="xs">
-                <Group>
-                    <Checkbox checked={isSelected}
-                        onChange={e => onSelectChanged(e.currentTarget.checked)} />
-                    <EditingStatusIcon editingStatus={writing.status} width={24} style={{ color: 'var(--ink-soft)' }} />
-                    <Text component={Link} to={`/libraries/${libraryId}/writings/${writing.id}/contents/edit`} truncate="end" fw={500}>{writing.title}</Text>
+        <EntityCard
+            to={`/libraries/${libraryId}/writings/${writing.id}/contents/edit`}
+            name={writing.title}
+            image={writing?.links?.image}
+            icon={<IconWriting width={44} style={iconStyle} />}
+            width={width}
+            nameTooltip
+            overlay={<FavoriteButton article={writing} size={16} />}
+            hoverContent={
+                <>
+                    <ActionIcon component={Link} to={`/libraries/${libraryId}/writings/${writing.id}/`}
+                        variant="outline" size="lg"
+                        style={{
+                            position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
+                            backgroundColor: 'transparent', borderColor: 'white', color: 'white'
+                        }}>
+                        <IconReaderText height={20} />
+                    </ActionIcon>
+                    <Stack gap={4}>
+                        <Group gap={4} wrap="nowrap">
+                            <EditingStatusIcon editingStatus={writing.status} width={14} style={{ color: 'white' }} />
+                            <Text size="xs" c="white">{t(`editingStatus.${writing.status}`)}</Text>
+                        </Group>
+                        <If condition={writing.writerAccountId}>
+                            <Group gap={4} wrap="nowrap">
+                                <IconWriter height={14} style={{ color: 'white' }} />
+                                <Text size="xs" c="white">{writing.writerAccountName}</Text>
+                            </Group>
+                        </If>
+                        <If condition={writing.reviewerAccountId}>
+                            <Group gap={4} wrap="nowrap">
+                                <IconReviewer height={14} style={{ color: 'white' }} />
+                                <Text size="xs" c="white">{writing.reviewerAccountName}</Text>
+                            </Group>
+                        </If>
+                    </Stack>
+                </>
+            }
+            titleActions={
+                <Menu shadow="md" width={180} position="bottom-end">
+                    <Menu.Target>
+                        <ActionIcon variant="transparent" color="accent" size="sm">
+                            <IconDotsVertical height={16} />
+                        </ActionIcon>
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                        <If condition={writing.links?.update}>
+                            <WritingEditForm libraryId={libraryId} article={writing}>
+                                <Menu.Item leftSection={<IconEdit height={16} />}>
+                                    {t('actions.edit')}
+                                </Menu.Item>
+                            </WritingEditForm>
+                        </If>
+                        <If condition={writing.links?.update}>
+                            <WritingAssignButton t={t} libraryId={libraryId}
+                                articles={[writing]} type="menuItem" />
+                        </If>
+                        <If condition={writing.links?.delete != null}>
+                            <WritingDeleteButton libraryId={libraryId} writing={writing} t={t} type="menuItem" />
+                        </If>
+                    </Menu.Dropdown>
+                </Menu>
+            }
+            meta={
+                <Group gap="xs" mt="xs" wrap="nowrap" justify="space-between">
+                    <If condition={showSelection}>
+                        <Checkbox size="sm" checked={isSelected}
+                            onChange={e => onSelectChanged(e.currentTarget.checked)} />
+                    </If>
+                    <If condition={showAuthor}>
+                        <AuthorsAvatar libraryId={libraryId} authors={writing?.authors} size="sm" />
+                    </If>
                 </Group>
-                <FavoriteButton article={writing} readonly />
-            </Group>
-
-            <Group justify="space-between" mt="md" mb="xs">
-                <AuthorsAvatar libraryId={libraryId} authors={writing?.authors} />
-            </Group>
-            <Group justify='center'>
-                <IconText
-                    icon={<IconReaderText height={16} style={{ color: 'var(--ink-soft)' }} />}
-                    tooltip={t('writing.actions.read.title')}
-                    link={`/libraries/${libraryId}/writings/${writing.id}/`} />
-                <If condition={writing.links.update}>
-                    <>
-                        <Divider orientation="vertical" />
-                        <WritingAssignButton t={t} libraryId={libraryId}
-                            articles={[writing]} type="transparent" />
-                        <Divider orientation="vertical" />
-                        <WritingEditForm libraryId={libraryId} article={writing} >
-                            <IconText
-                                tooltip={t('actions.edit')}
-                                icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />} />
-                        </WritingEditForm>
-                    </>
-                </If>
-                <If condition={writing.links.delete != null}>
-                    <>
-                        <Divider orientation="vertical" />
-                        <WritingDeleteButton libraryId={libraryId} writing={writing} t={t} />
-                    </>
-                </If>
-            </Group>
-        </Card >
-    )
+            } />
+    );
 }
 
 WritingCard.propTypes = {
     libraryId: PropTypes.string,
     t: PropTypes.any,
+    width: PropTypes.number,
+    showAuthor: PropTypes.bool,
+    showSelection: PropTypes.bool,
     isSelected: PropTypes.bool,
     onSelectChanged: PropTypes.func,
     writing: PropTypes.shape({
@@ -83,6 +113,10 @@ WritingCard.propTypes = {
         authors: PropTypes.array,
         categories: PropTypes.array,
         status: PropTypes.string,
+        writerAccountId: PropTypes.number,
+        writerAccountName: PropTypes.string,
+        reviewerAccountId: PropTypes.number,
+        reviewerAccountName: PropTypes.string,
         links: PropTypes.shape({
             update: PropTypes.string,
             delete: PropTypes.string,

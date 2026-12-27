@@ -77,11 +77,11 @@ const iconTheme = {
         sort: "arrows-sort",
         sortAscending: "sort-ascending",
         sortDescending: "sort-descending",
-        name: "list-letters",
-        type: "list-details",
-        title: "list-letters",
-        dateCreated: "list-letters",
-        seriesIndex: "list-letters",
+        name: "user",
+        type: "category",
+        title: "letter-a",
+        dateCreated: "calendar-plus",
+        seriesIndex: "list-numbers",
         filter: "filter",
         availableForTyping: "file",
         beingTyping: "keyboard",
@@ -103,6 +103,7 @@ const iconTheme = {
         busy: "hourglass-empty",
         done: "check",
         failed: "circle-x",
+        skipped: "player-skip-forward",
         success: "circle-check",
         warning: "alert-triangle",
         info: "info-circle",
@@ -113,6 +114,10 @@ const iconTheme = {
         status: "status-change",
         image: "photo",
         noImage: "photo-off",
+        eye: "eye",
+        checksum: "fingerprint",
+        copy: "copy",
+        copyCheck: "copy-check",
         user: "user",
         users: "users-group",
         userAdd: "user-plus",
@@ -128,6 +133,8 @@ const iconTheme = {
         uploadReject: "x",
         filePdf: "file-type-pdf",
         fileWord: "file-word",
+        fileEpub: "book-2",
+        fileMarkdown: "markdown",
         downloadDocument: "file-download",
         processDocument: "file-settings",
         save: "device-floppy",
@@ -166,13 +173,15 @@ const iconTheme = {
         completeWord: "alphabet-latin",
         ocrDocument: "eye-cog",
         settingApplyDown: "settings-down",
+        settingApplyUp: "settings-up",
         settingApplyAll: "settings-check",
         splitVertical: "minus-vertical",
         help: "help",
         insert: 'plus',
         horizontalRule: 'page-break',
         words: 'alphabet-latin',
-        setImage: 'photo-check'
+        setImage: 'photo-check',
+        dotsVertical: 'dots-vertical'
     }
 };
 //-------------------------------------
@@ -220,6 +229,10 @@ export const IconPages = (props) => getIcon(IconNames.Pages, props)
 export const IconPage = (props) => getIcon(IconNames.Page, props)
 export const IconImage = (props) => getIcon(IconNames.Image, props)
 export const IconNoImage = (props) => getIcon(IconNames.NoImage, props)
+export const IconEye = (props) => getIcon(IconNames.Eye, props)
+export const IconChecksum = (props) => getIcon(IconNames.Checksum, props)
+export const IconCopy = (props) => getIcon(IconNames.Copy, props)
+export const IconCopyCheck = (props) => getIcon(IconNames.CopyCheck, props)
 export const IconPublisher = (props) => getIcon(IconNames.Publisher, props)
 export const IconChapters = (props) => getIcon(IconNames.Chapters, props)
 export const IconChaptersSet = (props) => getIcon(IconNames.ChaptersSet, props)
@@ -276,11 +289,15 @@ export const IconEdit = (props) => getIcon(IconNames.Edit, props)
 export const IconDelete = (props) => getIcon(IconNames.Delete, props)
 export const IconGripVertical = (props) => getIcon(IconNames.GripVertical, props)
 export const IconFiles = (props) => getIcon(IconNames.Files, props)
+export const IconFilePdf = (props) => getIcon(IconNames.FilePdf, props)
+export const IconFileEpub = (props) => getIcon(IconNames.FileEpub, props)
+export const IconFileMarkdown = (props) => getIcon(IconNames.FileMarkdown, props)
 export const IconAssign = (props) => getIcon(IconNames.Assign, props)
 export const IconUpload = (props) => getIcon(IconNames.Upload, props)
 export const IconBusy = (props) => getIcon(IconNames.Busy, props)
 export const IconDone = (props) => getIcon(IconNames.Done, props)
 export const IconFailed = (props) => getIcon(IconNames.Failed, props)
+export const IconSkipped = (props) => getIcon(IconNames.Skipped, props)
 export const IconSuccess = (props) => getIcon(IconNames.Success, props)
 export const IconWarning = (props) => getIcon(IconNames.Warning, props)
 export const IconInfo = (props) => getIcon(IconNames.Info, props)
@@ -346,12 +363,14 @@ export const IconCompleteWord = (props) => getIcon(IconNames.CompleteWord, props
 export const IconJoinLines = (props) => getIcon(IconNames.JoinLines, props)
 
 export const IconSettingApplyDown = (props) => getIcon(IconNames.SettingApplyDown, props)
+export const IconSettingApplyUp = (props) => getIcon(IconNames.SettingApplyUp, props)
 export const IconSettingApplyAll = (props) => getIcon(IconNames.SettingApplyAll, props)
 export const IconSplitVertical = (props) => getIcon(IconNames.SplitVertical, props)
 export const IconHelp = (props) => getIcon(IconNames.Help, props)
 export const IconInsert = (props) => getIcon(IconNames.Insert, props)
 export const IconHorizontalRule = (props) => getIcon(IconNames.HorizontalRule, props)
 export const IconWords = (props) => getIcon(IconNames.Words, props)
+export const IconDotsVertical = (props) => getIcon(IconNames.DotsVertical, props)
 
 export const Icon = ({ name, ...rest }) => <IconifyIcon icon={getIconName(name)} {...rest} />
 

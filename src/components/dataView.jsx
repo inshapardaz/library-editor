@@ -3,13 +3,12 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { useLocalStorage } from '@mantine/hooks';
+import { useLocalStorage, useMediaQuery } from '@mantine/hooks';
 import {
     ActionIcon,
     Box,
     Center,
     CloseButton,
-    Divider,
     Grid,
     Group,
     Input,
@@ -31,6 +30,7 @@ import { IconSearch } from '@/components/icons'
 import LayoutToggle from '@/components/layoutToggle';
 import Error from './error';
 import If from '@/components/if';
+import classes from './dataView.module.css';
 //------------------------------
 
 const SearchInput = ({ query, onQueryChanged }) => {
@@ -110,16 +110,27 @@ const DataView = ({
     //Filters
     extraFilters = null,
     //Render
-    cardRender = () => null,
+    cardRender = null,
     listItemRender = () => null,
     cols = { base: 1, sm: 2, md: 3, lg: 4 },
     spacing = { base: 10, sm: 'xl' },
-    verticalSpacing = { base: 'md', sm: 'xl' }
+    verticalSpacing = { base: 'md', sm: 'xl' },
+    // When true, cards flow in a wrapping row sized by their own width
+    // instead of a fixed number of columns per breakpoint -- for card
+    // components (e.g. BookCard) that already set their own fixed width.
+    fluid = false,
+    // The minimum width a fluid card's column can shrink to before wrapping to a new line.
+    fluidMinWidth = 220,
 }) => {
     const [viewType, setViewType] = useLocalStorage({
         key: viewToggleKey,
         defaultValue: defaultViewType,
     });
+
+    const isNarrow = useMediaQuery('(max-width: 48em)');
+    const hasCardView = Boolean(cardRender);
+    const effectiveViewType = !hasCardView ? 'list' : (isNarrow ? 'card' : viewType);
+    const hasToolbarContent = Boolean(title || actions || showSearch || extraFilters || (showViewToggle && hasCardView));
 
     const toggleViewType = () =>
         setViewType((current) =>
@@ -127,6 +138,7 @@ const DataView = ({
         );
 
     let content = null;
+    const hasMultiplePages = (dataSource?.pageCount ?? 0) > 1;
     const pageination = (<Group>
         <Pagination siblings={2}
             total={dataSource?.pageCount}
@@ -136,7 +148,7 @@ const DataView = ({
             withEdges
             hideWithOnePage
         />
-        <If condition={dataSource?.pageCount > 1}>
+        <If condition={hasMultiplePages}>
             <Select width={100}
                 value={`${dataSource?.pageSize}`}
                 data={[
@@ -158,8 +170,12 @@ const DataView = ({
     )
 
     if (isFetching) {
-        if (viewType == 'card') {
-            content = (
+        if (effectiveViewType == 'card') {
+            content = fluid ? (
+                <div className={classes.fluidGrid} style={{ '--fluid-min-width': `${fluidMinWidth}px` }}>
+                    {Array(12).fill(1).map((_, index) => <Skeleton key={index} height={327} />)}
+                </div>
+            ) : (
                 <SimpleGrid
                     cols={cols}
                     spacing={{ base: 10, sm: 'xl' }}
@@ -181,17 +197,29 @@ const DataView = ({
                 detail={errorDetail}
                 onRetry={onReload} />)
     } else if (dataSource && dataSource.data.length > 0) {
-        if (viewType === 'card') {
+        if (effectiveViewType === 'card') {
             content = (<Stack>
-                <SimpleGrid
-                    cols={cols}
-                    spacing={spacing}
-                    verticalSpacing={verticalSpacing}
-                >
-                    {dataSource.data.map((item, index) => cardRender(item, index))}
-                </SimpleGrid>
-                <If condition={showPagination}>
-                    <Center>
+                {fluid ? (
+                    draggable ? (
+                        <Group gap={spacing} justify="space-between">
+                            {dataSource.data.map((item, index) => cardRender(item, index))}
+                        </Group>
+                    ) : (
+                        <div className={classes.fluidGrid} style={{ '--fluid-min-width': `${fluidMinWidth}px` }}>
+                            {dataSource.data.map((item, index) => cardRender(item, index))}
+                        </div>
+                    )
+                ) : (
+                    <SimpleGrid
+                        cols={cols}
+                        spacing={spacing}
+                        verticalSpacing={verticalSpacing}
+                    >
+                        {dataSource.data.map((item, index) => cardRender(item, index))}
+                    </SimpleGrid>
+                )}
+                <If condition={showPagination && hasMultiplePages}>
+                    <Center className={classes.controlsRow}>
                         {pageination}
                     </Center>
                 </If>
@@ -204,8 +232,8 @@ const DataView = ({
                         gap="md">
                         {dataSource.data.map((item, index) => listItemRender(item, index))}
                     </Stack>
-                    <If condition={showPagination}>
-                        <Center>
+                    <If condition={showPagination && hasMultiplePages}>
+                        <Center className={classes.controlsRow}>
                             {pageination}
                         </Center>
                     </If>
@@ -215,49 +243,48 @@ const DataView = ({
         content = (<Center h={100}><Text>{emptyText}</Text></Center>)
     }
     return (<>
-        <If condition={showHeader}>
-            <>
-                <Grid mt="md">
-                    <Grid.Col span="auto">
+        <If condition={showHeader && hasToolbarContent}>
+            <Grid gutter="xs" align="center" className={classes.controlsRow} mb="sm">
+                <Grid.Col span="auto">
+                    <If condition={title}>
                         <Title order={3}>{title}</Title>
-                        <If condition={actions}>
-                            {actions}
+                    </If>
+                    <If condition={actions}>
+                        {actions}
+                    </If>
+                </Grid.Col>
+                <Grid.Col span="auto"></Grid.Col>
+                <Grid.Col span="contents" visibleFrom="sm">
+                    <Group justify="space-between">
+                        <If condition={showSearch}>
+                            <SearchInput query={searchValue} onQueryChanged={onSearchChanged} />
                         </If>
-                    </Grid.Col>
-                    <Grid.Col span="auto"></Grid.Col>
-                    <Grid.Col span="contents" visibleFrom="sm">
-                        <Group justify="space-between">
-                            <If condition={showSearch}>
-                                <SearchInput query={searchValue} onQueryChanged={onSearchChanged} />
-                            </If>
-                            <If condition={extraFilters}>
-                                {extraFilters}
-                            </If>
-                            <If condition={showViewToggle}>
-                                <LayoutToggle value={viewType} onChange={toggleViewType} />
-                            </If>
-                        </Group>
-                    </Grid.Col>
-                    <Grid.Col hiddenFrom="sm">
-                        <Group justify="space-between">
-                            <If condition={showSearch}>
-                                <SearchInput query={searchValue} onQueryChanged={onSearchChanged} />
-                            </If>
-                            <If condition={extraFilters}>
-                                {extraFilters}
-                            </If>
-                            <If condition={showViewToggle}>
-                                <LayoutToggle value={viewType} onChange={toggleViewType} />
-                            </If>
-                        </Group>
-                    </Grid.Col>
-                </Grid>
-                <Divider my="sm" />
-            </>
+                        <If condition={extraFilters}>
+                            {extraFilters}
+                        </If>
+                        <If condition={showViewToggle && hasCardView}>
+                            <LayoutToggle value={viewType} onChange={toggleViewType} />
+                        </If>
+                    </Group>
+                </Grid.Col>
+                <Grid.Col hiddenFrom="sm">
+                    <Group justify="space-between">
+                        <If condition={showSearch}>
+                            <SearchInput query={searchValue} onQueryChanged={onSearchChanged} />
+                        </If>
+                        <If condition={extraFilters}>
+                            {extraFilters}
+                        </If>
+                        <If condition={showViewToggle && hasCardView && !isNarrow}>
+                            <LayoutToggle value={viewType} onChange={toggleViewType} />
+                        </If>
+                    </Group>
+                </Grid.Col>
+            </Grid>
         </If>
         <If condition={draggable} elseChildren={content}>
             <DragDropContext onDragEnd={onOrderChanged}>
-                <Droppable droppableId={droppableId} direction={viewType == 'card' ? "horizontal" : "vertical"}>
+                <Droppable droppableId={droppableId} direction={effectiveViewType == 'card' ? "horizontal" : "vertical"}>
                     {(provided) => (
                         <div {...provided.droppableProps} ref={provided.innerRef}>
                             {content}
@@ -310,7 +337,9 @@ DataView.propTypes = {
     onPageSizeChanged: PropTypes.func,
     cols: PropTypes.any,
     spacing: PropTypes.any,
-    verticalSpacing: PropTypes.any
+    verticalSpacing: PropTypes.any,
+    fluid: PropTypes.bool,
+    fluidMinWidth: PropTypes.number,
 }
 
 export default DataView;

@@ -9,15 +9,21 @@ import BatchActionDrawer from '@/components/batchActionDrawer';
 
 // ------------------------------------------------------
 
-const PageDeleteButton = ({ pages = [], t, type, showIcon = true, onDeleted = () => { } }) => {
+const PageDeleteButton = ({ pages = [], t, type, color, size, fullWidth, title, showIcon = true, tooltipOpenDelay, onDeleted = () => { } }) => {
     const [deletePages, { isLoading: isDeleting }] =
         useDeleteBookPagesMutation();
     const count = pages ? pages.length : 0;
     const onOk = async () => true;
     return (<>
         <BatchActionDrawer t={t}
+            title={title}
             tooltip={t('page.actions.delete.title')}
+            tooltipOpenDelay={tooltipOpenDelay}
             buttonType={type}
+            buttonColor={color}
+            buttonSize={size}
+            fullWidth={fullWidth}
+            presentation="modal"
             disabled={count === 0}
             icon={showIcon && <IconDelete />}
             sliderTitle={t("page.actions.delete.title")}
@@ -39,7 +45,12 @@ const PageDeleteButton = ({ pages = [], t, type, showIcon = true, onDeleted = ()
 PageDeleteButton.propTypes = {
     t: PropTypes.any,
     type: PropTypes.string,
+    color: PropTypes.string,
+    size: PropTypes.string,
+    fullWidth: PropTypes.bool,
+    title: PropTypes.string,
     showIcon: PropTypes.bool,
+    tooltipOpenDelay: PropTypes.number,
     pages: PropTypes.arrayOf(
         PropTypes.shape({
             id: PropTypes.number,

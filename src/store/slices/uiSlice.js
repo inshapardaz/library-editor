@@ -4,7 +4,8 @@ import { createSlice } from "@reduxjs/toolkit";
 import Cookies from 'js-cookie'
 
 // Local imports
-import { THEMES, DEFAULT_THEME } from '@/theme'
+import { THEMES, DEFAULT_THEME, ACCENT_THEMES } from '@/theme'
+import { isValidAccent } from '@/theme/accent'
 
 import enDictionary from '@/i18n/wordLists/en'
 import urDictionary from '@/i18n/wordLists/ur'
@@ -38,6 +39,21 @@ document.documentElement.setAttribute('data-nw-theme', initialTheme);
 
 const detectedLanguage = readSetting('i18nextLng') ?? "ur";
 
+// Only the White/Dark themes expose an accent colour picker (Nawishta/Sunny/Solarised keep their
+// own fixed brand colour); the override is kept per theme so switching themes doesn't lose it.
+const storedAccentOverrides = (() => {
+    try {
+        return JSON.parse(readSetting('uiAccentOverrides') ?? '{}');
+    } catch {
+        return {};
+    }
+})();
+const initialAccentOverrides = ACCENT_THEMES.reduce((acc, themeName) => {
+    const value = storedAccentOverrides[themeName];
+    acc[themeName] = isValidAccent(value) ? value : null;
+    return acc;
+}, {});
+
 export const languages = {
     en: {
         key: `en`,
@@ -66,6 +82,7 @@ export const uiSlice = createSlice({
     name: "ui",
     initialState: {
         theme: initialTheme,
+        accentOverrides: initialAccentOverrides,
         urduFont: URDU_FONTS.includes(storedUrduFont) ? storedUrduFont : 'nastaleeq',
         locale: detectedLanguage,
         readerFont: Cookies.get('reader-font') ?? 'AdobeArabic',
@@ -96,6 +113,14 @@ export const uiSlice = createSlice({
             state.urduFont = action.payload;
             writeSetting('urduFont', action.payload);
         },
+        // `color: null` clears the override, falling back to the theme's own default accent.
+        setAccentColor: (state, action) => {
+            const { theme, color } = action.payload;
+            if (!ACCENT_THEMES.includes(theme)) return;
+            if (color !== null && !isValidAccent(color)) return;
+            state.accentOverrides[theme] = color;
+            writeSetting('uiAccentOverrides', JSON.stringify(state.accentOverrides));
+        },
         setReaderFont: (state, action) => {
             state.readerFont = action.payload;
             Cookies.set('reader-font', action.payload)
@@ -122,6 +147,7 @@ export const uiSlice = createSlice({
 export const {
     setLocale,
     setTheme,
+    setAccentColor,
     setUrduFont,
     setReaderFont,
     setReaderFontSize,
@@ -130,6 +156,7 @@ export const {
     setReaderLineHeight
 } = uiSlice.actions;
 export const selectedTheme = (state) => state.ui.theme;
+export const selectedAccentOverrides = (state) => state.ui.accentOverrides;
 export const selectedUrduFont = (state) => state.ui.urduFont;
 export const selectedLanguage = (state) => languages[state.ui.locale];
 export function autoCompleteList(state) {

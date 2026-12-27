@@ -3,77 +3,67 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { Card, Center, Divider, Group, Text, Tooltip } from '@mantine/core';
+import { Badge, Button, Card, Center, Group, Stack, Text, Tooltip } from '@mantine/core';
 
 // Local Imports
-import classes from './libraryCard.module.css';
-import { IconWorld } from '@/components/icons';
-import { IconLibrary, IconLibraryEditor } from '@/components/icons';
+import { IconLibrary, IconLanguage, IconLibraryEditor } from '@/components/icons';
 import IconText from '@/components/iconText';
 import If from '@/components/if';
 import Img from '@/components/img';
 import LibraryDeleteButton from './libraryDeleteButton';
 //-------------------------------------
 
+// A compact card: badge on one side, a small icon tile next to the name on the other, language
+// underneath, an optional short description, then the edit/delete actions and an "Open library"
+// pill button.
 const LibraryCard = ({ library }) => {
     const { t } = useTranslation();
 
-    const icon = <Center> <IconLibrary height={200} style={{ color: 'var(--ink-soft)' }} /></Center>;
-
-    return (<Card shadow="sm" padding="lg" radius="md" withBorder>
-        <Card.Section>
-            <Img
-                src={library.links?.image}
-                h={200}
-                radius="md"
-                fallback={icon}
-            />
-        </Card.Section>
-
-        <Group justify="space-between" mt="md" mb="xs">
-            <Text component={Link} to={`/libraries/${library.id}`} truncate="end" fw={500}>{library.name}</Text>
-        </Group>
-
-        <Group justify="space-between" gap="xs">
-
-            <Group gap="lg">
-                <Center>
-                    <IconWorld
-                        height={16}
-                        stroke={1.5}
-                        style={{ color: 'var(--ink-soft)' }}
-                    />
-                    <Text size="sm" className={classes.bodyText}>
-                        {t(`languages.${library.language}`)}
-                    </Text>
+    return (<Card padding="md" radius="md" shadow="xs" h="100%" style={{ display: 'flex', flexDirection: 'column' }}>
+        <Group justify="space-between" align="flex-start" wrap="nowrap">
+            <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
+                <Center w={48} h={48} style={{ flexShrink: 0, overflow: 'hidden', borderRadius: 'var(--mantine-radius-md)', background: 'var(--paper-deep)' }}>
+                    <Img w={48} h={48} src={library.links?.image} style={{ objectFit: 'cover' }}
+                        fallback={<IconLibrary height={24} style={{ color: 'var(--ink-soft)' }} />} />
                 </Center>
+                <Stack gap={2} style={{ minWidth: 0 }}>
+                    <Text component={Link} to={`/libraries/${library.id}`} fw={700} lineClamp={1}>{library.name}</Text>
+                    {library.language && (
+                        <Group gap={4} wrap="nowrap" justify="flex-end">
+                            <IconLanguage height={14} style={{ color: 'var(--ink-soft)' }} />
+                            <Text size="xs" c="dimmed">{t(`languages.${library.language}`)}</Text>
+                        </Group>
+                    )}
+                </Stack>
             </Group>
+            <Badge variant={library.public ? 'light' : 'filled'} color={library.public ? 'accent' : 'gray'} style={{ flexShrink: 0 }}>
+                {library.public ? t('library.visibility.public') : t('library.visibility.members')}
+            </Badge>
         </Group>
 
-        <If condition={library?.description} elseChildren={<Text size="sm" fs="italic" c="dimmed" lineClamp={1}>
-            {t('library.noDescription')}
-        </Text>}>
+        <If condition={library?.description}>
             <Tooltip label={library.description} withArrow>
-                <Text size="sm" c="dimmed" lineClamp={1}>
-                    {library.description}
-                </Text>
+                <Text size="sm" c="dimmed" lineClamp={2} mt="sm">{library.description}</Text>
             </Tooltip>
         </If>
-        <Group mt="md">
-            <If condition={library.links.update}>
-                <IconText
-                    tooltip={t('actions.edit')}
-                    link={`/libraries/${library.id}/edit`}
-                    icon={<IconLibraryEditor height={16} style={{ color: 'var(--ink-soft)' }} />} />
-            </If>
-            <If condition={library.links.delete != null}>
-                <>
-                    <Divider orientation="vertical" />
+
+        <Group justify="space-between" align="center" mt="auto" pt="md">
+            <Group gap="xs">
+                <If condition={library.links.update}>
+                    <IconText
+                        tooltip={t('actions.edit')}
+                        link={`/libraries/${library.id}/edit`}
+                        icon={<IconLibraryEditor height={16} style={{ color: 'var(--ink-soft)' }} />} />
+                </If>
+                <If condition={library.links.delete != null}>
                     <LibraryDeleteButton library={library} t={t} />
-                </>
-            </If>
+                </If>
+            </Group>
+            <Button component={Link} to={`/libraries/${library.id}`} variant="light" color="accent" radius="md" size="xs">
+                {t('actions.view')}
+            </Button>
         </Group>
-    </Card >)
+    </Card>)
 }
 
 LibraryCard.propTypes = {
@@ -82,6 +72,7 @@ LibraryCard.propTypes = {
         name: PropTypes.string,
         description: PropTypes.string,
         language: PropTypes.string,
+        public: PropTypes.bool,
         links: PropTypes.shape({
             image: PropTypes.string,
             update: PropTypes.string,

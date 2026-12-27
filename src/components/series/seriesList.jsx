@@ -1,6 +1,9 @@
 import PropTypes from 'prop-types';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
+
+// Ui Library
+import { Button } from '@mantine/core';
 
 // Local imports
 import { useGetSeriesQuery } from "@/store/slices/series.api";
@@ -10,7 +13,8 @@ import DataView from '@/components/dataView';
 import { updateLinkToSeriesPage } from '@/utils';
 import SortMenu from '@/components/sortMenu';
 import SortDirectionToggle from '@/components/sortDirectionToggle';
-import { IconTitle, IconDateCreated } from '@/components/icons';
+import { IconTitle, IconBooks, IconAdd } from '@/components/icons';
+import If from '@/components/if';
 //------------------------------
 
 const SeriesList = ({
@@ -22,6 +26,7 @@ const SeriesList = ({
     pageNumber,
     pageSize,
     showSearch = true,
+    showAddButton = true,
 }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -49,7 +54,7 @@ const SeriesList = ({
     }, {
         label: t('series.noOfBooks'),
         value: 'bookCount',
-        icon: <IconDateCreated />
+        icon: <IconBooks />
     }];
 
     return <DataView
@@ -61,6 +66,11 @@ const SeriesList = ({
         errorDetail={t('series.error.loading.detail')}
         showViewToggle={true}
         viewToggleKey='series-list-view'
+        actions={
+            <If condition={showAddButton}>
+                <Button variant='default' leftSection={<IconAdd />} component={Link} to={`/libraries/${libraryId}/series/add`}>{t('series.actions.add.label')}</Button>
+            </If>
+        }
         cardRender={series => (<SeriesCard libraryId={libraryId} key={series.id} series={series} />)}
         listItemRender={series => (<SeriesListItem libraryId={libraryId} key={series.id} series={series} />)}
         onReload={refetch}
@@ -80,7 +90,7 @@ const SeriesList = ({
         }))}
         extraFilters={
             <>
-                <SortMenu options={seriesSortOptions} value={sortBy} onChange={value => navigate(updateLinkToSeriesPage(location, {
+                <SortMenu options={seriesSortOptions} value={sortBy} iconOnly onChange={value => navigate(updateLinkToSeriesPage(location, {
                     pageNumber: 1,
                     sortBy: value,
                 }))} />
@@ -90,7 +100,8 @@ const SeriesList = ({
                 }))} />
             </>
         }
-        cols={{ base: 1, xs: 2, sm: 3, md: 4, lg: 4, xl: 6 }}
+        fluid
+        fluidMinWidth={220}
     />;
 }
 
@@ -104,6 +115,7 @@ SeriesList.propTypes = {
     pageNumber: PropTypes.number,
     pageSize: PropTypes.number,
     showSearch: PropTypes.bool,
+    showAddButton: PropTypes.bool,
 }
 
 export default SeriesList;

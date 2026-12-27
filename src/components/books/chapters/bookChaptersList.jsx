@@ -9,6 +9,7 @@ import {
     Group,
     Tooltip,
 } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 
 // Local imports
 import { useGetBookChaptersQuery, useUpdateChapterSequenceMutation } from '@/store/slices/books.api';
@@ -19,15 +20,19 @@ import ChapterDeleteButton from './chapterDeleteButton';
 import ChapterAssignButton from './chapterAssignButton';
 import ChapterStatusButton from './chapterStatusButton';
 import BookChapterListItem from './bookChapterListItem';
+import AddChapterListItem from './addChapterListItem';
 import { error, success } from '@/utils/notifications';
 
 //------------------------------------------------------
 
+const ADD_CHAPTER_ITEM_ID = '__add-chapter__';
 
 const BookChaptersList = ({ libraryId, book, isLoading }) => {
     const { t } = useTranslation();
     const [selection, setSelection] = useState([]);
     const [selectedChapters, setSelectedChapters] = useState([]);
+    const isNarrow = useMediaQuery('(max-width: 48em)');
+    const actionSize = isNarrow ? 'xs' : undefined;
 
     //--- Data operations -------------------------
     const {
@@ -106,7 +111,7 @@ const BookChaptersList = ({ libraryId, book, isLoading }) => {
 
     return <DataView
         emptyText={t('pages.empty.title')}
-        dataSource={chapters}
+        dataSource={chapters ? { ...chapters, data: [...chapters.data, { id: ADD_CHAPTER_ITEM_ID }] } : chapters}
         isFetching={Boolean(isLoading | loadingChapters | isUpdatingSequence)}
         isError={errorLoadingChapters}
         draggable
@@ -119,34 +124,37 @@ const BookChaptersList = ({ libraryId, book, isLoading }) => {
         viewToggleKey="book-chapter-list"
         showPagination={false}
         onReload={refetch}
-        listItemRender={(chapter, index) => <BookChapterListItem t={t}
-            libraryId={libraryId}
-            book={book}
-            key={chapter.id}
-            index={index}
-            chapter={chapter}
-            isSelected={selection.indexOf(
-                chapter.chapterNumber
-            ) >= 0}
-            onSelectChanged={(checked) => onSelectChanged(chapter, checked)} />}
+        listItemRender={(chapter, index) => chapter.id === ADD_CHAPTER_ITEM_ID
+            ? <AddChapterListItem key="add-chapter" t={t} libraryId={libraryId} bookId={book.id} />
+            : <BookChapterListItem t={t}
+                libraryId={libraryId}
+                book={book}
+                key={chapter.id}
+                index={index}
+                chapter={chapter}
+                isSelected={selection.indexOf(
+                    chapter.chapterNumber
+                ) >= 0}
+                onSelectChanged={(checked) => onSelectChanged(chapter, checked)} />}
         showSearch={false}
         actions={
-            <Group>
+            <Group wrap="nowrap" gap={isNarrow ? 'xs' : undefined}>
                 <Checkbox
+                    size={isNarrow ? 'xs' : undefined}
                     onChange={onSelectAll}
                     checked={hasAllSelected}
                     indeterminate={hasPartialSelection} />
                 <Button.Group>
                     <ChapterEditForm libraryId={libraryId} bookId={book.id} >
                         <Tooltip label={t('chapter.actions.add.label')}>
-                            <Button variant='default'>
+                            <Button variant='default' size={actionSize}>
                                 <IconAdd />
                             </Button>
                         </Tooltip>
                     </ChapterEditForm>
-                    <ChapterDeleteButton chapters={selectedChapters} t={t} type='default' onDeleted={clearSelection} />
-                    <ChapterAssignButton libraryId={libraryId} chapters={selectedChapters} t={t} type='default' onCompleted={clearSelection} />
-                    <ChapterStatusButton chapters={selectedChapters} t={t} type='default' onCompleted={clearSelection} />
+                    <ChapterDeleteButton chapters={selectedChapters} t={t} type='default' size={actionSize} onDeleted={clearSelection} />
+                    <ChapterAssignButton libraryId={libraryId} chapters={selectedChapters} t={t} type='default' buttonSize={actionSize} onCompleted={clearSelection} />
+                    <ChapterStatusButton chapters={selectedChapters} t={t} type='default' buttonSize={actionSize} onCompleted={clearSelection} />
                 </Button.Group>
             </Group>
         }

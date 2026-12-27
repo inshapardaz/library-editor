@@ -117,6 +117,8 @@ const PoetryList = ({
         errorDetail={t('poetries.error.loading.detail')}
         showViewToggle={true}
         viewToggleKey='poetries-list-view'
+        fluid
+        fluidMinWidth={220}
         cardRender={poetry => (<PoetryCard
             libraryId={libraryId} key={poetry.id} poetry={poetry} t={t}
             isSelected={selection.indexOf(
@@ -158,7 +160,7 @@ const PoetryList = ({
         }
         extraFilters={
             <>
-                <SortMenu options={poetrySortOptions} value={sortBy} onChange={value => navigate(updateLinkToWritingsPage(location, {
+                <SortMenu options={poetrySortOptions} value={sortBy} iconOnly onChange={value => navigate(updateLinkToWritingsPage(location, {
                     pageNumber: 1,
                     sortBy: value,
                 }))} />

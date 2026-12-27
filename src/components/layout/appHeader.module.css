@@ -2,7 +2,7 @@
   height: rem(64px);
   padding-inline: var(--mantine-spacing-lg);
   background-color: var(--nw-chrome-bg);
-  border-bottom: rem(3px) solid var(--nw-chrome-rule);
+  border-bottom: rem(1px) solid var(--nw-chrome-rule);
 }
 
 .link {

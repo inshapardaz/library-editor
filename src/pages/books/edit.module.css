@@ -1,0 +1,49 @@
+/* Mobile-first: image above the form. From sm up: a narrow left column for
+   the image, form filling a wide right column. */
+.layout {
+  display: grid;
+  gap: var(--mantine-spacing-md);
+  grid-template-areas:
+    "image"
+    "form";
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "image form";
+    align-items: start;
+  }
+
+  /* Leaves room so the fixed, floating mobileActions bar doesn't cover
+     the bottom of the form. */
+  @media (max-width: 47.9375em) {
+    padding-bottom: calc(52px + var(--mantine-spacing-xl));
+  }
+}
+
+.image {
+  grid-area: image;
+
+  /* Mobile only -- on sm+ the column is already sized to the image's own
+     width, so centering there would have no visible effect. */
+  @media (max-width: 47.9375em) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.form {
+  grid-area: form;
+}
+
+.mobileActions {
+  position: fixed;
+  left: 50%;
+  bottom: var(--mantine-spacing-md);
+  transform: translateX(-50%);
+  z-index: 200;
+  padding: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-xl);
+  background-color: var(--paper-deep);
+  box-shadow: var(--mantine-shadow-md);
+}

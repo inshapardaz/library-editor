@@ -1,68 +1,70 @@
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import moment from "moment";
 
 // Ui Library Imports
-import { Center, Divider, Group, Stack, Text } from '@mantine/core';
-import moment from "moment";
+import { ActionIcon, Tooltip } from '@mantine/core';
 
 // Local Imports
 import { getDateFormatFromFrequency } from '@/utils';
-import { IconIssue, IconPages, IconIssueArticle, IconVolumeNumber, IconIssueNumber, IconEdit } from '@/components/icons';
+import { IconIssue, IconPages, IconIssueArticle, IconVolumeNumber, IconIssueNumber, IconEdit, IconReaderText } from '@/components/icons';
 import IconText from '@/components/iconText';
 import If from '@/components/if';
-import Img from '@/components/img';
+import EntityListItem, { renderMetaSegments } from '@/components/entityListItem';
 import IssueDeleteButton from './issueDeleteButton';
 //-------------------------------------
-const IMAGE_WIDTH = 150;
 
 const IssueListItem = ({ libraryId, issue, frequency }) => {
     const { t } = useTranslation();
 
-    const icon = <Center w={IMAGE_WIDTH}><IconIssue width={IMAGE_WIDTH} style={{ color: 'var(--ink-soft)' }} /></Center>;
+    const icon = <IconIssue width={32} style={{ color: 'var(--ink-soft)' }} />;
     const title = moment(issue.issueDate).format(getDateFormatFromFrequency(frequency));
+    const link = `/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}`;
+    const iconStyle = { color: 'var(--ink-soft)' };
 
-    return (<>
-        <Group gap="sm" wrap="nowrap">
-            <Img w={IMAGE_WIDTH} radius="sm" src={issue?.links?.image} fallback={icon} />
-            <Stack>
-                <Group justify="space-between">
-                    <Text component={Link} to={`/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}`} truncate="end" fw={500}>{title}</Text>
-                </Group>
-                <Group mt="md">
-                    <IconText size="sm" icon={<IconVolumeNumber style={{ color: 'var(--ink-soft)' }} />}
-                        text={t('issue.volumeNumber.title', { volumeNumber: issue.volumeNumber })}
-                        link={`/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}`} />
-                    <Divider orientation="vertical" />
-                    <IconText size="sm" icon={<IconIssueNumber style={{ color: 'var(--ink-soft)' }} />}
-                        text={t('issue.issueNumber.title', { issueNumber: issue.issueNumber })} />
-                </Group>
-                <Group mt="md">
-                    <If condition={issue.pageCount != null}>
-                        <IconText size="sm" icon={<IconPages style={{ color: 'var(--ink-soft)' }} />} text={t('issue.pageCount', { count: issue.pageCount })} />
+    const meta = renderMetaSegments([
+        <IconText key="volume" size="sm" icon={<IconVolumeNumber height={16} style={iconStyle} />}
+            text={t('issue.volumeNumber.title', { volumeNumber: issue.volumeNumber })}
+            link={`/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}`} />,
+        <IconText key="issue" size="sm" icon={<IconIssueNumber height={16} style={iconStyle} />}
+            text={t('issue.issueNumber.title', { issueNumber: issue.issueNumber })} />,
+        issue.pageCount > 0 && (
+            <IconText key="pages" size="sm" icon={<IconPages height={16} style={iconStyle} />} text={t('issue.pageCount', { count: issue.pageCount })} />
+        ),
+        issue.articleCount > 0 && (
+            <IconText key="articles" size="sm" icon={<IconIssueArticle height={16} style={iconStyle} />} text={t('issue.articleCount', { count: issue.articleCount })} />
+        ),
+    ]);
+
+    return (
+        <EntityListItem
+            to={link}
+            name={title}
+            image={issue?.links?.image}
+            icon={icon}
+            meta={meta}
+            actions={
+                <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
+                    <If condition={issue.links?.update}>
+                        <Tooltip label={t('actions.edit')}>
+                            <ActionIcon component={Link} to={`${link}/edit`}
+                                variant="default" size="lg">
+                                <IconEdit height={16} />
+                            </ActionIcon>
+                        </Tooltip>
                     </If>
-                    <If condition={issue.articleCount != null}>
-                        <Divider orientation="vertical" />
-                        <IconText size="sm" icon={<IconIssueArticle style={{ color: 'var(--ink-soft)' }} />} text={t('issue.articleCount', { count: issue.articleCount })} />
+                    <If condition={issue.links?.delete}>
+                        <IssueDeleteButton libraryId={libraryId} t={t} issue={issue} frequency={frequency} type="actionIcon" variant="default" size="lg" />
                     </If>
-                    <If condition={issue.links.update} >
-                        <Divider orientation='vertical' />
-                        <IconText
-                            icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />}
-                            tooltip={t('actions.delete')}
-                            link={`/libraries/${libraryId}/periodicals/${issue.periodicalId}/volumes/${issue.volumeNumber}/issues/${issue.issueNumber}/edit`}
-                        />
-                    </If>
-                    <If condition={issue.links.delete} >
-                        <Divider orientation='vertical' />
-                        <IssueDeleteButton libraryId={libraryId} t={t} issue={issue} frequency={frequency} />
-                    </If>
-                </Group>
-            </Stack>
-        </Group>
-        <Divider />
-    </>
-    )
+                    <Tooltip label={t('actions.view')}>
+                        <ActionIcon component={Link} to={link} variant="light" size="lg">
+                            <IconReaderText height={16} />
+                        </ActionIcon>
+                    </Tooltip>
+                </ActionIcon.Group>
+            } />
+    );
 }
 
 IssueListItem.propTypes = {

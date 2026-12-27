@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 // UI Library Imports
 import { useForm, isNotEmpty, isInRange } from '@mantine/form';
-import { TextInput, Textarea, Switch, NumberInput, Flex, Group, Button, SimpleGrid } from '@mantine/core';
+import { TextInput, Textarea, NumberInput, Switch, Flex, SimpleGrid } from '@mantine/core';
 
 // Local imports
 import { BookStatus, Copyrights } from '@/models';
@@ -13,22 +13,16 @@ import CategoriesSelect from '@/components/categories/categoriesSelect';
 import CopyrightSelect from '@/components/copyrightSelect';
 import LanguageSelect from '@/components/languageSelect';
 import PublishStatusSelect from '@/components/publishStatusSelect';
+import YearInput from '@/components/yearInput';
 import SeriesSelect from '@/components/series/seriesSelect';
-import If from '@/components/if';
 import PublisherAutocomplete from './publisherSelect';
 
 //---------------------------------
 
-const BookForm = ({ libraryId,
-    book = null,
-    cols = 1,
-    showCancel = true,
-    showOk = true,
-    validateOnLoad = false,
-    onSubmit,
-    onCancel,
-    onValuesChange = () => { }
-}) => {
+// Shared Mantine form instance for editing a book -- a hook so the title/description/etc.
+// fields (BookForm) and the language/year/status fields (rendered elsewhere, e.g. in a
+// sidebar) can be driven from the same form state without being in the same <form> element.
+export const useBookForm = ({ book = null, validateOnLoad = false, onValuesChange = () => { } }) => {
     const { t } = useTranslation();
     const [loaded, setLoaded] = useState(false);
     const form = useForm({
@@ -40,7 +34,7 @@ const BookForm = ({ libraryId,
             authors: [],
             categories: [],
             language: '',
-            yearPublished: new Date().getFullYear(),
+            yearPublished: null,
             publisher: null,
             copyrights: Copyrights.Unknown,
             seriesId: null,
@@ -70,7 +64,20 @@ const BookForm = ({ libraryId,
                 onValuesChange({ values: book, isValid: form.isValid() });
             }
         }
-    }, [book, form, loaded, onValuesChange, validateOnLoad]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [book, form, loaded, validateOnLoad]);
+
+    return form;
+}
+
+//---------------------------------
+
+const BookForm = ({ form,
+    libraryId,
+    cols = 1,
+    onSubmit,
+}) => {
+    const { t } = useTranslation();
 
     return (
         <form onSubmit={form.onSubmit((values) => onSubmit(values))}>
@@ -86,12 +93,6 @@ const BookForm = ({ libraryId,
                     placeholder={t("book.description.placeholder")}
                     {...form.getInputProps('description')} />
 
-                <Switch
-                    label={t("book.public.label")}
-                    key={form.key('isPublic')}
-                    {...form.getInputProps('isPublic', { type: 'checkbox' })}
-                />
-
                 <AuthorsSelect t={t} libraryId={libraryId} showAdd
                     label={t("book.authors.label")}
                     placeholder={t("book.authors.placeholder")}
@@ -102,26 +103,26 @@ const BookForm = ({ libraryId,
                     label={t("book.categories.label")}
                     placeholder={t("book.categories.placeholder")}
                     {...form.getInputProps('categories')} />
-                <LanguageSelect
-                    label={t("book.language.label")}
-                    {...form.getInputProps('language')}
-                />
-                <CopyrightSelect t={t}
-                    label={t("book.copyrights.label")}
-                    {...form.getInputProps('copyrights')}
-                />
-                <NumberInput key={form.key('yearPublished')}
-                    label={t("book.yearPublished.label")}
-                    placeholder={t("book.yearPublished.placeholder")}
-                    {...form.getInputProps('yearPublished')}
-                />
-                <PublisherAutocomplete key={form.key('publisher')}
-                    libraryId={libraryId}
-                    label={t("book.publisher.label")}
-                    placeholder={t("book.publisher.placeholder")}
-                    {...form.getInputProps('publisher')}
-                />
-                <Flex gap="md">
+                <Flex gap="md" align={{ base: 'stretch', sm: 'center' }} direction={{ base: 'column', sm: 'row' }}>
+                    <Switch
+                        label={t("book.public.label")}
+                        key={form.key('isPublic')}
+                        {...form.getInputProps('isPublic', { type: 'checkbox' })}
+                    />
+                    <YearInput key={form.key('yearPublished')}
+                        label={t("book.yearPublished.label")}
+                        placeholder={t("book.yearPublished.placeholder")}
+                        maxDate={new Date()}
+                        {...form.getInputProps('yearPublished')}
+                        style={{ flex: 1 }}
+                    />
+                    <LanguageSelect
+                        label={t("book.language.label")}
+                        {...form.getInputProps('language')}
+                        style={{ flex: 1 }}
+                    />
+                </Flex>
+                <Flex gap="md" direction={{ base: 'column', sm: 'row' }}>
                     <SeriesSelect t={t} libraryId={libraryId}
                         label={t("book.series.label")}
                         placeholder={t("book.series.placeholder")}
@@ -137,6 +138,17 @@ const BookForm = ({ libraryId,
                     />
                 </Flex>
 
+                <CopyrightSelect t={t}
+                    label={t("book.copyrights.label")}
+                    {...form.getInputProps('copyrights')}
+                />
+                <PublisherAutocomplete key={form.key('publisher')}
+                    libraryId={libraryId}
+                    label={t("book.publisher.label")}
+                    placeholder={t("book.publisher.placeholder")}
+                    {...form.getInputProps('publisher')}
+                />
+
                 <TextInput key={form.key('source')}
                     label={t("book.source.label")}
                     placeholder={t("book.source.placeholder")}
@@ -147,41 +159,15 @@ const BookForm = ({ libraryId,
                     {...form.getInputProps('status')}
                 />
             </SimpleGrid>
-
-            <If condition={showOk || showCancel}>
-                <Group justify="flex-end" mt="md">
-                    <If condition={showOk}>
-                        <Button type="submit">{t('actions.save')}</Button>
-                    </If>
-                    <If condition={showCancel}>
-                        <Button variant='light' onClick={onCancel}>{t('actions.cancel')}</Button>
-                    </If>
-                </Group>
-            </If>
         </form>
     );
 }
 
 BookForm.propTypes = {
+    form: PropTypes.object.isRequired,
     onSubmit: PropTypes.func,
-    onCancel: PropTypes.func,
-    onValuesChange: PropTypes.func,
     libraryId: PropTypes.any,
     cols: PropTypes.number,
-    showCancel: PropTypes.bool,
-    showOk: PropTypes.bool,
-    validateOnLoad: PropTypes.bool,
-    book: PropTypes.shape({
-        id: PropTypes.number,
-        title: PropTypes.string,
-        description: PropTypes.string,
-        authors: PropTypes.array,
-        pageCount: PropTypes.number,
-        chapterCount: PropTypes.number,
-        links: PropTypes.shape({
-            image: PropTypes.string
-        })
-    })
 };
 
 export default BookForm;

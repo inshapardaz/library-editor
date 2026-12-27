@@ -1,0 +1,4 @@
+.header {
+  background-color: var(--paper-deep);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}

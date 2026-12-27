@@ -43,7 +43,7 @@ export const updateLinkToLibrariesPage = (
 
 export const updateLinkToUsersPage = (
     location,
-    { pageNumber, pageSize, query }
+    { pageNumber, pageSize, query, tab }
 ) => {
     var searchParams = new URLSearchParams(location.search);
     if (pageNumber) {
@@ -60,6 +60,9 @@ export const updateLinkToUsersPage = (
         searchParams.set("query", query);
     } else if (query === "") {
         searchParams.delete("query");
+    }
+    if (tab) {
+        searchParams.set("tab", tab);
     }
     return `${location.pathname}?${searchParams.toString()}`;
 };
@@ -472,6 +475,14 @@ export const getDateFormatFromFrequency = (frequency) => {
         default:
             return "LL";
     }
+};
+
+export const computeFileChecksum = async (file) => {
+    const buffer = await file.arrayBuffer();
+    const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+    return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
 };
 
 export const readBinaryFile = (file) => {

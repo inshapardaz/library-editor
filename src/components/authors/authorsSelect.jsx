@@ -19,7 +19,7 @@ const AuthorPill = ({ author, onRemove }) => {
     return (
         <Pill withRemoveButton onRemove={onRemove} size="md">
             <Group gap="sm" wrap='nowrap'>
-                <Avatar size="sm" src={author.links?.image || <IconAuthor />} />
+                <Avatar size="sm" src={author.links?.image}><IconAuthor /></Avatar>
                 <span>{author.name}</span>
             </Group>
         </Pill>
@@ -70,7 +70,7 @@ const AuthorsSelect = ({ t, libraryId, defaultValue = [], disabled, onChange, sh
             .map((author) => (
                 <Combobox.Option value={author.id} key={author.id}>
                     <Group gap="sm" wrap='nowrap'>
-                        <Avatar src={author.links?.image || <IconAuthor />} />
+                        <Avatar src={author.links?.image}><IconAuthor /></Avatar>
                         <span>{author.name}</span>
                     </Group>
                 </Combobox.Option>

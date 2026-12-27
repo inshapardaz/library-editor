@@ -1,0 +1,26 @@
+.controlsRow {
+  background-color: var(--paper-deep);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}
+
+@media (max-width: 48em) {
+  .controlsRow {
+    padding: 4px var(--mantine-spacing-xs);
+  }
+}
+
+/* A fluid card view: every row shares the same column tracks, so a short last row keeps its
+   cards aligned under the columns above instead of spreading them edge-to-edge like a wrapping
+   flexbox row would. Full rows still fill the available width, split evenly across columns. */
+.fluidGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--fluid-min-width, 220px), 1fr));
+  gap: 10px;
+}
+
+@media (min-width: $mantine-breakpoint-sm) {
+  .fluidGrid {
+    gap: var(--mantine-spacing-xl);
+  }
+}

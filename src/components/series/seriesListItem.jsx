@@ -3,57 +3,58 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { Divider, Group, Stack, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Tooltip } from '@mantine/core';
 
 // Local Imports
-import { IconSeries, IconBooks, IconEdit } from '@/components/icons';
-import If from '@/components/if';
-import Img from '@/components/img';
+import { IconSeries, IconBooks, IconEdit, IconReaderText } from '@/components/icons';
 import IconText from '@/components/iconText';
+import If from '@/components/if';
+import EntityListItem, { renderMetaSegments } from '@/components/entityListItem';
 import SeriesDeleteButton from './seriesDeleteButton';
 //-------------------------------------
-const IMAGE_HEIGHT = 150;
 
 const SeriesListItem = ({ libraryId, series }) => {
     const { t } = useTranslation();
 
-    const icon = <IconSeries width={IMAGE_HEIGHT} style={{ color: 'var(--ink-soft)' }} />;
+    const icon = <IconSeries width={32} style={{ color: 'var(--ink-soft)' }} />;
+    const link = `/libraries/${libraryId}/series/${series.id}`;
+    const iconStyle = { color: 'var(--ink-soft)' };
 
-    return (<>
-        <Group gap="sm" wrap="nowrap">
-            <Img w={IMAGE_HEIGHT} radius="sm" src={series.links.image} fallback={icon} />
-            <Stack>
-                <Text component={Link} to={`/libraries/${libraryId}/series/${series.id}`} truncate="end" fw={500}>{series.name}</Text>
-                <If condition={series?.description}
-                    elseChildren={(<Text size="sm" fs="italic" c="dimmed" lineClamp={1}>
-                        {t('series.noDescription')}
-                    </Text>)}>
-                    <Tooltip label={series.description} withArrow>
-                        <Text size="sm" c="dimmed" lineClamp={1}>
-                            {series.description}
-                        </Text>
+    const meta = renderMetaSegments([
+        series.bookCount != null && (
+            <IconText key="books" size="sm" icon={<IconBooks height={16} style={iconStyle} />}
+                text={t('author.bookCount', { count: series.bookCount })} />
+        ),
+    ]);
+
+    return (
+        <EntityListItem
+            to={link}
+            name={series.name}
+            image={series?.links?.image}
+            icon={icon}
+            meta={meta}
+            actions={
+                <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
+                    <If condition={series.links?.update}>
+                        <Tooltip label={t('actions.edit')}>
+                            <ActionIcon component={Link} to={`/libraries/${libraryId}/series/${series.id}/edit`}
+                                variant="default" size="lg">
+                                <IconEdit height={16} />
+                            </ActionIcon>
+                        </Tooltip>
+                    </If>
+                    <If condition={series.links?.delete}>
+                        <SeriesDeleteButton libraryId={libraryId} t={t} series={series} type="actionIcon" variant="default" size="lg" />
+                    </If>
+                    <Tooltip label={t('actions.view')}>
+                        <ActionIcon component={Link} to={link} variant="light" size="lg">
+                            <IconReaderText height={16} />
+                        </ActionIcon>
                     </Tooltip>
-                </If>
-                <Group>
-
-                    <IconText icon={<IconBooks height={16} style={{ color: 'var(--ink-soft)' }} />} text={t('author.bookCount', { count: series?.bookCount })} />
-                    <If condition={series.links.update} >
-                        <Divider orientation='vertical' />
-                        <IconText
-                            icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />}
-                            tooltip={t('actions.edit')}
-                            link={`/libraries/${libraryId}/series/${series.id}/edit`}
-                        />
-                    </If>
-                    <If condition={series.links.delete} >
-                        <Divider orientation='vertical' />
-                        <SeriesDeleteButton libraryId={libraryId} t={t} series={series} />
-                    </If>
-                </Group>
-            </Stack>
-        </Group>
-        <Divider />
-    </>)
+                </ActionIcon.Group>
+            } />
+    );
 }
 
 SeriesListItem.propTypes = {

@@ -98,6 +98,7 @@ const IconNames = {
     Busy: "busy",
     Done: "done",
     Failed: "failed",
+    Skipped: "skipped",
     Success: "success",
     Warning: "warning",
     Info: "info",
@@ -108,6 +109,10 @@ const IconNames = {
     Status: "status",
     Image: "image",
     NoImage: "noImage",
+    Eye: "eye",
+    Checksum: "checksum",
+    Copy: "copy",
+    CopyCheck: "copyCheck",
     User: "user",
     Users: "users",
     UserAdd: "userAdd",
@@ -123,6 +128,8 @@ const IconNames = {
     UplaodDocument: "uplaodDocument",
     FilePdf: "filePdf",
     FileWord: "fileWord",
+    FileEpub: "fileEpub",
+    FileMarkdown: "fileMarkdown",
     DownloadDocument: "downloadDocument",
     ProcessDocument: "processDocument",
     Save: "save",
@@ -161,13 +168,15 @@ const IconNames = {
     JoinLines: "joinLines",
     OcrDocument: "ocrDocument",
     SettingApplyDown: "settingApplyDown",
+    SettingApplyUp: "settingApplyUp",
     SettingApplyAll: "settingApplyAll",
     SplitVertical: "splitVertical",
     Help: "help",
     Insert: "insert",
     HorizontalRule: "horizontalRule",
     Words: 'words',
-    SetImage: `setImage`
+    SetImage: `setImage`,
+    DotsVertical: "dotsVertical"
 };
 
 export default IconNames;

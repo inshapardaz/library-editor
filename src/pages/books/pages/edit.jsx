@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 
 // UI library import
-import { Box, Button, Container, Group, Loader, LoadingOverlay, Switch, Tooltip } from "@mantine/core";
+import { ActionIcon, Box, Container, Loader, LoadingOverlay, Splitter, Text, Toolbar, Tooltip } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 
 // Local imports
@@ -29,7 +29,6 @@ import PageStatusButton from '@/components/books/pages/pageStatusButton';
 import PageChapterButton from '@/components/books/pages/pageChapterButton';
 import PageOcrButton from "@/components/books/pages/pageOcrButton";
 import { error, success } from '@/utils/notifications';
-import classes from './edit.module.css'
 import useFullscreen from '@/hooks/useFullscreen';
 //-------------------------------
 
@@ -41,9 +40,14 @@ const BookPageEditPage = () => {
     const navigate = useNavigate();
     const [isBusy, setIsBusy] = useState(false)
     const [image, setImage] = useState();
+    const editorRef = useRef(null);
     const [showImge, setShowImage] = useLocalStorage({
         key: "page-editor-view-image",
         defaultValue: true
+    });
+    const [splitterSizes, setSplitterSizes] = useLocalStorage({
+        key: "page-content-edit-splitter-sizes",
+        defaultValue: ["50%", "50%"]
     });
     // Data operations
     const [addBookPage, { isLoading: isAddingPage }] = useAddBookPageMutation();
@@ -134,9 +138,21 @@ const BookPageEditPage = () => {
 
     const onComplete = () => {
         if (canComplete) {
+            // Read the editor's live content rather than trusting page.text: right
+            // after a save, the RTK Query cache for this page can still be the
+            // pre-save snapshot (the refetch triggered by that save's invalidation
+            // hasn't resolved yet), and spreading that stale object here would
+            // silently overwrite the just-saved content with the old text.
+            const text = editorRef.current?.getContent('markdown') ?? page.text;
             const payload = {
-                ...page,
+                bookId: page.bookId,
+                chapterId: page.chapterId,
+                reviewerAccountId: page.reviewerAccountId,
+                reviewerAssignTimeStamp: page.reviewerAssignTimeStamp,
+                sequenceNumber: page.sequenceNumber,
                 status: page.status === EditingStatus.Typing ? EditingStatus.Typed : EditingStatus.Completed,
+                text,
+                links: page.links,
             };
             return updateBookPage({ page: payload })
                 .unwrap()
@@ -146,80 +162,79 @@ const BookPageEditPage = () => {
     };
 
     //------------ Render ----------------------------
-    const actions = page ? <Group justify="flex-end" gap="xs" mb="md">
+    const actions = page ? <Toolbar withBorder={false} bg="transparent">
         {canComplete && (
             <Tooltip label={t("actions.done")}>
-                <Button onClick={onComplete} variant="outline" color="green">
+                <ActionIcon variant="outline" color="green" size="lg" onClick={onComplete}>
                     <IconDone height={20} />
-                </Button>
+                </ActionIcon>
             </Tooltip>
         )}
-        {page && page.links.assign && (
-            <PageAssignButton
-                type="default"
-                libraryId={libraryId}
-                pages={[page]}
-                t={t}
-                showDetails={false}
-            />
-        )}
-        {page && page.links.update && (
-            <PageChapterButton
-                type="default"
-                libraryId={libraryId}
-                bookId={bookId}
-                pages={[page]}
-                t={t}
-            />
-        )}
-        {page && page.links.update && (
-            <PageStatusButton
-                type="default"
-                libraryId={libraryId}
-                pages={[page]}
-                t={t}
-            />
-        )}
-        {page && page.links.update && (
-            <PageOcrButton
-                book={book}
-                pages={[page]}
-                t={t}
-                type='default' />
-        )}
-        <Tooltip key="previous" label={t("page.editor.showImage")}>
-            <Switch size="lg"
-                color="accent"
-                checked={showImge}
-                onChange={(event) => setShowImage(event.currentTarget.checked)}
-                onLabel={<IconImage height={16} stroke={2.5} />}
-                offLabel={<IconNoImage height={16} stroke={2.5} />} />
-        </Tooltip>
-        <Button.Group>
+        <Toolbar.Group>
+            {page && page.links.assign && (
+                <PageAssignButton
+                    type="default"
+                    libraryId={libraryId}
+                    pages={[page]}
+                    t={t}
+                    showDetails={false}
+                />
+            )}
+            {page && page.links.update && (
+                <PageChapterButton
+                    type="default"
+                    libraryId={libraryId}
+                    bookId={bookId}
+                    pages={[page]}
+                    t={t}
+                />
+            )}
+            {page && page.links.update && (
+                <PageStatusButton
+                    type="default"
+                    libraryId={libraryId}
+                    pages={[page]}
+                    t={t}
+                />
+            )}
+            {page && page.links.update && (
+                <PageOcrButton
+                    book={book}
+                    pages={[page]}
+                    t={t}
+                    type='default' />
+            )}
+        </Toolbar.Group>
+        <Toolbar.Divider />
+        <Toolbar.Group>
+            <Tooltip key="showImage" label={t("page.editor.showImage")}>
+                <ActionIcon variant="default" size="lg" onClick={() => setShowImage((v) => !v)}>
+                    {showImge ? <IconImage height={18} stroke={2.5} /> : <IconNoImage height={18} stroke={2.5} />}
+                </ActionIcon>
+            </Tooltip>
             <Tooltip key="previous" label={t("actions.previous")}>
-                <Button variant="default" disabled={!page || !page.links.previous} component={Link} data-disabled={!page || !page.links.previous}
+                <ActionIcon variant="default" size="lg" disabled={!page || !page.links.previous} component={Link} data-disabled={!page || !page.links.previous}
                     onClick={(event) => !page || !page.links.previous ? event.preventDefault() : null}
                     to={`/libraries/${libraryId}/books/${bookId}/pages/${page.sequenceNumber - 1}/contents/edit`}>
                     {lang.isRtl ? <IconRight height={20} /> : <IconLeft height={20} />}
-                </Button>
+                </ActionIcon>
             </Tooltip>
-            <Button variant="default">
-                {page.sequenceNumber} / {book.pageCount}
-            </Button>
+            <Text dir="ltr" px="xs" style={{ fontSize: 'calc(var(--mantine-font-size-sm) - 2px)', display: 'flex', alignItems: 'center' }}>{page.sequenceNumber} / {book.pageCount}</Text>
             <Tooltip key="next" label={t("actions.next")}>
-                <Button variant="default" disabled={!page || !page.links.next} component={Link} data-disabled={!page || !page.links.next}
+                <ActionIcon variant="default" size="lg" disabled={!page || !page.links.next} component={Link} data-disabled={!page || !page.links.next}
                     onClick={(event) => !page || !page.links.next ? event.preventDefault() : null}
                     to={`/libraries/${libraryId}/books/${bookId}/pages/${page.sequenceNumber + 1}/contents/edit`}>
                     {lang.isRtl ? <IconLeft height={20} /> : <IconRight height={20} />}
-                </Button>
+                </ActionIcon>
             </Tooltip>
-        </Button.Group>
+        </Toolbar.Group>
+        <Toolbar.Divider />
         <Tooltip key="fullscreen" label={t(fullscreen ? "actions.fullscreenExit" : "actions.fullscreen")}>
-            <Button variant="default" onClick={toggle} >
+            <ActionIcon variant="default" size="lg" onClick={toggle} >
                 {fullscreen ? <IconFullScreenExit height={20} /> : <IconFullScreen height={20} />}
-            </Button>
+            </ActionIcon>
         </Tooltip>
-    </Group> : null;
+    </Toolbar> : null;
 
     if (loadingBook || loadingPage) {
         return (
@@ -241,37 +256,45 @@ const BookPageEditPage = () => {
     }
     const title = page ? page.sequenceNumber : t('page.actions.add.title');
 
-    return (<Container fluid mt="sm" ref={ref} bg="var(--mantine-color-body)" >
+    const editor = <Editor
+        ref={editorRef}
+        key={`book-page-${libraryId}-${bookId}-${page?.id ?? pageNumber}`}
+        language={language}
+        documentId={`book-page-${libraryId}-${bookId}-${page?.id ?? pageNumber}`}
+        initialContent={{ format: 'markdown', value: page?.text ?? '' }}
+        featurePreset="standard"
+        height="100%"
+        onSave={onEditorSave} />;
+
+    return (<Container fluid ref={ref} bg="var(--mantine-color-body)" >
         <LoadingOverlay visible={isBusy || isAddingPage || isUpdatingPage || isUpdatingImage} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />
         <PageHeader
+            compact
+            height={50}
             breadcrumbs={[
                 { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
                 { title: t('header.books'), href: `/libraries/${libraryId}/books`, icon: IconNames.Books },
                 { title: book.title, href: `/libraries/${libraryId}/books/${bookId}`, icon: IconNames.Book },
                 { title: t('book.pages'), href: `/libraries/${libraryId}/books/${bookId}?section=pages`, icon: IconNames.Pages },
+                ...(page?.chapterTitle ? [{ title: page.chapterTitle, icon: IconNames.Chapters }] : []),
                 { title: `${title}`, icon: IconNames.Page }
             ]}
             actions={actions}
         />
-        <Box style={{ height: `calc(100vh - ${fullscreen ? '80px' : '140px'})`, overflow: 'auto', position: 'relative' }} bg="var(--mantine-color-body)" >
-            <div className={classes.split}>
-                <div className={showImge ? classes.left : classes.full}>
-                    <Editor
-                        key={`book-page-${libraryId}-${bookId}-${page?.id ?? pageNumber}`}
-                        language={language}
-                        documentId={`book-page-${libraryId}-${bookId}-${page?.id ?? pageNumber}`}
-                        initialContent={{ format: 'markdown', value: page?.text ?? '' }}
-                        featurePreset="standard"
-                        height="100%"
-                        onSave={onEditorSave} />
-                </div>
-                <If condition={showImge}>
-                    <div className={classes.drag}></div>
-                    <div className={classes.right}>
+        <Box style={{ height: `calc(100vh - ${fullscreen ? '68px' : '128px'})`, overflow: 'hidden', position: 'relative' }} bg="var(--mantine-color-body)" >
+            <If condition={showImge}>
+                <Splitter orientation="horizontal" sizes={splitterSizes} onSizeChange={setSplitterSizes} style={{ height: '100%' }}>
+                    <Splitter.Pane>
+                        {editor}
+                    </Splitter.Pane>
+                    <Splitter.Pane>
                         <PageImage t={t} page={page} image={image} onChange={setImage} />
-                    </div>
-                </If>
-            </div>
+                    </Splitter.Pane>
+                </Splitter>
+            </If>
+            <If condition={!showImge}>
+                {editor}
+            </If>
         </Box>
     </Container >);
 }

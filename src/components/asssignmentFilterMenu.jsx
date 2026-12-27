@@ -1,14 +1,13 @@
 import PropTypes from 'prop-types';
-import { useState } from 'react';
+import { cloneElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { Button, Menu } from '@mantine/core';
+import { ActionIcon, Menu, Tooltip } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 
 // Local imports
 import {
-    IconUser,
-    IconChevronUp,
     IconAssignUnassigned,
     IconAssignAssigned,
     IconAssignMe,
@@ -20,6 +19,7 @@ import { AssignmentStatus } from '@/models';
 const AssignmentFilterMenu = ({ value, onChange = () => { } }) => {
     const { t } = useTranslation()
     const [opened, setOpened] = useState(false);
+    const isNarrow = useMediaQuery('(max-width: 48em)');
 
     const options = [{
         label: t(`assignmentStatus.${AssignmentStatus.Unassigned}`),
@@ -50,14 +50,11 @@ const AssignmentFilterMenu = ({ value, onChange = () => { } }) => {
     const selectedOption = options.find(o => o.value === value) ?? options[0];
     return (<Menu shadow="md" width={200} opened={opened} onChange={setOpened} transitionProps={{ transition: 'scale-y', duration: 150 }}>
         <Menu.Target>
-            <Button variant='default' leftSection={<IconUser />}
-                rightSection={<IconChevronUp style={{
-                    transform: opened ? "rotate(0)" : "rotate(180deg)",
-                    transitionDuration: "250ms"
-                }}
-                />}>
-                {selectedOption?.label}
-            </Button>
+            <Tooltip label={selectedOption?.label}>
+                <ActionIcon variant='default' size={isNarrow ? 'md' : 'lg'} aria-label={selectedOption?.label}>
+                    {cloneElement(selectedOption.icon, { style: { width: '60%', height: '60%' } })}
+                </ActionIcon>
+            </Tooltip>
         </Menu.Target>
         <Menu.Dropdown>
             {comboOptions}

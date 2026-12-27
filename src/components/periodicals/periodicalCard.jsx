@@ -3,75 +3,55 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library import
-import { Card, Text, Group, Tooltip, useMantineTheme, Center, Divider } from '@mantine/core';
+import { ActionIcon, Group, Tooltip } from '@mantine/core';
 
 // Local imports
+import EntityCard from '@/components/entityCard';
 import { IconPeriodical, IconEdit } from '@/components/icons';
-import IconText from '@/components/iconText';
-import FrequencyIcon from './frequencyIcon'
-import If from '@/components/if'
-import Img from '@/components/img';
+import FrequencyIcon from './frequencyIcon';
+import If from '@/components/if';
 import PeriodicalDeleteButton from './periodicalDeleteButton';
 //---------------------------------------
-const IMAGE_HEIGHT = 250;
-const IMAGE_WIDTH = 200;
-const PeriodicalCard = ({ libraryId, periodical }) => {
-    const { t } = useTranslation();
-    const theme = useMantineTheme();
 
-    const icon = <Center h={IMAGE_HEIGHT}><IconPeriodical width={IMAGE_WIDTH} style={{ color: 'var(--ink-soft)' }} /></Center>;
+const PeriodicalCard = ({ libraryId, periodical, width }) => {
+    const { t } = useTranslation();
+    const iconStyle = { color: 'var(--ink-soft)' };
+    const hasActions = Boolean(periodical.links?.update || periodical.links?.delete);
 
     return (
-        <Card shadow="sm" padding="lg" radius="md" withBorder>
-            <Card.Section>
-                <Img w={IMAGE_WIDTH} radius="sm" src={periodical?.links?.image} fallback={icon} />
-            </Card.Section>
-
-            <Group justify="space-between" mt="md" mb="xs">
-                <Text component={Link} to={`/libraries/${libraryId}/periodicals/${periodical.id}`} truncate="end" fw={500}>{periodical.title}</Text>
-            </Group>
-
-            <If condition={periodical?.description}
-                elseChildren={<Text size="sm" fs="italic" c="dimmed" lineClamp={1}>
-                    {t('periodical.noDescription')}
-                </Text>}>
-                <Tooltip label={periodical.description} withArrow>
-                    <Text size="sm" c="dimmed" lineClamp={1}>
-                        {periodical.description}
-                    </Text>
-                </Tooltip>
-            </If>
-
-            <Group mt="md">
-                <FrequencyIcon frequency={periodical.frequency} showLabel c="dimmed" size="sm" height={16} style={{ color: theme.colors.gray[6] }} />
-                <If condition={periodical.issueCount != null}>
-                    <>
-                        <Divider orientation="vertical" />
-                        <IconText icon={<IconPeriodical height={16} style={{ color: 'var(--ink-soft)' }} />}
-                            text={t('periodical.issueCount', { count: periodical.issueCount })} />
-                    </>
-                </If>
-            </Group>
-            <Group justify="space-between" mt="md" mb="xs">
-                <If condition={periodical.links.update} >
-                    <Divider />
-                    <IconText
-                        icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />}
-                        tooltip={t('actions.edit')}
-                        link={`/libraries/${libraryId}/periodicals/${periodical.id}/edit`}
-                    />
-                </If>
-                <If condition={periodical.links.delete} >
-                    <Divider orientation='vertical' />
-                    <PeriodicalDeleteButton libraryId={libraryId} t={t} periodical={periodical} />
-                </If>
-            </Group>
-        </Card >
-    )
+        <EntityCard
+            to={`/libraries/${libraryId}/periodicals/${periodical.id}`}
+            name={periodical.title}
+            image={periodical?.links?.image}
+            icon={<IconPeriodical width={44} style={iconStyle} />}
+            width={width}
+            nameTooltip
+            meta={
+                <Group gap="md" mt="xs" wrap="nowrap" justify="space-between">
+                    <FrequencyIcon frequency={periodical.frequency} showLabel c="dimmed" size="xs" height={14} style={iconStyle} />
+                    <If condition={hasActions}>
+                        <ActionIcon.Group>
+                            <If condition={periodical.links?.update}>
+                                <Tooltip label={t('actions.edit')}>
+                                    <ActionIcon component={Link} to={`/libraries/${libraryId}/periodicals/${periodical.id}/edit`}
+                                        variant="subtle" size="sm">
+                                        <IconEdit height={14} />
+                                    </ActionIcon>
+                                </Tooltip>
+                            </If>
+                            <If condition={periodical.links?.delete}>
+                                <PeriodicalDeleteButton libraryId={libraryId} t={t} periodical={periodical} type="actionIcon" variant="subtle" size="sm" />
+                            </If>
+                        </ActionIcon.Group>
+                    </If>
+                </Group>
+            } />
+    );
 }
 
 PeriodicalCard.propTypes = {
     libraryId: PropTypes.string,
+    width: PropTypes.number,
     periodical: PropTypes.shape({
         id: PropTypes.number,
         title: PropTypes.string,

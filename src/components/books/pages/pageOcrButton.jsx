@@ -12,7 +12,7 @@ import { useState } from 'react';
 
 // ------------------------------------------------------
 
-const PageOcrButton = ({ book, pages = [], t, type, showIcon = true, onCompleted = () => { } }) => {
+const PageOcrButton = ({ book, pages = [], t, type, color, size, fullWidth, title, showIcon = true, tooltipOpenDelay, onCompleted = () => { } }) => {
     const [ocrBookPages, { isLoading: isBusy }] = useOcrBookPagesMutation();
     const [saveKey, setSaveKey] = useState(true);
     const [cleanUp, setCleanUp] = useState(false);
@@ -49,8 +49,14 @@ const PageOcrButton = ({ book, pages = [], t, type, showIcon = true, onCompleted
 
     return (<>
         <BatchActionDrawer t={t}
+            title={title}
             tooltip={t('page.actions.ocr.title', { count })}
+            tooltipOpenDelay={tooltipOpenDelay}
             buttonType={type}
+            buttonColor={color}
+            buttonSize={size}
+            fullWidth={fullWidth}
+            presentation="modal"
             disabled={count === 0}
             icon={showIcon && <IconOcrDocument />}
             sliderTitle={t("page.actions.ocr.title", { count })}
@@ -89,7 +95,12 @@ PageOcrButton.propTypes = {
     t: PropTypes.any,
     libraryId: PropTypes.string,
     type: PropTypes.string,
+    color: PropTypes.string,
+    size: PropTypes.string,
+    fullWidth: PropTypes.bool,
+    title: PropTypes.string,
     showIcon: PropTypes.bool,
+    tooltipOpenDelay: PropTypes.number,
     book: PropTypes.shape({
         language: PropTypes.string,
     }),

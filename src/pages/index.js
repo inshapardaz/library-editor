@@ -9,15 +9,14 @@ import LibraryPage from "./libraries/library";
 import BooksPage from "./books";
 import BookPage from "./books/book";
 import EditBookPage from "./books/edit";
-import BookReaderPage from "./books/reader";
 import EBookReaderPage from "./books/ebookReader";
+import ChapterReaderPage from "./books/chapterReader";
 import ChapterEditorPage from "./books/chapters/edit";
 import AuthorsPage from "./authors";
 import AuthorPage from "./authors/authorPage";
 import EditAuthorPage from "./authors/edit";
 import SeriesListPage from "./series";
 import SeriesPage from "./series/seriesPage";
-import EditCategoryPage from "./categories/edit";
 import EditSeriesPage from "./series/edit";
 import WritingsPage from "./writings";
 import WritingPage from "./writings/writing";
@@ -29,7 +28,8 @@ import PeriodicalsPage from "./periodicals";
 import PeriodicalPage from "./periodicals/periodical";
 import EditPeriodicalPage from "./periodicals/edit";
 import IssuePage from "./periodicals/issue";
-import IssueArticlePage from "./periodicals/issue/article";
+import IssueEBookReaderPage from "./periodicals/issue/ebookReader";
+import IssueArticleReaderPage from "./periodicals/issue/article/articleReader";
 import EditIssuePage from "./periodicals/issue/edit";
 import IssueArticleContentEditPage from "./periodicals/issue/article/edit";
 import CorrectionsRedirectPage from "./tools/correctionsRedirect";
@@ -42,7 +42,7 @@ import PoetryContentEditPage from "./poetry/edit";
 import IssueProcessPage from "./periodicals/issue/process";
 import IssuePageEditPage from "./periodicals/issue/pages/edit";
 import CommonWordPage from './tools/commonWordsPage'
-import UsersPage from "./users";
+import UsersRedirectPage from "./users";
 import EditUserPage from "./users/edit";
 const Pages = {
     HomePage,
@@ -54,8 +54,8 @@ const Pages = {
     BooksPage,
     BookPage,
     EditBookPage,
-    BookReaderPage,
     EBookReaderPage,
+    ChapterReaderPage,
     ChapterEditorPage,
     AuthorsPage,
     AuthorPage,
@@ -63,7 +63,6 @@ const Pages = {
     SeriesPage,
     SeriesListPage,
     EditSeriesPage,
-    EditCategoryPage,
     WritingsPage,
     WritingPage,
     AddWritingPage,
@@ -75,7 +74,8 @@ const Pages = {
     EditPeriodicalPage,
     IssuePage,
     EditIssuePage,
-    IssueArticlePage,
+    IssueEBookReaderPage,
+    IssueArticleReaderPage,
     IssueArticleContentEditPage,
     CorrectionsRedirectPage,
     BookPageEditPage,
@@ -87,7 +87,7 @@ const Pages = {
     IssueProcessPage,
     IssuePageEditPage,
     CommonWordPage,
-    UsersPage,
+    UsersRedirectPage,
     EditUserPage,
 };
 

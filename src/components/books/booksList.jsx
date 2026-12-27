@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
 
 // Ui Library
-import { Button } from '@mantine/core';
+import { ActionIcon, Button, Group, Tooltip } from '@mantine/core';
 
 // Local imports
 import { useGetBooksQuery } from "@/store/slices/books.api";
@@ -13,7 +13,8 @@ import DataView from '@/components/dataView';
 import { updateLinkToBooksPage } from '@/utils';
 import SortMenu from '@/components/sortMenu';
 import SortDirectionToggle from '@/components/sortDirectionToggle';
-import { IconTitle, IconDateCreated, IconSeriesIndex, IconAdd } from '@/components/icons';
+import { IconTitle, IconDateCreated, IconSeriesIndex, IconAdd, IconUpload } from '@/components/icons';
+import If from '@/components/if';
 import BookFilterMenu from './bookFilterMenu';
 //------------------------------
 
@@ -31,7 +32,9 @@ const BooksList = ({
     pageNumber,
     pageSize,
     showSearch = true,
-    showTitle = true
+    showTitle = true,
+    showAddButton = true,
+    showStatusFilter = true,
 }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -84,6 +87,24 @@ const BooksList = ({
         errorDetail={t('books.error.loading.detail')}
         showViewToggle={true}
         viewToggleKey='books-list-view'
+        actions={
+            <If condition={showAddButton}>
+                <Group gap="sm" wrap="nowrap">
+                    <Button visibleFrom='sm' variant='default' leftSection={<IconAdd />} component={Link} to={`/libraries/${libraryId}/books/add`}>{t('book.actions.add.label')}</Button>
+                    <Tooltip hiddenFrom='sm' label={t('book.actions.add.label')}>
+                        <ActionIcon hiddenFrom='sm' variant='default' size='lg' component={Link} to={`/libraries/${libraryId}/books/add`} aria-label={t('book.actions.add.label')}>
+                            <IconAdd height={18} />
+                        </ActionIcon>
+                    </Tooltip>
+                    <Button visibleFrom='sm' variant='default' leftSection={<IconUpload />} component={Link} to={`/libraries/${libraryId}/books/upload`}>{t('book.actions.upload.label')}</Button>
+                    <Tooltip hiddenFrom='sm' label={t('book.actions.upload.label')}>
+                        <ActionIcon hiddenFrom='sm' variant='default' size='lg' component={Link} to={`/libraries/${libraryId}/books/upload`} aria-label={t('book.actions.upload.label')}>
+                            <IconUpload height={18} />
+                        </ActionIcon>
+                    </Tooltip>
+                </Group>
+            </If>
+        }
         cardRender={book => (<BookCard libraryId={libraryId} key={book.id} book={book} />)}
         listItemRender={book => (<BookListItem libraryId={libraryId} key={book.id} book={book} />)}
         onReload={refetch}
@@ -102,12 +123,13 @@ const BooksList = ({
             query: search,
         }))}
         extraFilters={
-            <>
-                <Button variant='default' leftSection={<IconAdd />} component={Link} to={`/libraries/${libraryId}/books/add`}>{t('book.actions.add.label')}</Button>
-                <BookFilterMenu value={status} onChange={value => navigate(updateLinkToBooksPage(location, {
-                    status: value
-                }))} />
-                <SortMenu options={bookSortOptions} value={sortBy} onChange={value => navigate(updateLinkToBooksPage(location, {
+            <Group gap="sm" wrap="wrap">
+                <If condition={showStatusFilter}>
+                    <BookFilterMenu value={status} iconOnly onChange={value => navigate(updateLinkToBooksPage(location, {
+                        status: value
+                    }))} />
+                </If>
+                <SortMenu options={bookSortOptions} value={sortBy} iconOnly onChange={value => navigate(updateLinkToBooksPage(location, {
                     pageNumber: 1,
                     sortBy: value,
                 }))} />
@@ -115,9 +137,10 @@ const BooksList = ({
                     pageNumber: 1,
                     sortDirection: dir,
                 }))} />
-            </>
+            </Group>
         }
-        cols={{ base: 1, xs: 2, sm: 2, md: 3, lg: 3, xl: 4 }}
+        fluid
+        fluidMinWidth={260}
 
     />;
 }
@@ -137,6 +160,8 @@ BooksList.propTypes = {
     pageSize: PropTypes.number,
     showSearch: PropTypes.bool,
     showTitle: PropTypes.bool,
+    showAddButton: PropTypes.bool,
+    showStatusFilter: PropTypes.bool,
 }
 
 export default BooksList;

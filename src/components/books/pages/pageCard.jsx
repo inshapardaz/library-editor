@@ -4,77 +4,72 @@ import cx from 'clsx';
 
 // Ui Library Imports
 import { Draggable } from "@hello-pangea/dnd";
-import { Card, Center, Checkbox, Flex, Group, Text } from "@mantine/core";
+import { Button, Card, Center, Checkbox, Group, Stack, Text, Tooltip } from "@mantine/core";
 
 // Local imports
-import { IconEdit, IconReaderText, IconWriter, IconReviewer, IconGripVertical, IconImage } from '@/components/icons'
-import IconText from '@/components/iconText';
+import { IconEdit, IconImage } from '@/components/icons'
 import classes from './items.module.css';
-import If from '@/components/if';
 import Img from "@/components/img";
+import If from '@/components/if';
+import EditingStatusIcon from '@/components/editingStatusIcon';
 import PageEditForm from './pageEditForm';
 import PageDeleteButton from './pageDeleteButton';
-import EditingStatusIcon from '@/components/editingStatusIcon';
+import PageOcrButton from './pageOcrButton';
+import PageAssignButton from './pageAssignButton';
 
 //-------------------------------------------
-const IMAGE_HEIGHT = 450;
-const IMAGE_WIDTH = 175;
+const IMAGE_HEIGHT = 260;
+const IMAGE_WIDTH = 180;
 
-const PageCard = ({ t, libraryId, book, page, index, isSelected = false, onSelectChanged = () => { } }) => {
-    const icon = <Center h={IMAGE_HEIGHT}><IconImage width={IMAGE_WIDTH} style={{ color: 'var(--ink-soft)' }} /></Center>;
-
+const PageCard = ({ t, libraryId, book, page, index,
+    isSelected = false,
+    onSelectChanged = () => { } }) => {
+    const icon = <Center h={IMAGE_HEIGHT}><IconImage width={IMAGE_WIDTH / 2} style={{ color: 'var(--ink-soft)' }} /></Center>;
 
     return (
         <Draggable key={page.sequenceNumber} index={index} draggableId={`${page.sequenceNumber}`}>
             {(provided, snapshot) => (
-                <Card shadow="sm" padding="lg" radius="md" withBorder className={cx(classes.item, { [classes.itemDragging]: snapshot.isDragging })}
+                <Card padding={0} radius="md" withBorder w={IMAGE_WIDTH}
+                    className={cx(classes.pageCard, { [classes.itemDragging]: snapshot.isDragging })}
                     ref={provided.innerRef}
                     {...provided.draggableProps}>
-                    <Card.Section>
-                        <Img h={IMAGE_HEIGHT} w="auto" radius="sm" src={page?.links?.image} fallback={icon} {...provided.dragHandleProps} className={classes.dragHandle} />
+                    <Card.Section className={classes.pageCardCover}>
+                        <Link to={`/libraries/${libraryId}/books/${book.id}/pages/${page.sequenceNumber}/contents/edit`}
+                            className={classes.pageCardImageLink}
+                            {...provided.dragHandleProps}>
+                            <Img h={IMAGE_HEIGHT} w={IMAGE_WIDTH} radius={0} fit="cover" src={page?.links?.image} fallback={icon} />
+                        </Link>
+                        <div className={classes.pageCardOverlay}>
+                            <Stack gap="xs">
+                                <If condition={page.links.update}>
+                                    <PageEditForm libraryId={libraryId} bookId={book.id} page={page}>
+                                        <Tooltip label={t('actions.edit')} openDelay={2000}>
+                                            <Button fullWidth variant='outline' color='white' size='xs'>
+                                                <IconEdit height={14} />
+                                            </Button>
+                                        </Tooltip>
+                                    </PageEditForm>
+                                </If>
+                                <If condition={page.links.delete}>
+                                    <PageDeleteButton pages={[page]} t={t} type='outline' color='white' size='xs' fullWidth tooltipOpenDelay={2000} />
+                                </If>
+                                <If condition={page.links.update}>
+                                    <PageOcrButton book={book} pages={[page]} t={t} type='outline' color='white' size='xs' fullWidth tooltipOpenDelay={2000} />
+                                </If>
+                                <If condition={page.links.assign}>
+                                    <PageAssignButton libraryId={libraryId} pages={[page]} t={t} type='outline' color='white' size='xs' fullWidth tooltipOpenDelay={2000} />
+                                </If>
+                            </Stack>
+                        </div>
                     </Card.Section>
-
-                    <Card.Section style={{ width: '100%' }}>
-                        <Flex gap="sm" my="md">
-                            <>
-                                <div {...provided.dragHandleProps} className={classes.dragHandleCard}>
-                                    <IconGripVertical size={18} stroke={1.5} />
-                                </div>
-                                <Checkbox className={classes.selectionCard} checked={isSelected}
-                                    onChange={e => onSelectChanged(e.currentTarget.checked)} />
-                                <EditingStatusIcon editingStatus={page.status} width={24} style={{ color: 'var(--ink-soft)' }} />
-                            </>
-                            <Text component={Link} to={`/libraries/${libraryId}/books/${book.id}/pages/${page.sequenceNumber}/contents/edit`} fw={500}>
-                                {page.sequenceNumber}
-                            </Text>
-                            <If condition={page.writerAccountId}>
-                                <IconText tooltip={page.writerAccountName} size="sm"
-                                    icon={<IconWriter style={{ color: 'var(--ink-soft)' }} />} />
-                            </If>
-                            <If condition={page.reviewerAccountId}>
-                                <IconText tooltip={page.reviewerAccountName} size="sm"
-                                    icon={<IconReviewer style={{ color: 'var(--ink-soft)' }} />} />
-                            </If>
-                        </Flex>
-                    </Card.Section>
-                    <Card.Section>
-                        <Group mb="md" justify='flex-start'>
-                            <If condition={page.links.update}>
-                                <IconText
-                                    icon={<IconReaderText height={16} style={{ color: 'var(--ink-soft)' }} />}
-                                    tooltip={t('issueArticle.actions.read.title')}
-                                    link={`/libraries/${libraryId}/books/${book.id}/pages/${page.sequenceNumber}`} />
-                            </If>
-                            <If condition={page.links.update}>
-                                <PageEditForm libraryId={libraryId} bookId={book.id} page={page}>
-                                    <IconText
-                                        icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />}
-                                        tooltip={t('actions.edit')} />
-                                </PageEditForm>
-                            </If>
-                            <If condition={page.links.delete}>
-                                <PageDeleteButton pages={[page]} t={t} type='subtle' />
-                            </If>
+                    <Card.Section className={classes.pageCardFooter}>
+                        <Group gap={6} wrap="nowrap" px="xs" py={4}>
+                            <Checkbox size="xs" checked={isSelected}
+                                onChange={e => onSelectChanged(e.currentTarget.checked)} />
+                            <Text size="sm" fw={700} c="accent">{page.sequenceNumber}</Text>
+                            <Tooltip label={t(`editingStatus.${page.status}`)}>
+                                <EditingStatusIcon editingStatus={page.status} width={16} style={{ color: 'var(--ink-soft)' }} />
+                            </Tooltip>
                         </Group>
                     </Card.Section>
                 </Card>)
@@ -84,8 +79,8 @@ const PageCard = ({ t, libraryId, book, page, index, isSelected = false, onSelec
 };
 
 PageCard.propTypes = {
-    libraryId: PropTypes.string,
     t: PropTypes.any,
+    libraryId: PropTypes.string,
     book: PropTypes.shape({
         id: PropTypes.number,
     }),
@@ -95,39 +90,13 @@ PageCard.propTypes = {
     page: PropTypes.shape({
         sequenceNumber: PropTypes.number,
         status: PropTypes.string,
-        description: PropTypes.string,
-        writerAccountId: PropTypes.number,
-        writerAccountName: PropTypes.string,
-        reviewerAccountId: PropTypes.number,
-        reviewerAccountName: PropTypes.string,
-        categories: PropTypes.arrayOf(PropTypes.shape({
-            id: PropTypes.number,
-            name: PropTypes.string
-        })),
         links: PropTypes.shape({
+            image: PropTypes.string,
             update: PropTypes.string,
             delete: PropTypes.string,
-            image: PropTypes.string,
+            assign: PropTypes.string,
         }),
-        publisher: PropTypes.string,
-        language: PropTypes.string,
-        isPublic: PropTypes.bool,
-        copyrights: PropTypes.string,
-        pageCount: PropTypes.number,
-        pageStatus: PropTypes.arrayOf(PropTypes.shape({
-            status: PropTypes.string,
-            count: PropTypes.number,
-            percentage: PropTypes.number
-        })),
     }),
-    isLoading: PropTypes.object,
-    writerAssignmentFilter: PropTypes.string,
-    reviewerAssignmentFilter: PropTypes.string,
-    sortBy: PropTypes.string,
-    sortDirection: PropTypes.string,
-    status: PropTypes.string,
-    pageNumber: PropTypes.number,
-    pageSize: PropTypes.number,
 };
 
 export default PageCard;

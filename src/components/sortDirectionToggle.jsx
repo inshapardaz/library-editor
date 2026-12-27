@@ -2,13 +2,16 @@ import PropTypes from 'prop-types';
 
 // Ui Library Imports
 import { Center, rem, SegmentedControl } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 
 // Local imports
 import { IconSortAscending, IconSortDescending } from '@/components/icons';
 import SortDirection from '@/models/sortDirection'
+import classes from './layoutToggle.module.css';
 
 //-----------------------------------
 const SortDirectionToggle = ({ value = SortDirection.Descending, onChange }) => {
+    const isNarrow = useMediaQuery('(max-width: 48em)');
     const layouts = [{
         value: SortDirection.Ascending,
         label: (
@@ -26,7 +29,7 @@ const SortDirectionToggle = ({ value = SortDirection.Descending, onChange }) => 
         ),
     }]
 
-    return <SegmentedControl size="md" onChange={onChange} value={value} data={layouts} />
+    return <SegmentedControl size={isNarrow ? 'xs' : 'md'} className={classes.viewToggle} onChange={onChange} value={value} data={layouts} />
 }
 
 SortDirectionToggle.propTypes = {

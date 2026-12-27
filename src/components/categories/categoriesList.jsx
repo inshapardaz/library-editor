@@ -20,7 +20,7 @@ const CategoriesList = ({ categories, size, filter = i => i, showIcon = true }) 
             </If>
             {categories.filter(filter).map((category) => (
                 <Anchor key={category.id} component={Link} to={`/libraries/${libraryId}/books?category=${category.id}`}>
-                    <Pill>{category.name}</Pill >
+                    <Pill c="accent">{category.name}</Pill >
                 </Anchor>
             ))}
         </Group>)

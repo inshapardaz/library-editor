@@ -19,6 +19,7 @@ import {
 import PageHeader from "@/components/pageHeader";
 import Error from '@/components/error';
 import { IconAuthor } from '@/components/icons';
+import IconNames from '@/components/iconNames';
 import ImageUpload from '@/components/imageUpload';
 import AuthorTypeSelect from '@/components/authors/authorTypeSelect';
 import { AuthorTypes } from '@/models';
@@ -171,8 +172,13 @@ const EditAuthorPage = () => {
         </Container>)
     };
 
-    return (<Container fluid mt="sm">
-        <PageHeader title={title}>
+    return (<Container fluid>
+        <PageHeader title={title} defaultIcon={IconNames.Author}
+            breadcrumbs={[
+                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
+                { title: t('header.authors'), href: `/libraries/${libraryId}/authors`, icon: IconNames.Authors },
+                { title: title, icon: IconNames.Author }
+            ]}>
         </PageHeader>
         <Container size="responsive">
             <Box pos="relative">

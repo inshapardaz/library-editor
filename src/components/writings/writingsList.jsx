@@ -116,6 +116,8 @@ const WritingsList = ({
         errorDetail={t('writings.error.loading.detail')}
         showViewToggle={true}
         viewToggleKey='writings-list-view'
+        fluid
+        fluidMinWidth={220}
         cardRender={writing => (<WritingCard
             libraryId={libraryId} key={writing.id} writing={writing} t={t}
             isSelected={selection.indexOf(
@@ -158,7 +160,7 @@ const WritingsList = ({
         }
         extraFilters={
             <>
-                <SortMenu options={writingSortOptions} value={sortBy} onChange={value => navigate(updateLinkToWritingsPage(location, {
+                <SortMenu options={writingSortOptions} value={sortBy} iconOnly onChange={value => navigate(updateLinkToWritingsPage(location, {
                     pageNumber: 1,
                     sortBy: value,
                 }))} />

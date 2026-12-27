@@ -1,54 +1,12 @@
-import { useContext, useEffect } from "react";
-import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-
-// Local Import
-import { LibraryContext } from '@/contexts'
-import UsersList from "@/components/users/usersList";
-import PageHeader from "@/components/pageHeader";
-import { IconUserAdd } from '@/components/icons';
-import IconNames from '@/components/iconNames';
-import { Button, Card } from "@mantine/core";
-import If from "@/components/if";
+import { Navigate, useParams } from "react-router-dom";
 
 // -----------------------------------------
-const UsersPage = () => {
-    const { t } = useTranslation();
-    const navigate = useNavigate();
+// User management moved into the library admin page's "Users" tab -- this keeps old links
+// and bookmarks to the standalone users page working instead of 404ing.
+const UsersRedirectPage = () => {
     const { libraryId } = useParams();
-    const { library } = useContext(LibraryContext);
-    const [searchParams] = useSearchParams();
-    const query = searchParams.get("query");
-    const pageNumber = parseInt(searchParams.get("pageNumber") ?? "1");
-    const pageSize = parseInt(searchParams.get("pageSize") ?? "12");
 
-    useEffect(() => {
-        if (library && !library?.links?.users) {
-            navigate('/403')
-        }
-    }, [library, navigate]);
-
-    return (<>
-        <PageHeader
-            title={t('header.users')}
-            defaultIcon={IconNames.Users}
-            breadcrumbs={[
-                { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home }
-            ]}
-            actions={[
-                (<If key="user-invite" condition={library?.links?.add_user}>
-                    <Button component={Link} to={`/libraries/${libraryId}/users/add`} variant='default' leftSection={<IconUserAdd />} >{t('user.actions.invite.label')}</Button>
-                </If>)
-            ]} />
-        <Card withBorder mx="md">
-            <UsersList
-                libraryId={libraryId}
-                query={query}
-                pageNumber={pageNumber}
-                pageSize={pageSize}
-                showSearch />
-        </Card>
-    </>)
+    return <Navigate to={`/libraries/${libraryId}/edit?tab=users`} replace />;
 }
 
-export default UsersPage;
+export default UsersRedirectPage;

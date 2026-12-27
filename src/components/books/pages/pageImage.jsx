@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 // UI Library Import
-import { Button, Center, FileButton, Group, Stack, Switch, Tooltip, useMantineColorScheme } from '@mantine/core';
+import { ActionIcon, Center, FileButton, Stack, Switch, Text, Toolbar, Tooltip, useMantineColorScheme } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
 
 // Local imports
@@ -38,6 +38,25 @@ const PageImage = ({ page, t, image, onChange = () => { } }) => {
         return null;
     };
 
+    const imageSrc = getImage();
+
+    // Measured once per image (not on every container resize) so the displayed size
+    // tracks the zoom level the user picked, instead of stretching when the splitter
+    // pane is dragged to a new width.
+    const containerRef = useRef(null);
+    const [baseWidth, setBaseWidth] = useState(null);
+
+    useEffect(() => {
+        setBaseWidth(null);
+        const frame = requestAnimationFrame(() => {
+            const el = containerRef.current;
+            if (el) {
+                setBaseWidth(el.clientWidth);
+            }
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [imageSrc]);
+
     const setImage = (file) => {
         const fileReader = new FileReader();
         fileReader.addEventListener("load", () => {
@@ -69,13 +88,13 @@ const PageImage = ({ page, t, image, onChange = () => { } }) => {
 
     //----------- Render ------------------------
 
-    return (<Stack>
-        <Group>
+    return (<Stack h="100%" gap="xs" style={{ overflow: 'hidden' }}>
+        <Toolbar withBorder={false} bg="var(--paper-deep)" style={{ flex: '0 0 auto' }}>
             <FileButton onChange={setImage} accept="image/png,image/jpeg">
                 {(props) => <Tooltip label={t("page.actions.uploadImage.label")}>
-                    <Button {...props} variant="default" size="xs" >
-                        <IconUpload />
-                    </Button>
+                    <ActionIcon {...props} variant="default" size="lg">
+                        <IconUpload height={18} />
+                    </ActionIcon>
                 </Tooltip>}
             </FileButton>
             <span style={{ flex: '1' }} />
@@ -85,36 +104,35 @@ const PageImage = ({ page, t, image, onChange = () => { } }) => {
                     checked={darkenImage}
                     onChange={(event) => setDarkenImage(event.currentTarget.checked)}
                 />
+                <Toolbar.Divider />
             </If>
-            <Button.Group>
-                <Tooltip label={t("actions.zoonIn")}>
-                    <Button variant="default" size="xs" onClick={zoomIn} >
-                        <IconZoomIn />
-                    </Button>
-                </Tooltip>
-                <Tooltip label={t("actions.zoonReset")}>
-                    <Button variant="default" size="xs" onClick={resetZoom} >
-                        {`${zoom}%`}
-                    </Button>
-                </Tooltip>
-                <Tooltip label={t("actions.zoonOut")}>
-                    <Button variant="default" size="xs" onClick={zoomOut} >
-                        <IconZoomOut />
-                    </Button>
-                </Tooltip>
-            </Button.Group>
-        </Group>
-        <div style={{ overflow: 'auto', position: 'relative' }}>
+            <Tooltip label={t("actions.zoonIn")}>
+                <ActionIcon variant="default" size="lg" onClick={zoomIn} disabled={!canZoomIn}>
+                    <IconZoomIn height={18} />
+                </ActionIcon>
+            </Tooltip>
+            <Tooltip label={t("actions.zoonReset")}>
+                <ActionIcon variant="default" size="lg" onClick={resetZoom} w={56}>
+                    <Text size="xs">{`${zoom}%`}</Text>
+                </ActionIcon>
+            </Tooltip>
+            <Tooltip label={t("actions.zoonOut")}>
+                <ActionIcon variant="default" size="lg" onClick={zoomOut} disabled={!canZoomOut}>
+                    <IconZoomOut height={18} />
+                </ActionIcon>
+            </Tooltip>
+        </Toolbar>
+        <div ref={containerRef} style={{ flex: 1, overflow: 'auto', position: 'relative' }}>
             <Img
-                src={getImage()}
+                src={imageSrc}
                 radius="0"
                 fallback={icon}
                 height="auto"
                 width="auto"
                 fit={null}
                 style={{
-                    transform: `scale(${zoom / 100})`,
-                    transformOrigin: 'top',
+                    width: baseWidth ? `${baseWidth * zoom / 100}px` : 'auto',
+                    height: 'auto',
                     filter: `invert(${darkenImage && colorScheme === 'dark' ? '90%' : '0'})`
                 }}
             />

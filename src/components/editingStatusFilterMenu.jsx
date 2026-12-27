@@ -1,14 +1,13 @@
 import PropTypes from 'prop-types';
-import { useState } from 'react';
+import { cloneElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { Badge, Button, Menu } from '@mantine/core';
+import { ActionIcon, Badge, Menu, Tooltip } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 
 // Local imports
 import {
-    IconFilter,
-    IconChevronUp,
     IconPublished,
     IconAvailableForTyping,
     IconBeingTyped,
@@ -35,6 +34,7 @@ const getStatusCount = (statuses, status) => {
 const EditingStatusFilterMenu = ({ statuses = null, value, onChange = () => { } }) => {
     const { t } = useTranslation()
     const [opened, setOpened] = useState(false);
+    const isNarrow = useMediaQuery('(max-width: 48em)');
 
     const options = [{
         label: t(`editingStatus.${EditingStatus.Available}`),
@@ -72,16 +72,13 @@ const EditingStatusFilterMenu = ({ statuses = null, value, onChange = () => { } 
     </Menu.Item>);
 
     const selectedOption = options.find(o => o.value === value) ?? options[0];
-    return (<Menu shadow="md" width={200} opened={opened} onChange={setOpened} transitionProps={{ transition: 'scale-y', duration: 150 }}>
+    return (<Menu shadow="md" width={220} opened={opened} onChange={setOpened} transitionProps={{ transition: 'scale-y', duration: 150 }}>
         <Menu.Target>
-            <Button variant='default' leftSection={<IconFilter />}
-                rightSection={<IconChevronUp style={{
-                    transform: opened ? "rotate(0)" : "rotate(180deg)",
-                    transitionDuration: "250ms"
-                }}
-                />}>
-                {selectedOption?.label}
-            </Button>
+            <Tooltip label={selectedOption?.label}>
+                <ActionIcon variant='default' size={isNarrow ? 'md' : 'lg'} aria-label={selectedOption?.label}>
+                    {cloneElement(selectedOption.icon, { style: { width: '60%', height: '60%' } })}
+                </ActionIcon>
+            </Tooltip>
         </Menu.Target>
         <Menu.Dropdown>
             {comboOptions}

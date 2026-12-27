@@ -35,6 +35,7 @@ const PageChapterButton = ({ libraryId, bookId, pages = [], t, type, showIcon = 
         <BatchActionDrawer t={t}
             tooltip={t('page.actions.setChapter.label')}
             buttonType={type}
+            presentation="modal"
             disabled={count === 0}
             icon={showIcon && <IconChapters />}
             sliderTitle={t("page.actions.setChapter.title", { count })}

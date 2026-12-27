@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 // UI Library Import
-import { Button, Card, Center, Container, Grid, Group, LoadingOverlay, SimpleGrid, Switch, Textarea, TextInput } from "@mantine/core";
+import { Box, Button, Card, Center, Container, Grid, Group, LoadingOverlay, SimpleGrid, Switch, Tabs, Textarea, TextInput } from "@mantine/core";
 
 // Local Impoprt
 import PageHeader from "@/components/pageHeader";
 import IconNames from '@/components/iconNames';
-import { IconLibrary } from '@/components/icons';
+import { IconLibrary, IconUserAdd, IconUsers } from '@/components/icons';
 import { isEmail, isNotEmpty, useForm } from "@mantine/form";
 
 import {
@@ -21,15 +21,23 @@ import ImageUpload from '@/components/imageUpload';
 import Error from '@/components/error';
 import LanguageSelect from '@/components/languageSelect';
 import FilestoreTypeSelect from '@/components/filestoreTypeSelect';
+import UsersList from "@/components/users/usersList";
+import If from "@/components/if";
 import { error, success } from '@/utils/notifications';
+import { updateLinkToUsersPage } from '@/utils';
 //---------------------------------------
 const LibraryEditPage = () => {
     const { libraryId } = useParams();
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const [initializedLibraryId, setInitializedLibraryId] = useState(null);
     const [image, setImage] = useState(null);
     const isEditing = useMemo(() => libraryId != null, [libraryId]);
+    const selectedTab = searchParams.get("tab") ?? "details";
+    const usersQuery = searchParams.get("query");
+    const usersPageNumber = parseInt(searchParams.get("pageNumber") ?? "1");
+    const usersPageSize = parseInt(searchParams.get("pageSize") ?? "12");
 
     const [add, { isLoading: isAdding }] = useAddLibraryMutation();
     const [update, { isLoading: isUpdating }] = useUpdateLibraryMutation();
@@ -56,7 +64,10 @@ const LibraryEditPage = () => {
             ownerEmail: (value) => isNotEmpty('library.email.required')(value) && isEmail(t("library.email.error"))(value),
             language: isNotEmpty(t("library.language.required")),
             fileStoreType: isNotEmpty(t("book.language.required")),
-            fileStoreSource: isNotEmpty(t("book.language.required")),
+            // The API never returns this field back (it can hold live storage secrets), so on
+            // edit there is nothing to pre-fill and a blank value just means "leave unchanged" --
+            // only require it when adding a library, where there is no existing value to keep.
+            fileStoreSource: (value) => (isEditing ? null : isNotEmpty(t("book.language.required"))(value)),
         }
     });
 
@@ -116,6 +127,10 @@ const LibraryEditPage = () => {
         }
     };
 
+    const onTabChanged = (value) => {
+        navigate(updateLinkToUsersPage(location, { tab: value, pageNumber: 1, query: "" }));
+    };
+
     //-------------------------- Render -------------------------------
 
     const icon = <Center h={450}><IconLibrary width={250} style={{ color: 'var(--ink-soft)' }} /></Center>;
@@ -128,28 +143,23 @@ const LibraryEditPage = () => {
         </Container>)
     };
 
-    return (<>
-        <Container fluid mt="sm">
-            <PageHeader
-                title={library ? t('library.actions.edit.title', { title: library?.name }) : t('library.actions.add.title')}
-                defaultIcon={IconNames.Library} />
-            <LoadingOverlay visible={isFetching || isAdding || isUpdating || isUpdatingImage} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />
-            <Grid
-                mih={50}
-            >
-                <Grid.Col span="content">
-                    <ImageUpload
-                        t={t}
-                        src={library?.links?.image}
-                        alt={library?.title}
-                        fallback={icon}
-                        onChange={setImage}
-                    />
-                </Grid.Col>
-                <Grid.Col span="auto" >
-                    <Card withBorder >
-                        <form onSubmit={form.onSubmit((values) => onSubmit(values))}>
-                            <SimpleGrid >
+    const showUsersTab = isEditing && library?.links?.users;
+
+    const detailsPanel = (
+        <Grid mih={50}>
+            <Grid.Col span="content">
+                <ImageUpload
+                    t={t}
+                    src={library?.links?.image}
+                    alt={library?.title}
+                    fallback={icon}
+                    onChange={setImage}
+                />
+            </Grid.Col>
+            <Grid.Col span="auto" >
+                <Card withBorder >
+                    <form onSubmit={form.onSubmit((values) => onSubmit(values))}>
+                        <SimpleGrid >
                                 <TextInput key={form.key('ownerEmail')} disabled={isEditing}
                                     label={t("library.email.label")}
                                     placeholder={t("library.email.placeholder")}
@@ -192,21 +202,73 @@ const LibraryEditPage = () => {
 
                                 <TextInput key={form.key('fileStoreSource')} dir="ltr"
                                     label={t("library.fileStoreSource.label")}
-                                    placeholder={t("library.fileStoreSource.placeholder")}
+                                    placeholder={isEditing ? t("library.fileStoreSource.placeholderKeepExisting") : t("library.fileStoreSource.placeholder")}
+                                    description={isEditing ? t("library.fileStoreSource.editHint") : null}
                                     {...form.getInputProps('fileStoreSource')}
                                 />
                             </SimpleGrid>
 
-                            <Group justify="flex-end" mt="md">
-                                <Button type="submit">{t('actions.save')}</Button>
-                                <Button variant='light' onClick={() => navigate(-1)}>{t('actions.cancel')}</Button>
-                            </Group>
-                        </form>
-                    </Card>
-                </Grid.Col>
-            </Grid>
+                        <Group justify="flex-end" mt="md">
+                            <Button type="submit">{t('actions.save')}</Button>
+                            <Button variant='light' onClick={() => navigate(-1)}>{t('actions.cancel')}</Button>
+                        </Group>
+                    </form>
+                </Card>
+            </Grid.Col>
+        </Grid>
+    );
+
+    return (
+        <Container fluid mt="sm">
+            <PageHeader
+                title={library ? t('library.actions.edit.title', { title: library?.name }) : t('library.actions.add.title')}
+                defaultIcon={IconNames.Library}
+                breadcrumbs={isEditing
+                    ? [
+                        { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
+                        { title: library?.name, icon: IconNames.Library },
+                    ]
+                    : [
+                        { title: t('header.libraries'), href: '/libraries', icon: IconNames.Library },
+                        { title: t('library.actions.add.title'), icon: IconNames.Library },
+                    ]} />
+            <LoadingOverlay visible={isFetching || isAdding || isUpdating || isUpdatingImage} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />
+            <If condition={showUsersTab}>
+                <Tabs keepMounted={false} value={selectedTab} onChange={onTabChanged}>
+                    <Tabs.List>
+                        <Tabs.Tab value="details" leftSection={<IconLibrary height={16} style={{ color: 'var(--ink-soft)' }} />}>
+                            {t('library.detailsTabLabel')}
+                        </Tabs.Tab>
+                        <Tabs.Tab value="users" leftSection={<IconUsers height={16} style={{ color: 'var(--ink-soft)' }} />}>
+                            {t('library.usersTabLabel')}
+                        </Tabs.Tab>
+                    </Tabs.List>
+                    <Tabs.Panel value="details">
+                        <Box mt="md">{detailsPanel}</Box>
+                    </Tabs.Panel>
+                    <Tabs.Panel value="users">
+                        <Box mt="md">
+                            <Card withBorder>
+                                <UsersList
+                                    libraryId={libraryId}
+                                    query={usersQuery}
+                                    pageNumber={usersPageNumber}
+                                    pageSize={usersPageSize}
+                                    showSearch
+                                    actions={[
+                                        (<If key="user-invite" condition={library?.links?.add_user}>
+                                            <Button component={Link} to={`/libraries/${libraryId}/users/add`} variant='default' leftSection={<IconUserAdd />} >{t('user.actions.invite.label')}</Button>
+                                        </If>)
+                                    ]} />
+                            </Card>
+                        </Box>
+                    </Tabs.Panel>
+                </Tabs>
+            </If>
+            <If condition={!showUsersTab}>
+                {detailsPanel}
+            </If>
         </Container >
-    </>
     )
 }
 

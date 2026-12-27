@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 // Ui Library imports
-import { Anchor, Button, Card, Center, Divider, Group, Loader, LoadingOverlay, Stack, Text, Title } from "@mantine/core";
+import { Anchor, Button, Center, Divider, Group, Loader, LoadingOverlay, Stack, Text, Title } from "@mantine/core";
 import { Carousel } from '@mantine/carousel';
 
 // Local imports
@@ -40,34 +40,27 @@ const BooksCarousel = ({ libraryId, status }) => {
             </Center>)
     } else if (books?.data && books.data.length > 0) {
         content = (<Carousel
-            slideSize={{
-                base: '100%',
-                sm: '50%',
-                md: '33.333333%',
-                lg: '20%',
-
-            }}
+            slideSize={190}
             slideGap="md"
             loop
             align="start"
+            withControls={books.data.length > 1}
         >
             {books.data.map((book) => (
-                <Carousel.Slide key={book.id}><BookCard libraryId={libraryId} book={book} /></Carousel.Slide>
+                <Carousel.Slide key={book.id}><BookCard libraryId={libraryId} book={book} compact /></Carousel.Slide>
             ))}
         </Carousel>);
     } else {
         content = (<Center h={100}><Text>{t('books.empty')}</Text></Center>)
     }
-    return (<Card>
-        <Stack>
-            <Group justify="space-between">
-                <Title order={3}>{t(`books.withStatus.${status}`)}</Title>
-                <Anchor component={Link} underline="hover" to={`/libraries/${libraryId}/books?read=true`}>{t('actions.viewAll')}</Anchor>
-            </Group>
-            {content}
-            <Divider my="md" />
-        </Stack>
-    </Card>)
+    return (<Stack>
+        <Group justify="space-between">
+            <Title order={3}>{t(`books.withStatus.${status}`)}</Title>
+            <Anchor component={Link} underline="hover" to={`/libraries/${libraryId}/books?read=true`}>{t('actions.viewAll')}</Anchor>
+        </Group>
+        {content}
+        <Divider my="md" />
+    </Stack>)
 }
 
 BooksCarousel.propTypes = {

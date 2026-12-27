@@ -5,10 +5,10 @@ import { useDeleteSeriesMutation } from '@/store/slices/series.api';
 import DeleteButton from "@/components/deleteButton";
 //---------------------------------
 
-const SeriesDeleteButton = ({ libraryId, series, t, onDeleted }) => {
+const SeriesDeleteButton = ({ libraryId, series, t, onDeleted, ...props }) => {
 
     const [deleteSeries, { isLoading: isDeleting }] = useDeleteSeriesMutation();
-    return (<DeleteButton
+    return (<DeleteButton {...props}
         title={t("series.actions.delete.title")}
         message={t("series.actions.delete.message", { name: series.name })}
         tooltip={t('series.actions.delete.label', { name: series.name })}

@@ -48,7 +48,7 @@ const SeriesPage = () => {
         return "Error";
     }
 
-    return (<Container fluid mt='md'>
+    return (<Container fluid>
         <PageHeader title={series.name}
             imageLink={series?.links?.image}
             defaultIcon={IconNames.Series}

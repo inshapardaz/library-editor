@@ -3,67 +3,67 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { Divider, Group, Stack, Text } from '@mantine/core';
+import { ActionIcon, Tooltip } from '@mantine/core';
 
 // local imports
-import { IconBooks, IconWritings, IconAuthor, IconPoetries, IconEdit } from '@/components/icons';
+import { IconAuthor, IconBooks, IconWritings, IconPoetries, IconReaderText, IconEdit } from '@/components/icons';
 import IconText from '@/components/iconText';
 import If from '@/components/if';
-import Img from '@/components/img';
+import EntityListItem, { renderMetaSegments } from '@/components/entityListItem';
 import AuthorDeleteButton from './authorDeleteButton';
 //-------------------------------------
 
-const IMAGE_HEIGHT = 150;
 const AuthorListItem = ({ libraryId, author }) => {
     const { t } = useTranslation();
 
-    const icon = <IconAuthor height={IMAGE_HEIGHT} style={{ color: 'var(--ink-soft)' }} />;
-    return (<>
-        <Group wrap="nowrap">
-            <Img w={IMAGE_HEIGHT} radius="sm" src={author?.links?.image} fallback={icon} />
-            <Stack>
-                <Text component={Link} to={`/libraries/${libraryId}/authors/${author.id}`} truncate="end" fw={500}>{author.name}</Text>
-                <Group mt="md">
-                    <If condition={author.bookCount != null}>
-                        <IconText link={`/libraries/${libraryId}/books?author=${author.id}`}
-                            icon={<IconBooks height={16} style={{ color: 'var(--ink-soft)' }} />}
-                            text={t('author.bookCount', { count: author.bookCount })} />
+    const icon = <IconAuthor width={32} style={{ color: 'var(--ink-soft)' }} />;
+    const link = `/libraries/${libraryId}/authors/${author.id}`;
+    const iconStyle = { color: 'var(--ink-soft)' };
+
+    const meta = renderMetaSegments([
+        author.bookCount > 0 && (
+            <IconText key="books" size="sm" link={`/libraries/${libraryId}/books?author=${author.id}`}
+                icon={<IconBooks height={16} style={iconStyle} />} text={t('author.bookCount', { count: author.bookCount })} />
+        ),
+        author.articleCount > 0 && (
+            <IconText key="writings" size="sm" link={`/libraries/${libraryId}/writings?author=${author.id}`}
+                icon={<IconWritings height={16} style={iconStyle} />} text={t('author.articleCount', { count: author.articleCount })} />
+        ),
+        author.poetryCount > 0 && (
+            <IconText key="poetry" size="sm" link={`/libraries/${libraryId}/poetry?author=${author.id}`}
+                icon={<IconPoetries height={16} style={iconStyle} />} text={t('author.poetryCount', { count: author.poetryCount })} />
+        ),
+    ]);
+
+    return (
+        <EntityListItem
+            to={link}
+            name={author.name}
+            image={author?.links?.image}
+            icon={icon}
+            meta={meta}
+            actions={
+                <ActionIcon.Group visibleFrom="xs" ms="md" me="xl" style={{ alignSelf: 'center' }}>
+                    <If condition={author.links?.update}>
+                        <Tooltip label={t('actions.edit')}>
+                            <ActionIcon component={Link} to={`/libraries/${libraryId}/authors/${author.id}/edit`}
+                                variant="default" size="lg">
+                                <IconEdit height={16} />
+                            </ActionIcon>
+                        </Tooltip>
                     </If>
-                    <If condition={author.bookCount != null && author.articleCount != null}>
-                        <Divider orientation="vertical" />
+                    <If condition={author.links?.delete}>
+                        <AuthorDeleteButton libraryId={libraryId} t={t} author={author} type="actionIcon" variant="default" size="lg" />
                     </If>
-                    <If condition={author.articleCount != null}>
-                        <IconText link={`/libraries/${libraryId}/writings?author=${author.id}`}
-                            icon={<IconWritings height={16} style={{ color: 'var(--ink-soft)' }} />}
-                            text={t('author.articleCount', { count: author.articleCount })} />
-                    </If>
-                    <If condition={author.articleCount != null && author.poetryCount != null}>
-                        <Divider orientation="vertical" />
-                    </If>
-                    <If condition={author.poetryCount != null}>
-                        <IconText link={`/libraries/${libraryId}/poetry?author=${author.id}`}
-                            icon={<IconPoetries height={16} style={{ color: 'var(--ink-soft)' }} />}
-                            text={t('author.poetryCount', { count: author.poetryCount })} />
-                    </If>
-                    <If condition={author.links.update} >
-                        <Divider />
-                        <IconText
-                            icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />}
-                            tooltip={t('actions.edit')}
-                            link={`/libraries/${libraryId}/authors/${author.id}/edit`}
-                        />
-                    </If>
-                    <If condition={author.links.delete} >
-                        <Divider orientation='vertical' />
-                        <AuthorDeleteButton libraryId={libraryId} t={t} author={author} />
-                    </If>
-                </Group>
-            </Stack>
-        </Group>
-        <Divider />
-    </>
-    )
-}
+                    <Tooltip label={t('actions.view')}>
+                        <ActionIcon component={Link} to={link} variant="light" size="lg">
+                            <IconReaderText height={16} />
+                        </ActionIcon>
+                    </Tooltip>
+                </ActionIcon.Group>
+            } />
+    );
+};
 
 AuthorListItem.propTypes = {
     libraryId: PropTypes.string,

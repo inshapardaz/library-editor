@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 
 // Ui Library Impports
-import { Button, Divider, Group, LoadingOverlay, Modal, Stack, Switch, Text } from "@mantine/core";
+import { ActionIcon, Button, Divider, Group, LoadingOverlay, Modal, Stack, Switch, Text, Tooltip } from "@mantine/core";
 import { useDisclosure } from '@mantine/hooks';
 
 // Local imports
@@ -15,7 +15,7 @@ import { success, error } from '@/utils/notifications';
 
 //---------------------------------------
 
-const IssuePublishButton = ({ issue, onPublished = () => { }, ...props }) => {
+const IssuePublishButton = ({ issue, onPublished = () => { }, iconOnly = false, ...props }) => {
     const { t } = useTranslation();
     const [opened, { open, close }] = useDisclosure(false);
     const [updateStatus, setUpdateStatus] = useState(false);
@@ -62,21 +62,36 @@ const IssuePublishButton = ({ issue, onPublished = () => { }, ...props }) => {
                 </Group>
             </Stack>
         </Modal >
-        <Button
-            {...props}
-            aria-label="publish"
-            onClick={open}
-            disabled={issue && issue.links && !issue.links.publish}
-            loading={isPublishing}
-            leftSection={<IconPublisher />}>
-            {t('issue.actions.publish.title')}
-        </Button>
+        <If condition={iconOnly}>
+            <Tooltip label={t('issue.actions.publish.title')}>
+                <ActionIcon
+                    {...props}
+                    aria-label={t('issue.actions.publish.title')}
+                    onClick={open}
+                    disabled={issue && issue.links && !issue.links.publish}
+                    loading={isPublishing}>
+                    <IconPublisher height={16} style={{ color: 'var(--mantine-color-green-6)' }} />
+                </ActionIcon>
+            </Tooltip>
+        </If>
+        <If condition={!iconOnly}>
+            <Button
+                {...props}
+                aria-label="publish"
+                onClick={open}
+                disabled={issue && issue.links && !issue.links.publish}
+                loading={isPublishing}
+                leftSection={<IconPublisher />}>
+                {t('issue.actions.publish.title')}
+            </Button>
+        </If>
     </>
     );
 }
 
 IssuePublishButton.propTypes = {
     libraryId: PropTypes.any,
+    iconOnly: PropTypes.bool,
     issue: PropTypes.shape({
         id: PropTypes.number,
         periodicalId: PropTypes.number,

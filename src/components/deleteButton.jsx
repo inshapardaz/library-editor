@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 
 // Ui Library Imports
-import { ActionIcon, Button, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Button, Menu, Text, Tooltip } from '@mantine/core';
 import { modals } from '@mantine/modals';
 
 // Local imports
@@ -9,7 +9,9 @@ import IconText from '@/components/iconText';
 import { IconDelete } from '@/components/icons';
 import { error, success } from '@/utils/notifications';
 //---------------------------------
-const DeleteButton = ({ title, message, tooltip, icon, successMessage, errorMessage, type = "icon", isDeleting, onDelete = () => { }, onDeleted = () => { }, ...props }) => {
+const DeleteButton = ({ title, message, tooltip, icon, label, successMessage, errorMessage, type = "icon", isDeleting, onDelete = () => { }, onDeleted = () => { }, ...props }) => {
+    const buttonLabel = label ?? title;
+
     const openDeleteModal = () =>
         modals.openConfirmModal({
             title: title,
@@ -48,12 +50,27 @@ const DeleteButton = ({ title, message, tooltip, icon, successMessage, errorMess
                     {icon || <IconDelete height={16} style={{ color: 'var(--ink-soft)' }} />}
                 </ActionIcon>
             </Tooltip>)
+    } else if (type == "menuItem") {
+        return (
+            <Menu.Item {...props}
+                color="red"
+                onClick={openDeleteModal}
+                leftSection={icon || <IconDelete height={16} />}>
+                {buttonLabel}
+            </Menu.Item>)
+    } else if (!buttonLabel) {
+        return (
+            <Tooltip label={tooltip}>
+                <Button {...props} onClick={openDeleteModal}>
+                    {icon || <IconDelete height={16} />}
+                </Button>
+            </Tooltip>)
     } else {
         return (
             <Button {...props}
                 onClick={openDeleteModal}
                 leftSection={icon || <IconDelete height={16} />}>
-                {title}
+                {buttonLabel}
             </Button >)
     }
 }
@@ -64,6 +81,7 @@ DeleteButton.propTypes = {
     message: PropTypes.string,
     tooltip: PropTypes.string,
     icon: PropTypes.any,
+    label: PropTypes.string,
     successMessage: PropTypes.string,
     errorMessage: PropTypes.string,
     isDeleting: PropTypes.bool,

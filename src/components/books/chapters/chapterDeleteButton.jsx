@@ -9,7 +9,7 @@ import BatchActionDrawer from '@/components/batchActionDrawer';
 
 // ------------------------------------------------------
 
-const ChapterDeleteButton = ({ chapters = [], t, type, showIcon = true, onDeleted = () => { } }) => {
+const ChapterDeleteButton = ({ chapters = [], t, type, size, showIcon = true, onDeleted = () => { } }) => {
     const [deleteChapters, { isLoading: isDeleting }] =
         useDeleteChaptersMutation();
     const count = chapters ? chapters.length : 0;
@@ -18,6 +18,7 @@ const ChapterDeleteButton = ({ chapters = [], t, type, showIcon = true, onDelete
         <BatchActionDrawer t={t}
             tooltip={t('chapter.actions.delete.title')}
             buttonType={type}
+            buttonSize={size}
             disabled={count === 0}
             icon={showIcon && <IconDelete />}
             sliderTitle={t("chapter.actions.delete.title")}
@@ -39,6 +40,7 @@ const ChapterDeleteButton = ({ chapters = [], t, type, showIcon = true, onDelete
 ChapterDeleteButton.propTypes = {
     t: PropTypes.any,
     type: PropTypes.string,
+    size: PropTypes.string,
     showIcon: PropTypes.bool,
     chapters: PropTypes.arrayOf(
         PropTypes.shape({

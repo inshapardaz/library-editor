@@ -1,0 +1,25 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - rem(260px));
+  padding-top: rem(60px);
+  padding-bottom: rem(60px);
+}
+
+.icon {
+  font-size: rem(96px);
+  color: var(--mantine-color-accent-4);
+  opacity: 0.8;
+}
+
+.code {
+  font-weight: 900;
+  font-size: rem(64px);
+  line-height: 1;
+  color: light-dark(var(--mantine-color-accent-2), var(--mantine-color-accent-8));
+}
+
+.description {
+  max-width: rem(460px);
+}

@@ -4,11 +4,12 @@ import cx from 'clsx';
 
 // UI library imports
 import {
+    Button,
     Checkbox,
-    Divider,
     Group,
     Stack,
-    Text
+    Text,
+    Tooltip
 } from '@mantine/core';
 import { Draggable } from '@hello-pangea/dnd';
 
@@ -19,10 +20,20 @@ import IconText from '@/components/iconText';
 import If from '@/components/if';
 import ChapterEditForm from './chapterEditForm';
 import ChapterDeleteButton from './chapterDeleteButton';
-import EditingStatusIcon from '@/components/editingStatusIcon';
 
 //---------------------------------------------
 const BookChapterListItem = ({ t, libraryId, book, chapter, index, isSelected = false, onSelectChanged = () => { } }) => {
+    // Prefer the chapter's own typed content; if it has none but scanned
+    // pages have been assigned to it, read those instead (opening on the
+    // chapter's first page), rather than linking to an empty text reader.
+    const hasChapterContent = chapter.contents?.length > 0;
+    const hasChapterPages = chapter.firstPageIndex != null;
+    const readLink = hasChapterContent
+        ? `/libraries/${libraryId}/books/${book.id}/chapters/${chapter.chapterNumber}`
+        : hasChapterPages
+            ? `/libraries/${libraryId}/books/${book.id}/ebook?mode=pages&chapterId=${chapter.id}`
+            : null;
+
     return (
         <Draggable key={chapter.id} index={index} draggableId={`${chapter.id}`}>
             {(provided, snapshot) => (
@@ -37,49 +48,47 @@ const BookChapterListItem = ({ t, libraryId, book, chapter, index, isSelected = 
                     <Checkbox className={classes.selection}
                         checked={isSelected}
                         onChange={(e) => onSelectChanged(e.currentTarget.checked)} />
-                    <EditingStatusIcon editingStatus={chapter.status} width={32} style={{ color: 'var(--ink-soft)' }} />
-                    <Text pr="md" className={classes.symbol}>{chapter.chapterNumber}</Text>
-                    <Group mt="md" className={classes.details}>
+                    <Text c="accent" className={classes.symbol}>{chapter.chapterNumber}</Text>
+                    <Group className={classes.details}>
                         <Stack gap="sm">
-                            <Text component={Link} to={`/libraries/${libraryId}/books/${book.id}/chapters/${chapter.chapterNumber}/contents/edit`}>
+                            <Text fw={700} component={Link} to={`/libraries/${libraryId}/books/${book.id}/chapters/${chapter.chapterNumber}/contents/edit`}>
                                 {chapter.title}
                             </Text>
-                            <Group>
-                                <Text c="dimmed" size="sm">
-                                    {t(`editingStatus.${chapter.status}`)}
-                                </Text>
-                                <If condition={chapter.writerAccountId}>
-                                    <>
-                                        <Divider orientation='vertical' />
-                                        <IconText text={chapter.writerAccountName} size="sm"
-                                            icon={<IconWriter style={{ color: 'var(--ink-soft)' }} />} />
-                                    </>
-                                </If>
-                                <If condition={chapter.reviewerAccountId}>
-                                    <>
-                                        <Divider orientation='vertical' />
-                                        <IconText text={chapter.reviewerAccountName} size="sm"
-                                            icon={<IconReviewer style={{ color: 'var(--ink-soft)' }} />} />
-                                    </>
-                                </If>
-                            </Group>
                         </Stack>
                         <span style={{ flex: 1 }}></span>
-                        <IconText
-                            icon={<IconReaderText height={16} style={{ color: 'var(--ink-soft)' }} />}
-                            tooltip={t('book.actions.read.title')}
-                            link={`/libraries/${libraryId}/books/${book.id}/chapters/${chapter.chapterNumber}`} />
-                        <If condition={chapter.links.update}>
-                            <Divider orientation='vertical' />
-                            <ChapterEditForm libraryId={libraryId} bookId={book.id} chapter={chapter}>
-                                <IconText
-                                    icon={<IconEdit height={16} style={{ color: 'var(--ink-soft)' }} />}
-                                    tooltip={t('actions.edit')} />
-                            </ChapterEditForm>
+                        <If condition={chapter.writerAccountId}>
+                            <IconText text={chapter.writerAccountName} size="sm"
+                                icon={<IconWriter style={{ color: 'var(--ink-soft)' }} />} />
                         </If>
-                        <If condition={chapter.links.delete}>
-                            <Divider orientation='vertical' />
-                            <ChapterDeleteButton chapters={[chapter]} t={t} type='default' />
+                        <If condition={chapter.reviewerAccountId}>
+                            <IconText text={chapter.reviewerAccountName} size="sm"
+                                icon={<IconReviewer style={{ color: 'var(--ink-soft)' }} />} />
+                        </If>
+                        <Text c="dimmed" size="sm">
+                            {t(`editingStatus.${chapter.status}`)}
+                        </Text>
+                        <If condition={readLink}>
+                            <Button component={Link} to={readLink}
+                                variant='light' color='accent' radius='xl' size='xs'
+                                leftSection={<IconReaderText height={14} />}>
+                                {t('book.actions.read.title')}
+                            </Button>
+                        </If>
+                        <If condition={chapter.links.update || chapter.links.delete}>
+                            <Button.Group>
+                                <If condition={chapter.links.update}>
+                                    <ChapterEditForm libraryId={libraryId} bookId={book.id} chapter={chapter}>
+                                        <Tooltip label={t('actions.edit')}>
+                                            <Button variant='default' size='xs'>
+                                                <IconEdit height={14} />
+                                            </Button>
+                                        </Tooltip>
+                                    </ChapterEditForm>
+                                </If>
+                                <If condition={chapter.links.delete}>
+                                    <ChapterDeleteButton chapters={[chapter]} t={t} type='default' size='xs' />
+                                </If>
+                            </Button.Group>
                         </If>
                     </Group>
                 </div>
@@ -108,6 +117,8 @@ BookChapterListItem.propTypes = {
         writerAccountName: PropTypes.string,
         reviewerAccountId: PropTypes.number,
         reviewerAccountName: PropTypes.string,
+        firstPageIndex: PropTypes.number,
+        contents: PropTypes.arrayOf(PropTypes.object),
         categories: PropTypes.arrayOf(PropTypes.shape({
             id: PropTypes.number,
             name: PropTypes.string

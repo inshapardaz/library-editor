@@ -24,6 +24,7 @@ import LibrarySwitcher from './librarySwitcher';
 import { IconHome, IconLibrary, IconFont, IconTools } from '@/components/icons';
 import ToolsMenu from './tools';
 import AppSwitcher from './appSwitcher';
+import SettingsDrawer from './settingsDrawer';
 //----------------------------------------------
 
 const AppHeader = () => {
@@ -51,6 +52,7 @@ const AppHeader = () => {
                     <Group gap="xs" wrap="nowrap">
                         <Group visibleFrom="sm" wrap="nowrap">
                             <AppSwitcher />
+                            <SettingsDrawer />
                             <ProfileDropDown />
                         </Group>
                         <Burger opened={drawerOpened} onClick={toggleDrawer} hiddenFrom="sm" />
@@ -100,6 +102,7 @@ const AppHeader = () => {
 
                     <Group my="sm" >
                         <AppSwitcher />
+                        <SettingsDrawer />
                     </Group>
 
                     <Divider my="sm" />

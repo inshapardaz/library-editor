@@ -10,8 +10,8 @@ import If from '@/components/if';
 //------------------------------------
 
 const PublisherAutocomplete = ({ libraryId, defaultValue = null, onChange, label, placeholder, disabled, ...props }) => {
-    const [value, setValue] = useState(null);
-    const [currentValue, setCurrentValue] = useState(null);
+    const [value, setValue] = useState(defaultValue);
+    const [loaded, setLoaded] = useState(false);
     const combobox = useCombobox({
         onDropdownClose: () => combobox.resetSelectedOption(),
     });
@@ -31,23 +31,15 @@ const PublisherAutocomplete = ({ libraryId, defaultValue = null, onChange, label
             ));
     }, [data]);
 
+    // publishers are plain names (no id), so the current value is already
+    // the text to show -- just seed it once the first time it arrives.
     //-------------------------------------------------
     useEffect(() => {
-        if (value == null && defaultValue != null && currentValue?.id != defaultValue) {
-            const selectedValue = data?.find(x => x.id === defaultValue)
-
-            if (selectedValue) {
-                setCurrentValue(selectedValue);
-                setValue(selectedValue.name)
-            }
+        if (!loaded && defaultValue != null) {
+            setValue(defaultValue);
+            setLoaded(true);
         }
-    }, [currentValue, data, defaultValue, value]);
-
-    useEffect(() => {
-        if (currentValue && value != currentValue.name) {
-            setCurrentValue(null)
-        }
-    }, [value, currentValue]);
+    }, [defaultValue, loaded]);
 
     return (
         <Combobox {...props} disabled={disabled}
@@ -66,6 +58,7 @@ const PublisherAutocomplete = ({ libraryId, defaultValue = null, onChange, label
                     value={value || ''}
                     onChange={(event) => {
                         setValue(event.currentTarget.value);
+                        onChange(event.currentTarget.value);
                         combobox.updateSelectedOptionIndex();
                         combobox.openDropdown();
                     }}
@@ -96,7 +89,7 @@ PublisherAutocomplete.propTypes = {
     placeholder: PropTypes.any,
     showAdd: PropTypes.bool,
     disabled: PropTypes.bool,
-    defaultValue: PropTypes.number
+    defaultValue: PropTypes.string
 };
 
 export default PublisherAutocomplete;

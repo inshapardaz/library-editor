@@ -42,6 +42,7 @@ const ChapterAssignButton = ({ libraryId, chapters = [], t, type, buttonSize, sh
             tooltip={t('chapter.actions.assign.label')}
             buttonType={type}
             buttonSize={buttonSize}
+            presentation="modal"
             variant="default" size="xs"
             disabled={count === 0}
             icon={showIcon && <IconAssign />}

@@ -4,27 +4,35 @@
     justify-content: stretch;
     border-radius: var(--mantine-radius-md);
     border: 1px solid var(--nw-line);
-    padding: var(--mantine-spacing-sm) var(--mantine-spacing-xl);
-    padding-left: calc(var(--mantine-spacing-xl) - var(--mantine-spacing-lg));
+    padding-block: var(--mantine-spacing-sm);
+    padding-inline: var(--mantine-spacing-md);
     background-color: var(--paper-card);
+    transition: transform 150ms ease, box-shadow 150ms ease;
   }
-  
+
+  .item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mantine-shadow-sm);
+  }
+
   .itemDragging {
     box-shadow: var(--mantine-shadow-sm);
   }
   
   .selection {
-    margin-left: var(--mantine-spacing-sm);
+    margin-inline-start: var(--mantine-spacing-xs);
   }
 
   .selectionCard {
     margin-left: var(--mantine-spacing-xs);
   }
-  
+
   .symbol {
-    font-size: 30px;
+    font-size: 20px;
     font-weight: 700;
-    width: 60px;
+    width: 40px;
+    padding-inline-start: var(--mantine-spacing-xs);
+    text-align: center;
   }
 
   .details {
@@ -37,8 +45,7 @@
     justify-content: center;
     height: 100%;
     color: var(--ink-soft);
-    padding-left: var(--mantine-spacing-md);
-    padding-right: var(--mantine-spacing-md);
+    padding-inline: var(--mantine-spacing-xs);
   }
   
   .dragHandleCard {
@@ -53,4 +60,29 @@
 
   .dragHandle:hover {
     cursor: grab;
+  }
+
+  .addItem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mantine-spacing-sm);
+    width: 100%;
+    border-radius: var(--mantine-radius-md);
+    border: 1px dashed var(--nw-line);
+    padding-block: var(--mantine-spacing-sm);
+    padding-inline: var(--mantine-spacing-md);
+    background-color: transparent;
+    color: var(--ink-soft);
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .addItem:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mantine-shadow-sm);
+    border-color: var(--mantine-color-accent-6);
+    background-color: var(--paper-card);
+    color: var(--mantine-color-accent-6);
   }

@@ -1,0 +1,15 @@
+/* Mirrors ui.mantine.dev's "Split button" example, with its corner radii converted to logical
+   (inline-start/inline-end) properties so the shape mirrors correctly in rtl instead of keeping
+   its rounded/square corners on the same physical side regardless of reading direction. */
+
+.button {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.menuControl {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border: 0;
+  border-inline-start: rem(1px) solid var(--mantine-color-body);
+}

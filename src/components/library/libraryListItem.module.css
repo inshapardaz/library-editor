@@ -1,0 +1,42 @@
+/* Bordered card-row chrome for a library in list view - a fixed-height bordered card with an
+   icon tile on the left, matching library-ui's literatureListItem.module.css shape. */
+
+.item {
+  position: relative;
+  overflow: hidden;
+  height: rem(140px);
+  background-color: var(--paper-card);
+  border-color: var(--nw-line);
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.item:hover {
+  border-color: var(--nw-accent-ink);
+  box-shadow: var(--mantine-shadow-sm);
+}
+
+.row {
+  height: 100%;
+  margin: 0;
+}
+
+.cover {
+  flex-shrink: 0;
+  width: rem(100px);
+  align-self: stretch;
+}
+
+.coverFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: var(--paper-deep);
+}
+
+/* Reserves the description's two-line height whether or not an item has one, so rows in the
+   same list stay the same height and don't jump around. */
+.description {
+  min-height: calc(var(--mantine-font-size-sm) * 1.55 * 2);
+}

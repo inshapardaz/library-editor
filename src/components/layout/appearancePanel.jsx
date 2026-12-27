@@ -2,11 +2,20 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 // Ui Library Imports
-import { ColorSwatch, Group, SegmentedControl, Stack, Text } from '@mantine/core';
+import { ColorSwatch, Group, SegmentedControl, Stack, Text, Tooltip, UnstyledButton } from '@mantine/core';
 
 // Local Imports
-import { THEMES } from '@/theme';
-import { selectedTheme, selectedUrduFont, setTheme, setUrduFont } from '@/store/slices/uiSlice';
+import { THEMES, ACCENT_THEMES } from '@/theme';
+import { ACCENT_PRESETS, THEME_ACCENT } from '@/theme/accent';
+import If from '@/components/if';
+import {
+    selectedTheme,
+    selectedAccentOverrides,
+    selectedUrduFont,
+    setTheme,
+    setAccentColor,
+    setUrduFont
+} from '@/store/slices/uiSlice';
 //----------------------------------------------
 
 // Swatches shown beside each theme's name: [surface, accent]
@@ -26,7 +35,12 @@ const AppearancePanel = () => {
     const { t } = useTranslation();
     const dispatch = useDispatch();
     const theme = useSelector(selectedTheme);
+    const accentOverrides = useSelector(selectedAccentOverrides);
     const urduFont = useSelector(selectedUrduFont);
+
+    const showAccentPicker = ACCENT_THEMES.includes(theme);
+    const defaultAccent = THEME_ACCENT[theme];
+    const currentAccent = (accentOverrides?.[theme] ?? defaultAccent)?.toLowerCase();
 
     return (
         <Stack gap="md" miw={240}>
@@ -50,6 +64,33 @@ const AppearancePanel = () => {
                     }))}
                 />
             </div>
+            <If condition={showAccentPicker}>
+                <div>
+                    <Text fw={600} size="sm" mb="xs">{t('appearance.accentColor')}</Text>
+                    <Group gap="xs">
+                        <Tooltip label={t('appearance.accentDefault')}>
+                            <UnstyledButton onClick={() => dispatch(setAccentColor({ theme, color: null }))}
+                                style={{ borderRadius: '50%' }} aria-label={t('appearance.accentDefault')}>
+                                <ColorSwatch color={defaultAccent} size={28} withShadow
+                                    style={currentAccent === defaultAccent.toLowerCase()
+                                        ? { outline: '2px solid var(--mantine-color-accent-6)', outlineOffset: 2 }
+                                        : undefined} />
+                            </UnstyledButton>
+                        </Tooltip>
+                        {ACCENT_PRESETS.map((preset) => (
+                            <Tooltip key={preset.key} label={t(`appearance.accentColors.${preset.key}`)}>
+                                <UnstyledButton onClick={() => dispatch(setAccentColor({ theme, color: preset.hex }))}
+                                    style={{ borderRadius: '50%' }} aria-label={t(`appearance.accentColors.${preset.key}`)}>
+                                    <ColorSwatch color={preset.hex} size={28} withShadow
+                                        style={currentAccent === preset.hex.toLowerCase()
+                                            ? { outline: '2px solid var(--mantine-color-accent-6)', outlineOffset: 2 }
+                                            : undefined} />
+                                </UnstyledButton>
+                            </Tooltip>
+                        ))}
+                    </Group>
+                </div>
+            </If>
             <div>
                 <Text fw={600} size="sm" mb="xs">{t('appearance.urduFont')}</Text>
                 <SegmentedControl

@@ -1,47 +1,62 @@
 import PropTypes from 'prop-types';
-import { useMemo, useState } from "react";
-import { useSelector } from 'react-redux';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 // UI Library Imports
-import { Button, Card, Container, Divider, Grid, Group, Image, LoadingOverlay, Popover, Progress, ScrollArea, Stack, Text, Title, Tooltip, useMantineTheme } from "@mantine/core";
+import { ActionIcon, Alert, Button, Card, Checkbox, Container, Divider, Group, Image, LoadingOverlay, Popover, Progress, ScrollArea, Splitter, Stack, Text, Title, Toolbar, Tooltip, useMantineTheme } from "@mantine/core";
+import { modals } from '@mantine/modals';
 
 // Local Import
-import { useGetBookQuery, useCreateBookPageWithImageMutation } from '@/store/slices/books.api';
+import { useGetBookQuery, booksApi } from '@/store/slices/books.api';
 import {
     IconProcessDocument,
     IconZoomIn,
     IconZoomOut,
     IconLeft,
     IconRight,
-    IconFiles,
+    IconFilePdf,
     IconSettingApplyAll,
     IconSettingApplyDown,
+    IconSettingApplyUp,
     IconFullScreenExit,
     IconFullScreen,
     IconSave,
-    IconHelp
+    IconHelp,
+    IconAlert,
+    IconDownloadDocument,
+    IconPages,
+    IconUploadDocument
 } from '@/components/icons';
 import IconNames from '@/components/iconNames';
 import PageHeader from "@/components/pageHeader";
 import Error from '@/components/error';
 import If from '@/components/if';
-import { downloadFile, loadPdfPage, splitImage, dataURItoBlob } from '@/utils'
-import { pdfjsLib } from '@/utils/pdf'
 import { useHotkeys, useLocalStorage } from '@mantine/hooks';
 import PageImageEditor from '../../components/books/pages/pageImageEditor';
 import { selectedLanguage } from "@/store/slices/uiSlice";
 import { languages } from '@/store/slices/uiSlice';
 import { error, success } from '@/utils/notifications';
 import useFullscreen from '@/hooks/useFullscreen';
+import { axiosPublic } from '@/utils/axios.helpers';
+import BookFileProcessorWorker from '@/workers/bookFileProcessor.worker.js?worker';
 //---------------------------
+const busyIcons = {
+    downloadingFile: IconDownloadDocument,
+    loadingPages: IconPages,
+    savingPages: IconUploadDocument,
+};
+
 const BusyContent = ({ processingProgress, t }) => {
     if (processingProgress.type === 'idle') return null;
 
-    return (<Card>
-        <Stack gap="md" justify="center" mih={200}>
-            <Progress size={40} striped animated value={processingProgress.value} />
+    const BusyIcon = busyIcons[processingProgress.type] ?? IconFilePdf;
+
+    return (<Card withBorder style={{ height: 'calc(100vh - 260px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Stack align="center" w={300}>
+            <BusyIcon height={64} style={{ color: 'var(--ink-soft)' }} />
+            <Progress size={40} striped animated value={processingProgress.value} w="100%" />
             <Text size="md" ta="center">
                 {t(`book.actions.loadFileImages.messages.${processingProgress.type}`)}
             </Text>
@@ -62,9 +77,9 @@ const Help = ({ t }) => {
     return (<Popover width={200} position="bottom" withArrow shadow="md" zIndex={10001}>
         <Popover.Target>
             <Tooltip label={t("actions.help")}>
-                <Button variant="default" size="sm" >
+                <ActionIcon variant="default" size="lg" >
                     <IconHelp />
-                </Button>
+                </ActionIcon>
             </Tooltip>
         </Popover.Target>
         <Popover.Dropdown>
@@ -98,6 +113,12 @@ const Help = ({ t }) => {
                     {t("book.actions.applySplitToAllBelow.title")}
                     <Text size="xs" c="dimmed">
                         ⌘ + Shift + N
+                    </Text>
+                </Group>
+                <Group justify="space-between" wrap="nowrap">
+                    {t("book.actions.applySplitToAllAbove.title")}
+                    <Text size="xs" c="dimmed">
+                        ⌘ + Shift + P
                     </Text>
                 </Group>
                 <Divider />
@@ -137,15 +158,20 @@ Help.propTypes = {
 const BookProcessPage = () => {
     const { t } = useTranslation();
     const theme = useMantineTheme();
+    const dispatch = useDispatch();
     const lang = useSelector(selectedLanguage);
     const { ref, toggle, fullscreen } = useFullscreen();
 
+    const navigate = useNavigate();
     const { libraryId, bookId, fileId } = useParams();
     const [loading, setLoading] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
     const [processingProgress, setProcessingProgress] = useState({ type: 'idle', value: 0 });
     const [images, setImages] = useState([]);
     const [selectedImage, setSelectedImage] = useState(null);
+    const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [zoom, setZoom] = useLocalStorage({ key: "page-image-editor-zoom", defaultValue: 100 });
+    const [showExistingPagesWarning, setShowExistingPagesWarning] = useState(true);
 
     //-----------Data operations----------------
     const {
@@ -158,55 +184,73 @@ const BookProcessPage = () => {
         bookId
     });
 
-    const [createBookPageWithImage, { isLoading: isUploading }] = useCreateBookPageWithImageMutation();
+    //-------------Background worker---------------
+    // The download, PDF rendering and page-splitting/upload work all happen in
+    // this worker so the job keeps running while the tab/window is unfocused
+    // (the main thread gets throttled in that state, a worker doesn't).
+    const workerRef = useRef(null);
+    const requestIdRef = useRef(0);
+    const pendingJobRef = useRef(null);
+
+    useEffect(() => {
+        const worker = new BookFileProcessorWorker();
+        worker.onmessage = async (event) => {
+            const msg = event.data;
+
+            if (msg.type === 'need-refresh') {
+                try {
+                    await axiosPublic.post('/accounts/refresh-token', {});
+                    worker.postMessage({ type: 'refresh-result', ok: true });
+                } catch (e) {
+                    console.error(e);
+                    worker.postMessage({ type: 'refresh-result', ok: false });
+                }
+                return;
+            }
+
+            const job = pendingJobRef.current;
+            if (!job || msg.requestId !== job.requestId) return;
+
+            if (msg.type === 'progress') {
+                if (msg.total > 0) {
+                    setProcessingProgress({ type: msg.phase, value: (msg.loaded / msg.total) * 100 });
+                }
+            } else if (msg.type === 'extract-complete') {
+                pendingJobRef.current = null;
+                job.resolve(msg.images);
+            } else if (msg.type === 'save-complete') {
+                pendingJobRef.current = null;
+                job.resolve();
+            } else if (msg.type === 'error') {
+                pendingJobRef.current = null;
+                job.reject(new globalThis.Error(msg.message));
+            }
+        };
+        workerRef.current = worker;
+
+        return () => {
+            worker.terminate();
+            workerRef.current = null;
+        };
+    }, []);
+
+    const runWorkerJob = (message) => new Promise((resolve, reject) => {
+        const requestId = ++requestIdRef.current;
+        pendingJobRef.current = { requestId, resolve, reject };
+        workerRef.current.postMessage({ ...message, requestId });
+    });
 
     //-------------Editing functions---------------
     const currentFile = useMemo(() => book?.contents?.find(x => x.id == fileId), [book?.contents, fileId]);
 
-    const loadImages = async (data = null) => {
+    const loadImages = async () => {
         if (loading) return;
 
         try {
-
             setLoading(true);
-            let file = null;
+            setProcessingProgress({ type: 'downloadingFile', value: 0 });
 
-            if (data) {
-                file = data;
-            } else {
-                setProcessingProgress({ type: 'downloadingFile', value: 0 });
-                const onProgressDownload = ({ loaded, total }) => {
-                    if (total > 0) {
-                        setProcessingProgress({ type: 'downloadingFile', value: (loaded / total) * 100 });
-                    }
-                }
-
-                file = await downloadFile(currentFile.links.download, onProgressDownload);
-            }
-            const onProgressPageLoading = ({ loaded, total }) => {
-                if (total > 0) {
-                    setProcessingProgress({ type: 'loadingPages', value: (loaded / total) * 100 });
-                }
-            }
-
-            const imagesList = [];
-
-            const pdf = await (pdfjsLib.getDocument({ data: file }).promise);
-            onProgressPageLoading({ loaded: 0, total: pdf.numPages })
-
-            for (let i = 1; i <= pdf.numPages; i++) {
-
-                let img = await loadPdfPage(pdf, i);
-                imagesList.push({
-                    index: i - 1,
-                    data: img,
-                    selected: false,
-                    split: false,
-                    splitValue: null,
-                    trimValue: null
-                });
-                onProgressPageLoading({ loaded: i, total: pdf.numPages })
-            }
+            const imagesList = await runWorkerJob({ type: 'extract', url: currentFile.links.download });
 
             setImages((e) => [...e, ...imagesList]);
             if (imagesList.length > 0) setSelectedImage(imagesList[0]);
@@ -233,12 +277,19 @@ const BookProcessPage = () => {
         setSelectedImage(newImage);
     };
 
+    const copySplitAndCropSettings = (target, source) => {
+        target.split = source.split;
+        target.splitValue = source.splitValue;
+        target.splitValueBottom = source.splitValueBottom;
+        target.crop = source.crop;
+        target.cropValue = source.cropValue;
+    };
+
     const applySettingsToAll = () => {
         if (selectedImage && images && images.length > 0) {
             const newImages = [...images];
             for (var i = 0; i < newImages.length; i++) {
-                newImages[i].split = selectedImage.split;
-                newImages[i].splitValue = selectedImage.splitValue;
+                copySplitAndCropSettings(newImages[i], selectedImage);
             }
             setImages(newImages);
         }
@@ -248,40 +299,52 @@ const BookProcessPage = () => {
         if (selectedImage && images && images.length > 0) {
             const newImages = [...images];
             for (var i = selectedImage.index + 1; i < newImages.length; i++) {
-                newImages[i].split = selectedImage.split;
-                newImages[i].splitValue = selectedImage.splitValue;
+                copySplitAndCropSettings(newImages[i], selectedImage);
             }
             setImages(newImages);
         }
     }
 
+    const applySettingsToAllPrevious = () => {
+        if (selectedImage && images && images.length > 0) {
+            const newImages = [...images];
+            for (var i = 0; i < selectedImage.index; i++) {
+                copySplitAndCropSettings(newImages[i], selectedImage);
+            }
+            setImages(newImages);
+        }
+    }
+
+    const allImagesSelected = images.length > 0 && images.every(x => x.selected);
+    const someImagesSelected = images.some(x => x.selected) && !allImagesSelected;
+
+    const toggleSelectImage = (index) => {
+        setImages(prev => prev.map((img, i) => i === index ? { ...img, selected: !img.selected } : img));
+    };
+
+    const toggleSelectAllImages = (checked) => {
+        setImages(prev => prev.map(img => ({ ...img, selected: checked })));
+    };
+
     const savePages = async () => {
+        const selectedImages = images.filter(x => x.selected);
+        if (selectedImages.length === 0) {
+            return;
+        }
+
         setProcessingProgress({ type: 'savingPages', value: 0 });
+        setIsUploading(true);
 
         try {
-            const isRtl = () => languages[book?.language]?.dir === 'rtl';
+            const isRtl = languages[book?.language]?.dir === 'rtl';
 
-            setProcessingProgress({ type: 'savingPages', value: 0 });
+            await runWorkerJob({ type: 'save', images: selectedImages, saveUrl: book.links.create_multiple, isRtl });
 
-            const data = [];
-            for (let i = 0; i < images.length; i++) {
-                const image = images[i];
-                if (image.split) {
-                    const splitImageObj = await splitImage({ URI: image.data, splitPercentage: image.splitValue, rtl: isRtl });
-                    data.push(splitImageObj);
-                } else {
-                    data.push(image.data);
-                }
-            }
-
-            const files = data.flat().map(d => dataURItoBlob(d));
-            const chunkSize = 10;
-            for (let i = 0; i < files.length; i += chunkSize) {
-                const chunk = files.slice(i, i + chunkSize);
-                await (createBookPageWithImage({ book, fileList: chunk }).unwrap())
-                setProcessingProgress({ type: 'savingPages', value: (i * 100) / files.length });
-            }
+            dispatch(booksApi.util.invalidateTags(["Book", "BookPages"]));
+            setImages([]);
+            setSelectedImage(null);
             success({ message: t("pages.actions.upload.success") })
+            navigate(`/libraries/${libraryId}/books/${bookId}?section=pages`);
         }
         catch (e) {
             console.error(e)
@@ -289,6 +352,7 @@ const BookProcessPage = () => {
         }
         finally {
             setProcessingProgress({ type: 'idle', value: 0 });
+            setIsUploading(false);
         }
     }
 
@@ -296,16 +360,31 @@ const BookProcessPage = () => {
     const canGoNext = useMemo(() => selectedImage && selectedImage.index < images.length - 1, [images.length, selectedImage]);
     const canGoPrevious = useMemo(() => selectedImage && selectedImage.index > 0, [selectedImage]);
 
+    const selectImage = (newImage) => {
+        if (hasUnsavedChanges) {
+            modals.openConfirmModal({
+                title: t('book.actions.unsavedChanges.title'),
+                centered: true,
+                children: <Text size="sm">{t('book.actions.unsavedChanges.message')}</Text>,
+                labels: { confirm: t('actions.discard'), cancel: t('actions.cancel') },
+                confirmProps: { color: 'red' },
+                onConfirm: () => setSelectedImage(newImage),
+            });
+        } else {
+            setSelectedImage(newImage);
+        }
+    }
+
     const goNext = () => {
         if (canGoNext) {
             const currentIndex = images.findIndex(x => x.index === selectedImage.index);
-            setSelectedImage(images[currentIndex + 1]);
+            selectImage(images[currentIndex + 1]);
         }
     }
     const goPrevious = () => {
         if (canGoPrevious) {
             const currentIndex = images.findIndex(x => x.index === selectedImage.index);
-            setSelectedImage(images[currentIndex - 1]);
+            selectImage(images[currentIndex - 1]);
         }
     }
     //---------------Zoom --------------------------
@@ -331,7 +410,8 @@ const BookProcessPage = () => {
         ['mod+shift+ArrowDown', goNext],
         ['mod+shift+alt+S', savePages],
         ['mod+shift+A', applySettingsToAll],
-        ['mod+shift+N', applySettingsToAllNext]
+        ['mod+shift+N', applySettingsToAllNext],
+        ['mod+shift+P', applySettingsToAllPrevious]
     ])
     //-------------Rendering---------------------
     if (errorLoadingBook) {
@@ -355,7 +435,7 @@ const BookProcessPage = () => {
                 { title: t(book?.title), href: `/libraries/${libraryId}/books/${bookId}`, icon: IconNames.Book },
                 { title: t('book.files.title'), href: `/libraries/${libraryId}/books/${bookId}?section=files`, icon: IconNames.Files },
                 {
-                    title: currentFile?.fileName ?? t('book.actions.loadFileImages.title'), icon: IconNames.Pages, items: book?.contents?.map(c => ({
+                    title: currentFile?.fileName ?? t('book.actions.loadFileImages.title'), icon: IconNames.Pages, items: book?.contents?.filter(c => c.mimeType === 'application/pdf').map(c => ({
                         title: c.fileName,
                         key: c.id,
                         icon: IconNames.File,
@@ -363,10 +443,15 @@ const BookProcessPage = () => {
                     }))
                 },
             ]} />
+        <If condition={Boolean(book?.pageCount) && showExistingPagesWarning}>
+            <Alert variant="light" color="yellow" icon={<IconAlert />} mb="sm" withCloseButton
+                onClose={() => setShowExistingPagesWarning(false)}
+                title={t('book.actions.loadFileImages.existingPagesWarning', { count: book?.pageCount })} />
+        </If>
         <If condition={!busy && currentFile && !hasImagesLoaded}>
-            <Card withBorder >
-                <Stack my={100} mx="auto" >
-                    <IconFiles height={64} style={{ color: 'var(--ink-soft)' }} />
+            <Card withBorder style={{ height: 'calc(100vh - 260px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Stack align="center">
+                    <IconFilePdf height={64} style={{ color: 'var(--ink-soft)' }} />
                     <Title order={3} m="lg">
                         {currentFile?.fileName}
                     </Title>
@@ -380,83 +465,135 @@ const BookProcessPage = () => {
             <BusyContent t={t} processingProgress={processingProgress} />
         </If>
         <If condition={hasImagesLoaded && !busy}>
-            <Container fluid bg="var(--mantine-color-body)" ref={ref}>
-                <Group my="md">
+            <Container fluid bg="var(--mantine-color-body)" ref={ref}
+                style={{
+                    height: `calc(100vh - ${fullscreen ? 106 : 260}px)`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                }}>
+                <Toolbar withBorder={false} bg="var(--paper-deep)" mb="md" mt={fullscreen ? 'md' : 0} style={{ flex: '0 0 auto' }}>
                     <Tooltip label={t("actions.save")}>
-                        <Button variant="default" size="sm" onClick={savePages} >
+                        <ActionIcon variant="default" size="lg" onClick={savePages} >
                             <IconSave />
-                        </Button>
+                        </ActionIcon>
                     </Tooltip>
-                    <Button.Group>
-                        <Tooltip label={t("book.actions.applySplitToAll.title")}>
-                            <Button variant="default" size="sm" onClick={applySettingsToAll} >
-                                <IconSettingApplyAll />
-                            </Button>
-                        </Tooltip>
-                        <Tooltip label={t("book.actions.applySplitToAllBelow.title")}>
-                            <Button variant="default" size="sm" onClick={applySettingsToAllNext} >
-                                <IconSettingApplyDown />
-                            </Button>
-                        </Tooltip>
-                    </Button.Group>
+                    <Toolbar.Divider />
+                    <Tooltip label={t("book.actions.applySplitToAll.title")}>
+                        <ActionIcon variant="default" size="lg" onClick={applySettingsToAll} >
+                            <IconSettingApplyAll />
+                        </ActionIcon>
+                    </Tooltip>
+                    <Tooltip label={t("book.actions.applySplitToAllAbove.title")}>
+                        <ActionIcon variant="default" size="lg" onClick={applySettingsToAllPrevious} >
+                            <IconSettingApplyUp />
+                        </ActionIcon>
+                    </Tooltip>
+                    <Tooltip label={t("book.actions.applySplitToAllBelow.title")}>
+                        <ActionIcon variant="default" size="lg" onClick={applySettingsToAllNext} >
+                            <IconSettingApplyDown />
+                        </ActionIcon>
+                    </Tooltip>
                     <span style={{ flex: 1 }} />
-                    <Button.Group>
+                    <Group gap={0} wrap="nowrap">
                         <Tooltip label={t("actions.zoonIn")}>
-                            <Button variant="default" size="sm" onClick={zoomIn} >
+                            <ActionIcon variant="default" size="lg" onClick={zoomIn}
+                                style={{ borderStartEndRadius: 0, borderEndEndRadius: 0, borderInlineEndWidth: 0 }}>
                                 <IconZoomIn />
-                            </Button>
+                            </ActionIcon>
                         </Tooltip>
                         <Tooltip label={t("actions.zoonReset")}>
-                            <Button variant="default" size="sm" onClick={resetZoom} >
+                            <Text dir="ltr" ta="center" miw={48} fz="xs" ff={theme.fontFamily} onClick={resetZoom} style={{
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                height: 'var(--ai-size-lg, 2.25rem)',
+                                border: '1px solid var(--mantine-color-default-border)',
+                                borderRadius: 0,
+                            }}>
                                 {`${zoom}%`}
-                            </Button>
+                            </Text>
                         </Tooltip>
                         <Tooltip label={t("actions.zoonOut")}>
-                            <Button variant="default" size="sm" onClick={zoomOut} >
+                            <ActionIcon variant="default" size="lg" onClick={zoomOut}
+                                style={{ borderStartStartRadius: 0, borderEndStartRadius: 0, borderInlineStartWidth: 0 }}>
                                 <IconZoomOut />
-                            </Button>
+                            </ActionIcon>
                         </Tooltip>
-                    </Button.Group>
-                    <Button.Group>
+                    </Group>
+                    <Toolbar.Divider />
+                    <Group gap={0} wrap="nowrap">
                         <Tooltip label={t("actions.previous")}>
-                            <Button variant="default" size="sm" disabled={!canGoPrevious} onClick={goPrevious} >
+                            <ActionIcon variant="default" size="lg" disabled={!canGoPrevious} onClick={goPrevious}
+                                style={{ borderStartEndRadius: 0, borderEndEndRadius: 0, borderInlineEndWidth: 0 }}>
                                 {lang.isRtl ? <IconRight /> : <IconLeft />}
-                            </Button>
+                            </ActionIcon>
                         </Tooltip>
-                        <Button variant="default" size="sm">
+                        <Text dir="ltr" ta="center" miw={60} fz="xs" ff={theme.fontFamily} style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            height: 'var(--ai-size-lg, 2.25rem)',
+                            border: '1px solid var(--mantine-color-default-border)',
+                            borderRadius: 0,
+                        }}>
                             {selectedImage ? `${selectedImage.index + 1} / ${images.length}` : ''}
-                        </Button>
+                        </Text>
                         <Tooltip label={t("actions.next")}>
-                            <Button variant="default" size="sm" disabled={!canGoNext} onClick={goNext} >
+                            <ActionIcon variant="default" size="lg" disabled={!canGoNext} onClick={goNext}
+                                style={{ borderStartStartRadius: 0, borderEndStartRadius: 0, borderInlineStartWidth: 0 }}>
                                 {lang.isRtl ? <IconLeft /> : <IconRight />}
-                            </Button>
+                            </ActionIcon>
                         </Tooltip>
-                    </Button.Group>
+                    </Group>
+                    <Toolbar.Divider />
                     <Help t={t} />
                     <Tooltip key="fullscreen" label={t(fullscreen ? "actions.fullscreenExit" : "actions.fullscreen")}>
-                        <Button variant="default" size="sm" onClick={toggle} >
+                        <ActionIcon variant="default" size="lg" onClick={toggle} >
                             {fullscreen ? <IconFullScreenExit /> : <IconFullScreen />}
-                        </Button>
+                        </ActionIcon>
                     </Tooltip>
-                </Group>
-                <Card withBorder >
-                    <Grid mih={50} >
-                        <Grid.Col span="content">
-                            <ScrollArea style={{ height: `calc(100vh - ${fullscreen ? 90 : 260}px)`, position: 'relative' }}>
-                                <Stack gap="sm">
+                </Toolbar>
+                <Splitter orientation="horizontal" style={{ flex: '1 1 auto', minHeight: 0 }}>
+                    <Splitter.Pane defaultSize="20%" minSize="12%" maxSize="40%">
+                        <Card withBorder radius={0} h="100%" p={0} style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Group p="xs" style={{ flex: '0 0 auto', borderBottom: '1px solid var(--mantine-color-default-border)' }}>
+                                <Checkbox
+                                    checked={allImagesSelected}
+                                    indeterminate={someImagesSelected}
+                                    onChange={(event) => toggleSelectAllImages(event.currentTarget.checked)}
+                                    label={t("actions.selectAll")}
+                                />
+                            </Group>
+                            <ScrollArea style={{ flex: '1 1 auto', minHeight: 0 }} type="auto">
+                                <div style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
+                                    gap: 'var(--mantine-spacing-sm)',
+                                    padding: 'var(--mantine-spacing-sm)',
+                                }}>
                                     {images.map((x, index) => (
                                         <Card withBorder key={`image-list-${index}`}
                                             shadow={selectedImage?.index === x.index ? 'md' : null}
-                                            style={{ borderColor: selectedImage?.index === x.index ? theme.colors.blue[6] : theme.colors.gray[6] }}
-                                            onClick={() => setSelectedImage(x)} >
-                                            <Image src={x.data} w={200} />
+                                            style={{ position: 'relative', borderColor: selectedImage?.index === x.index ? theme.colors.blue[6] : theme.colors.gray[6] }}
+                                            onClick={() => selectImage(x)} >
+                                            <div onClick={(event) => event.stopPropagation()}
+                                                style={{ position: 'absolute', top: 6, right: 6, zIndex: 1 }}>
+                                                <Checkbox
+                                                    checked={Boolean(x.selected)}
+                                                    onChange={() => toggleSelectImage(index)}
+                                                />
+                                            </div>
+                                            <Image src={x.data} w="100%" />
                                         </Card>
                                     ))}
-                                </Stack>
+                                </div>
                             </ScrollArea>
-                        </Grid.Col>
-                        <Grid.Col span="auto">
-                            <Card withBorder style={{ height: `calc(100vh - ${fullscreen ? 90 : 260}px)`, position: 'relative' }}>
+                        </Card>
+                    </Splitter.Pane>
+                    <Splitter.Pane defaultSize="80%" minSize="60%">
+                        <Card withBorder radius={0} h="100%" p={0}>
+                            <ScrollArea h="100%" type="auto">
                                 <PageImageEditor t={t} isRtl={lang.isRtl}
                                     zoom={zoom}
                                     image={selectedImage}
@@ -465,11 +602,12 @@ const BookProcessPage = () => {
                                     onPrevious={goPrevious}
                                     canGoPrevious={canGoPrevious}
                                     onChange={updateImage}
+                                    onDirtyChange={setHasUnsavedChanges}
                                 />
-                            </Card>
-                        </Grid.Col>
-                    </Grid>
-                </Card>
+                            </ScrollArea>
+                        </Card>
+                    </Splitter.Pane>
+                </Splitter>
             </Container>
         </If >
     </Container >);

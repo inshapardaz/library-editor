@@ -5,7 +5,7 @@ import { useDeleteAuthorMutation } from '@/store/slices/authors.api';
 import DeleteButton from "@/components/deleteButton";
 //---------------------------------
 
-const AuthorDeleteButton = ({ libraryId, author, t, onDeleted }) => {
+const AuthorDeleteButton = ({ libraryId, author, t, onDeleted, ...props }) => {
 
     const [deleteAuthor, { isLoading: isDeleting }] = useDeleteAuthorMutation();
 
@@ -18,6 +18,7 @@ const AuthorDeleteButton = ({ libraryId, author, t, onDeleted }) => {
         isDeleting={isDeleting}
         onDelete={() => { return deleteAuthor({ libraryId, authorId: author.id }).unwrap() }}
         onDeleted={onDeleted}
+        {...props}
     />)
 }
 

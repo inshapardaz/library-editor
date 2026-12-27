@@ -1,15 +1,14 @@
 import PropTypes from 'prop-types';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 // UI library imports
 import {
-    Button,
-    Card,
+    Badge,
+    Box,
     Center,
     Container,
     Divider,
-    Grid,
     Group,
     Skeleton,
     Space,
@@ -17,6 +16,7 @@ import {
     Tabs,
     rem
 } from '@mantine/core';
+import classes from './book.module.css';
 
 // Local imports
 import { useGetBookQuery } from '@/store/slices/books.api';
@@ -27,11 +27,12 @@ import FavoriteButton from '@/components/books/favoriteButton';
 import AuthorsAvatar from '@/components/authors/authorsAvatar';
 import CategoriesList from '@/components/categories/categoriesList';
 import BookInfo from '@/components/books/bookInfo';
+import BookActionsCard from '@/components/books/bookActionsCard';
 import PageHeader from "@/components/pageHeader";
 import Error from '@/components/error';
 import If from '@/components/if';
 import Img from '@/components/img';
-import { IconBook, IconEditBook, IconPages, IconChapters, IconFiles } from '@/components/icons';
+import { IconBook, IconPages, IconChapters, IconFiles } from '@/components/icons';
 import IconNames from '@/components/iconNames'
 import BookFilesList from '@/components/books/files/bookFilesList';
 import { BookStatus, PageStatus } from '@/models';
@@ -86,22 +87,18 @@ const BookPage = () => {
 
     if (loadingBook) {
         return (<Container fluid mt="sm">
-            <Grid
-                mih={50}
-            >
-                <Grid.Col span={{ base: 12, md: 4, lg: 3 }}>
+            <div className={classes.layout}>
+                <div className={classes.sidebarTop}>
                     <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
-                </Grid.Col>
-                <Grid.Col span={{ base: 12, md: 8, lg: 9 }}>
+                </div>
+                <div className={classes.content}>
+                    <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" mb="md" />
                     <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
-                </Grid.Col>
-                <Grid.Col span={{ base: 12, md: 4, lg: 3 }}>
+                </div>
+                <div className={classes.sidebarBottom}>
                     <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
-                </Grid.Col>
-                <Grid.Col span={{ base: 12, md: 8, lg: 9 }}>
-                    <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
-                </Grid.Col>
-            </Grid>
+                </div>
+            </div>
         </Container>);
     }
 
@@ -119,8 +116,9 @@ const BookPage = () => {
 
     const icon = <Center h={450}><IconBook width={250} style={{ color: 'var(--ink-soft)' }} /></Center>;
 
-    return (<Container fluid mt="sm">
+    return (<Container fluid>
         <PageHeader title={book.title}
+            defaultIcon={IconNames.Book}
             subTitle={
                 <Group visibleFrom='md'>
                     <AuthorsAvatar libraryId={libraryId} authors={book?.authors} showNames />
@@ -134,75 +132,77 @@ const BookPage = () => {
                     </If>
                 </Group>
             }
-            details={book.description}
             breadcrumbs={[
                 { title: t('header.home'), href: `/libraries/${libraryId}`, icon: IconNames.Home },
                 { title: t('header.books'), href: `/libraries/${libraryId}/books`, icon: IconNames.Books },
+                { title: book.title, icon: IconNames.Book },
             ]}
             actions={[
                 (<FavoriteButton key="book-fav-button" book={book} size={24} />),
-                (<span key="book-spacer" style={{ flex: 1 }} />),
-                (<Button key="book-edit" component={Link} to={`/libraries/${libraryId}/books/${book.id}/edit`} variant='default' leftSection={<IconEditBook />} >{t('actions.edit')}</Button>)
             ]} />
         <Container size="responsive">
-            <Grid
-                mih={50}
-            >
-                <Grid.Col span="content">
-                    <Img
-                        src={book?.links?.image}
-                        h={rem(400)}
-                        w="auto"
-                        radius="md"
-                        alt={book?.title}
-                        fit='contain'
-                        fallback={icon}
-                    />
+            <div className={classes.layout}>
+                <div className={classes.sidebarTop}>
+                    <Center>
+                        <Img
+                            src={book?.links?.image}
+                            h={rem(400)}
+                            w="auto"
+                            radius="md"
+                            alt={book?.title}
+                            fit='contain'
+                            fallback={icon}
+                        />
+                    </Center>
+                    <Space h="md" />
+                    <BookActionsCard libraryId={libraryId} book={book} />
+                </div>
+                <div className={classes.content}>
+                    <Tabs value={section} onChange={onChange}>
+                        <Tabs.List>
+                            <Tabs.Tab value="chapters" leftSection={<IconChapters style={{ color: 'var(--ink-soft)' }} />}
+                                rightSection={<Badge size="xs" color="accent" circle>{book.chapterCount ?? 0}</Badge>}>
+                                <Box visibleFrom='md' component='span'>{t('book.chapters')}</Box>
+                            </Tabs.Tab>
+                            <Tabs.Tab value="pages" leftSection={<IconPages style={{ color: 'var(--ink-soft)' }} />}
+                                rightSection={<Badge size="xs" color="accent" circle>{book.pageCount ?? 0}</Badge>}>
+                                <Box visibleFrom='md' component='span'>{t('book.pages')}</Box>
+                            </Tabs.Tab>
+                            <Tabs.Tab value="files" leftSection={<IconFiles style={{ color: 'var(--ink-soft)' }} />}
+                                rightSection={<Badge size="xs" color="accent" circle>{book.contents?.length ?? 0}</Badge>}>
+                                <Box visibleFrom='md' component='span'>{t('book.files.title')}</Box>
+                            </Tabs.Tab>
+                        </Tabs.List>
+
+                        <Tabs.Panel value="chapters" pt="md">
+                            <BookChaptersList libraryId={libraryId} book={book} isLoading={loadingBook} />
+                        </Tabs.Panel>
+
+                        <Tabs.Panel value="pages" pt="md">
+                            <BookPagesList libraryId={libraryId} book={book} isLoading={loadingBook}
+                                writerAssignmentFilter={writerAssignmentFilter}
+                                reviewerAssignmentFilter={reviewerAssignmentFilter}
+                                sortDirection={sortDirection}
+                                status={status}
+                                pageNumber={pageNumber}
+                                pageSize={pageSize}
+                            />
+                        </Tabs.Panel>
+
+                        <Tabs.Panel value="files" pt="md">
+                            <BookFilesList libraryId={libraryId} book={book} isLoading={loadingBook} />
+                        </Tabs.Panel>
+                    </Tabs>
+                </div>
+                <div className={classes.sidebarBottom}>
                     <Stack hiddenFrom='md'>
-                        <Space h="md" />
                         <AuthorsAvatar libraryId={libraryId} authors={book?.authors} showNames />
                         <BookSeriesInfo libraryId={libraryId} book={book} />
                     </Stack>
-                    <Space h="md" />
+                    <Space h="md" hiddenFrom='md' />
                     <BookInfo libraryId={libraryId} book={book} isLoading={loadingBook} />
-                </Grid.Col>
-                <Grid.Col span="auto">
-                    <Card withBorder>
-                        <Tabs value={section} onChange={onChange}>
-                            <Tabs.List>
-                                <Tabs.Tab value="chapters" leftSection={<IconChapters style={{ color: 'var(--ink-soft)' }} />}>
-                                    {t('book.chapters')}
-                                </Tabs.Tab>
-                                <Tabs.Tab value="pages" leftSection={<IconPages style={{ color: 'var(--ink-soft)' }} />}>
-                                    {t('book.pages')}
-                                </Tabs.Tab>
-                                <Tabs.Tab value="files" leftSection={<IconFiles style={{ color: 'var(--ink-soft)' }} />}>
-                                    {t('book.files.title')}
-                                </Tabs.Tab>
-                            </Tabs.List>
-
-                            <Tabs.Panel value="chapters">
-                                <BookChaptersList libraryId={libraryId} book={book} isLoading={loadingBook} />
-                            </Tabs.Panel>
-
-                            <Tabs.Panel value="pages">
-                                <BookPagesList libraryId={libraryId} book={book} isLoading={loadingBook}
-                                    writerAssignmentFilter={writerAssignmentFilter}
-                                    reviewerAssignmentFilter={reviewerAssignmentFilter}
-                                    sortDirection={sortDirection}
-                                    status={status}
-                                    pageNumber={pageNumber}
-                                    pageSize={pageSize}
-                                />
-                            </Tabs.Panel>
-
-                            <Tabs.Panel value="files">
-                                <BookFilesList libraryId={libraryId} book={book} isLoading={loadingBook} />
-                            </Tabs.Panel>
-                        </Tabs>
-                    </Card>
-                </Grid.Col>
-            </Grid>
+                </div>
+            </div>
         </Container>
     </Container>);
 }

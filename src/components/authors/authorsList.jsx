@@ -1,6 +1,9 @@
 import PropTypes from 'prop-types';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
+
+// Ui Library
+import { Button } from '@mantine/core';
 
 // Local imports
 import { useGetAuthorsQuery } from "@/store/slices/authors.api";
@@ -11,7 +14,8 @@ import { updateLinkToAuthorsPage } from '@/utils';
 import AuthorTypeToggle from './authorTypeToggle';
 import SortMenu from '@/components/sortMenu';
 import SortDirectionToggle from '@/components/sortDirectionToggle';
-import { IconName, IconType } from "@/components/icons";
+import { IconName, IconType, IconAdd } from "@/components/icons";
+import If from '@/components/if';
 //------------------------------
 
 const AuthorsList = ({
@@ -24,6 +28,8 @@ const AuthorsList = ({
     pageNumber,
     pageSize,
     showSearch = true,
+    showTypeToggle = true,
+    showAddButton = true,
 }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -78,6 +84,11 @@ const AuthorsList = ({
         errorDetail={t('authors.error.loading.detail')}
         showViewToggle={true}
         viewToggleKey='authors-list-view'
+        actions={
+            <If condition={showAddButton}>
+                <Button variant='default' leftSection={<IconAdd />} component={Link} to={`/libraries/${libraryId}/authors/add`}>{t('author.actions.add.label')}</Button>
+            </If>
+        }
         cardRender={author => (<AuthorCard libraryId={libraryId} key={author.id} author={author} />)}
         listItemRender={author => (<AuthorListItem libraryId={libraryId} key={author.id} author={author} />)}
         onReload={refetch}
@@ -97,7 +108,7 @@ const AuthorsList = ({
         }))}
         extraFilters={
             <>
-                <SortMenu options={authorSortOptions} value={sortBy} onChange={value => navigate(updateLinkToAuthorsPage(location, {
+                <SortMenu options={authorSortOptions} value={sortBy} iconOnly onChange={value => navigate(updateLinkToAuthorsPage(location, {
                     pageNumber: 1,
                     sortBy: value,
                 }))} />
@@ -105,10 +116,11 @@ const AuthorsList = ({
                     pageNumber: 1,
                     sortDirection: dir,
                 }))} />
-                <AuthorTypeToggle value={authorType} onChange={onAuthorTypeChanged} />
+                {showTypeToggle && <AuthorTypeToggle value={authorType} onChange={onAuthorTypeChanged} />}
             </>
         }
-        cols={{ base: 1, xs: 2, sm: 3, md: 4, lg: 4, xl: 6 }}
+        fluid
+        fluidMinWidth={220}
     />;
 }
 
@@ -123,6 +135,8 @@ AuthorsList.propTypes = {
     pageNumber: PropTypes.number,
     pageSize: PropTypes.number,
     showSearch: PropTypes.bool,
+    showTypeToggle: PropTypes.bool,
+    showAddButton: PropTypes.bool,
 }
 
 export default AuthorsList;

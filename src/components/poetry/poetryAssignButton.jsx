@@ -12,7 +12,7 @@ import UserSelect from '@/components/userSelect';
 
 // ------------------------------------------------------
 
-const PoetryAssignButton = ({ libraryId, articles = [], t, type, buttonSize, showIcon = true, onCompleted = () => { } }) => {
+const PoetryAssignButton = ({ libraryId, articles = [], t, type, buttonSize, buttonStyle, showIcon = true, onCompleted = () => { } }) => {
     const user = useSelector(state => state.auth.user)
     const [assignArticles, { isLoading: isAssigning }] = useAssignArticlesMutation();
     const count = articles ? articles.length : 0;
@@ -42,7 +42,7 @@ const PoetryAssignButton = ({ libraryId, articles = [], t, type, buttonSize, sho
             tooltip={t('poetry.actions.assign.label')}
             buttonType={type}
             buttonSize={buttonSize}
-            variant="default" size="xs"
+            buttonStyle={buttonStyle}
             disabled={count === 0}
             icon={showIcon && <IconAssign />}
             sliderTitle={t("poetry.actions.assign.title", { count })}
@@ -71,6 +71,7 @@ PoetryAssignButton.propTypes = {
     libraryId: PropTypes.string,
     type: PropTypes.string,
     buttonSize: PropTypes.string,
+    buttonStyle: PropTypes.object,
     showIcon: PropTypes.bool,
     articles: PropTypes.arrayOf(
         PropTypes.shape({

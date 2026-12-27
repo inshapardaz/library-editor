@@ -35,10 +35,25 @@ const en = {
             sunny: "Sunny",
             solarised: "Solarised",
         },
+        accentColor: "Accent colour",
+        accentDefault: "Default",
+        accentColors: {
+            blue: "Blue",
+            violet: "Violet",
+            teal: "Teal",
+            green: "Green",
+            orange: "Orange",
+            pink: "Pink",
+            red: "Red",
+        },
         urduFont: "Urdu font",
         language: "Switch language",
+        languageTitle: "Language",
         nastaleeq: "Nastaleeq",
         naskh: "Naskh",
+    },
+    settings: {
+        title: "Settings",
     },
     footer: {
         copyrights: "Copyrights Nawishta. All rights reserved.",
@@ -51,9 +66,12 @@ const en = {
         no: "No",
         close: "Close",
         retry: "Retry",
+        back: "Back",
         save: "Save",
         edit: "Edit",
+        manage: "Manage",
         delete: "Delete",
+        view: "View",
         cancel: "Cancel",
         ok: "OK",
         resizeImage: "Resize Image",
@@ -71,12 +89,23 @@ const en = {
         fullscreen: "Full screen",
         fullscreenExit: "Exit full screen",
         reset: "Reset",
-        help: "Help"
+        help: "Help",
+        selectAll: "Select all",
+        discard: "Discard changes",
+        go: "Go"
     },
     errors: {
         imageRequired:
             "Only image files are expected. Please select an image file.",
         pdfRequired: "Only PDF files are expected. Please select a PDF file.",
+    },
+    imageEditor: {
+        changeImage: "Change image",
+        editImage: "Edit image",
+        title: "Edit image",
+        zoom: "Zoom",
+        apply: "Apply",
+        error: "Unable to edit the image. Please try again.",
     },
     login: {
         title: "Login",
@@ -264,11 +293,21 @@ const en = {
         viewAll: "View All"
     },
     library: {
+        detailsTabLabel: "Details",
+        usersTabLabel: "Users",
         noDescription: "No Description",
         isPublic: "Public Library",
         loadingError: "Unable to load library",
         bookCount_one: "1 book",
         bookCount_other: "{{count}} books",
+        authorCount_one: "1 author",
+        authorCount_other: "{{count}} authors",
+        seriesCount_one: "1 series",
+        seriesCount_other: "{{count}} series",
+        visibility: {
+            public: "Public",
+            members: "Members Only",
+        },
         email: {
             label: "Owner Email",
             placeholder: "Email of owner",
@@ -309,6 +348,8 @@ const en = {
         fileStoreSource: {
             label: "file Store Source",
             placeholder: "Select File store source",
+            placeholderKeepExisting: "Leave blank to keep the current value",
+            editHint: "This value is never shown back for security reasons. Leave it blank to keep the existing configuration, or enter a new value to replace it.",
             required: "File Store Source is required",
         },
         databaseConnection: {
@@ -319,11 +360,12 @@ const en = {
             add: {
                 label: "Add new library",
                 title: "New Library",
+                description: "Create a new library to organize your own collection.",
                 success: "Library created successfully.",
                 error: "Error creating library.",
             },
             edit: {
-                title: "Editing '{{title}}'",
+                title: "Manage '{{title}}'",
                 success: "Library saved successfully.",
                 error: "Error saving library",
             },
@@ -410,7 +452,11 @@ const en = {
                 title: "Error loading books",
                 detail: "Unexpected error occured loading books. Please retry again."
             }
-        }
+        },
+        sidebar: {
+            title: "Filters",
+            searchPlaceholder: "Title, author, series...",
+        },
     },
     book: {
         title: {
@@ -475,6 +521,7 @@ const en = {
         beingProofRead: "Book in proof reading",
         favorites: "Favorites",
         noDescription: "No details...",
+        details: "Details",
         chapters: "Chapters",
         chapterCount_zero: "No chapter",
         chapterCount_one: "1 chapter",
@@ -496,7 +543,12 @@ const en = {
             upload: {
                 title: "Drag images here or click to select files",
                 message: "Attach as many files as you like, each file should not exceed 300mb",
-            }
+            },
+            checksum: {
+                title: "Checksum",
+                copied: "Checksum copied to clipboard",
+            },
+            duplicateWarning: "This file has the same content as another file in this book",
         },
         actions: {
             addFavorite: {
@@ -508,7 +560,12 @@ const en = {
                 error: 'Error removing book from favorites.'
             },
             read: {
-                title: "Read book"
+                title: "Read book",
+                ebook: "Read as eBook",
+                pages: "Read scanned pages",
+                epub: "Read EPUB",
+                pdf: "Read PDF",
+                markdown: "Read text",
             },
             download: {
                 title: "Download book"
@@ -518,6 +575,9 @@ const en = {
                 title: "New Book",
                 success: "Book created successfully.",
                 error: "Error creating book.",
+            },
+            upload: {
+                label: "Upload multiple books",
             },
             edit: {
                 title: "Editing '{{title}}'",
@@ -536,7 +596,11 @@ const en = {
                 title: "Upload file",
                 success: "File uploaded successfully.",
                 error: "Error uploading file.",
-                invalidFileTypeError: "Unacceptable file type. You can upload PDF or Word Documents"
+                invalidFileTypeError: "Unacceptable file type. You can upload PDF, Word Documents or EPUB files",
+                duplicateConfirm: {
+                    title: "Duplicate file?",
+                    message: "A file with the exact same content already exists on this book. Do you still want to upload it?",
+                }
             },
             deleteFile: {
                 title: "Delete file?",
@@ -563,6 +627,8 @@ const en = {
                 selectOtherFile: "Select other file",
                 page: "Page {{current}} of {{total}}",
                 loadSavedSetting: "Load previously saved settings",
+                existingPagesWarning:
+                    "This book already has {{count}} page(s). Processing this file will add new pages alongside the existing ones.",
                 messages: {
                     downloadingFile: "Downloading file...",
                     loadingPages:
@@ -584,11 +650,25 @@ const en = {
                 moveRight: "Move Right",
                 save: "Save page split"
             },
+            crop: {
+                title: "Crop",
+                top: "Top",
+                bottom: "Bottom",
+                left: "Left",
+                right: "Right"
+            },
+            unsavedChanges: {
+                title: "Unsaved changes",
+                message: "This page has unsaved split/crop changes. Discard them and continue?"
+            },
             applySplitToAll: {
                 title: "Apply split to all pages.",
             },
             applySplitToAllBelow: {
                 title: "Apply split to all pages after the current one.",
+            },
+            applySplitToAllAbove: {
+                title: "Apply split to all pages before the current one.",
             },
             processAndSave: {
                 title: "Process split and save pages",
@@ -605,10 +685,20 @@ const en = {
                 message:
                     "Are you sure you want to publish book '{{title}}'? It will merge text in all pages and save into chapters. It will overwrite all chapter contents.",
                 publishFilesOnly: "Publish files only",
+                outputTypes: {
+                    label: "Output files",
+                    placeholder: "Select file formats to generate",
+                },
                 publishTypes: {
-                    None: "No files",
+                    None: "Merge chapters only",
                     Word: "Word Document",
                     Epub: "Ebook (EPub)",
+                    Text: "Text file",
+                    Markdown: "Markdown file",
+                },
+                template: {
+                    label: "Word template",
+                    placeholder: "Default (no template)",
                 },
                 busyMessage: "Publishing book....",
                 updateBookStatus: "Mark book as published?",
@@ -964,9 +1054,7 @@ const en = {
         poetryCount_zero: "No Poetry",
         poetryCount_one: "1 poetry",
         poetryCount_other: "{{count}} poetries",
-        booksTabLabel: "Books ({{count}})",
-        writingsTabLabel: "Writings ({{count}})",
-        poetryTabLabel: "Poetry ({{count}})",
+        noContent: "This author has no books, writings or poetry to show yet.",
         error: {
             loading: {
                 title: "Error loading author",
@@ -999,11 +1087,16 @@ const en = {
     authors: {
         empty: "No author",
         description: "Authors of litrature",
+        allAuthors: "All Authors",
         error: {
             loading: {
                 title: "Error loading authors",
                 detail: "Unexpected error occured loading authors. Please retry again."
             }
+        },
+        sidebar: {
+            title: "Filters",
+            searchPlaceholder: "Name of the author",
         },
     },
     user: {
@@ -1074,6 +1167,10 @@ const en = {
                 title: "Error loading writings",
                 detail: "Unexpected error occured loading writings. Please retry again."
             }
+        },
+        sidebar: {
+            title: "Filters",
+            searchPlaceholder: "Title, author...",
         },
     },
     writing: {
@@ -1180,6 +1277,10 @@ const en = {
                 title: "Error loading poetry",
                 detail: "Unexpected error occured loading poetry. Please retry again."
             }
+        },
+        sidebar: {
+            title: "Filters",
+            searchPlaceholder: "Title, author...",
         },
     },
     poetry: {
@@ -1302,6 +1403,10 @@ const en = {
             required: "Name is required for series",
         },
         description: "Collection of series of books",
+        sidebar: {
+            title: "Filters",
+            searchPlaceholder: "Name of the series",
+        },
         actions: {
             add: {
                 label: "Add new series",
@@ -1356,6 +1461,10 @@ const en = {
         },
         search: {
             placeholder: "Search periodicals...",
+        },
+        sidebar: {
+            title: "Filters",
+            searchPlaceholder: "Name of the periodical",
         },
     },
     periodical: {
@@ -1427,6 +1536,7 @@ const en = {
         },
     },
     issue: {
+        details: "Details",
         articleCount_zero: "No article",
         articleCount_one: "1 article",
         articleCount_other: "{{count}} articles",
@@ -1487,7 +1597,12 @@ const en = {
             upload: {
                 title: "Drag images here or click to select files",
                 message: "Attach as many files as you like, each file should not exceed 300mb",
-            }
+            },
+            checksum: {
+                title: "Checksum",
+                copied: "Checksum copied to clipboard",
+            },
+            duplicateWarning: "This file has the same content as another file in this issue",
         },
         pages: {
             title: "Pages",
@@ -1500,6 +1615,13 @@ const en = {
             }
         },
         actions: {
+            read: {
+                title: "Read issue",
+                ebook: "Read articles",
+                pages: "Read scanned pages",
+                epub: "Read EPUB",
+                pdf: "Read PDF",
+            },
             add: {
                 label: "Add new issue",
                 title: "New issue",
@@ -1524,6 +1646,11 @@ const en = {
                 title: "Upload file",
                 success: "File uploaded successfully.",
                 error: "Error uploading file.",
+                invalidFileTypeError: "Unacceptable file type. You can upload PDF or Word Documents",
+                duplicateConfirm: {
+                    title: "Duplicate file?",
+                    message: "A file with the exact same content already exists on this issue. Do you still want to upload it?",
+                }
             },
             deleteFile: {
                 title: "Delete file?",
@@ -1537,6 +1664,12 @@ const en = {
             viewFile: {
                 title: "View file",
                 error: "Error opening file.",
+            },
+            setCover: {
+                title: "Set cover image",
+                message: "Are you sure you want to set cover image for the issue?",
+                success: "Issue cover image set successfully.",
+                error: "Error setting issue cover image.",
             },
             loadFileImages: {
                 title: "Load File Images",
@@ -1716,6 +1849,12 @@ const en = {
                 titleMissing: "Content Not Available.",
                 subTitle: "Please try a different language below.",
                 subTitleMissing: "Please visit us later.",
+            },
+        },
+        error: {
+            loading: {
+                title: "Error loading article",
+                detail: "Unexpected error occured loading article. Please retry again."
             },
         },
     },
