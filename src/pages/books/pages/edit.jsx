@@ -281,7 +281,12 @@ const BookPageEditPage = () => {
             ]}
             actions={actions}
         />
-        <Box style={{ height: `calc(100vh - ${fullscreen ? '68px' : '128px'})`, overflow: 'hidden', position: 'relative' }} bg="var(--mantine-color-body)" >
+        <Box style={{
+            height: `calc(100vh - ${fullscreen ? '68px' : '128px'})`,
+            overflow: 'hidden',
+            position: 'relative',
+            margin: '0 calc(var(--mantine-spacing-md) * -1)',
+        }} bg="var(--mantine-color-body)" >
             <If condition={showImge}>
                 <Splitter orientation="horizontal" sizes={splitterSizes} onSizeChange={setSplitterSizes} style={{ height: '100%' }}>
                     <Splitter.Pane>
