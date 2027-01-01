@@ -647,19 +647,10 @@ const en = {
             split: {
                 title: "Split",
                 moveLeft: "Move Left",
-                moveRight: "Move Right",
-                save: "Save page split"
+                moveRight: "Move Right"
             },
             crop: {
-                title: "Crop",
-                top: "Top",
-                bottom: "Bottom",
-                left: "Left",
-                right: "Right"
-            },
-            unsavedChanges: {
-                title: "Unsaved changes",
-                message: "This page has unsaved split/crop changes. Discard them and continue?"
+                title: "Crop"
             },
             applySplitToAll: {
                 title: "Apply split to all pages.",

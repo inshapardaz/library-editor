@@ -171,6 +171,7 @@ const IconNames = {
     SettingApplyUp: "settingApplyUp",
     SettingApplyAll: "settingApplyAll",
     SplitVertical: "splitVertical",
+    Crop: "crop",
     Help: "help",
     Insert: "insert",
     HorizontalRule: "horizontalRule",

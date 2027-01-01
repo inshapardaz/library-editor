@@ -5,8 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
 // UI Library Imports
-import { ActionIcon, Alert, Button, Card, Checkbox, Container, Divider, Group, Image, LoadingOverlay, Popover, Progress, ScrollArea, Splitter, Stack, Text, Title, Toolbar, Tooltip, useMantineTheme } from "@mantine/core";
-import { modals } from '@mantine/modals';
+import { ActionIcon, Alert, Button, Card, Checkbox, Container, Divider, Group, Image, LoadingOverlay, Popover, Progress, ScrollArea, Splitter, Stack, Switch, Text, Title, Toolbar, Tooltip, useMantineTheme } from "@mantine/core";
 
 // Local Import
 import { useGetBookQuery, booksApi } from '@/store/slices/books.api';
@@ -23,6 +22,7 @@ import {
     IconFullScreenExit,
     IconFullScreen,
     IconSave,
+    IconCrop,
     IconHelp,
     IconAlert,
     IconDownloadDocument,
@@ -53,7 +53,7 @@ const BusyContent = ({ processingProgress, t }) => {
 
     const BusyIcon = busyIcons[processingProgress.type] ?? IconFilePdf;
 
-    return (<Card withBorder style={{ height: 'calc(100vh - 260px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    return (<Card withBorder style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Stack align="center" w={300}>
             <BusyIcon height={64} style={{ color: 'var(--ink-soft)' }} />
             <Progress size={40} striped animated value={processingProgress.value} w="100%" />
@@ -123,12 +123,6 @@ const Help = ({ t }) => {
                 </Group>
                 <Divider />
                 <Group justify="space-between" wrap="nowrap">
-                    {t("book.actions.split.save")}
-                    <Text size="xs" c="dimmed">
-                        ⌘ + Shift + X
-                    </Text>
-                </Group>
-                <Group justify="space-between" wrap="nowrap">
                     {t("book.actions.split.title")}
                     <Text size="xs" c="dimmed">
                         ⌘ + Shift + D
@@ -169,9 +163,13 @@ const BookProcessPage = () => {
     const [processingProgress, setProcessingProgress] = useState({ type: 'idle', value: 0 });
     const [images, setImages] = useState([]);
     const [selectedImage, setSelectedImage] = useState(null);
-    const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [zoom, setZoom] = useLocalStorage({ key: "page-image-editor-zoom", defaultValue: 100 });
     const [showExistingPagesWarning, setShowExistingPagesWarning] = useState(true);
+    // Shared across every book's process page, not per-book, so the split
+    // only needs to be set up once.
+    const [splitterSizes, setSplitterSizes] = useLocalStorage({ key: "book-process-splitter-sizes", defaultValue: ["20%", "80%"] });
+    const pageImageEditorRef = useRef(null);
+    const [editorState, setEditorState] = useState({ checked: false, cropChecked: false });
 
     //-----------Data operations----------------
     const {
@@ -361,18 +359,7 @@ const BookProcessPage = () => {
     const canGoPrevious = useMemo(() => selectedImage && selectedImage.index > 0, [selectedImage]);
 
     const selectImage = (newImage) => {
-        if (hasUnsavedChanges) {
-            modals.openConfirmModal({
-                title: t('book.actions.unsavedChanges.title'),
-                centered: true,
-                children: <Text size="sm">{t('book.actions.unsavedChanges.message')}</Text>,
-                labels: { confirm: t('actions.discard'), cancel: t('actions.cancel') },
-                confirmProps: { color: 'red' },
-                onConfirm: () => setSelectedImage(newImage),
-            });
-        } else {
-            setSelectedImage(newImage);
-        }
+        setSelectedImage(newImage);
     }
 
     const goNext = () => {
@@ -424,7 +411,14 @@ const BookProcessPage = () => {
 
     const busy = loadingBook | loading | isUploading | processingProgress.type !== 'idle';
     const hasImagesLoaded = images && images.length > 0;
-    return (<Container padding="sm" fluid>
+    return (<Container fluid p="sm" style={{
+        height: 'calc(100dvh - var(--app-shell-header-height, 60px) - (var(--mantine-spacing-sm) * 2))',
+        maxWidth: '100%',
+        marginInline: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+    }}>
         <LoadingOverlay visible={loadingBook} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />
         <PageHeader
             title={t('book.actions.loadFileImages.title')}
@@ -449,8 +443,8 @@ const BookProcessPage = () => {
                 title={t('book.actions.loadFileImages.existingPagesWarning', { count: book?.pageCount })} />
         </If>
         <If condition={!busy && currentFile && !hasImagesLoaded}>
-            <Card withBorder style={{ height: 'calc(100vh - 260px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Stack align="center">
+            <Card withBorder style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Stack align="center" w="100%" maw={420}>
                     <IconFilePdf height={64} style={{ color: 'var(--ink-soft)' }} />
                     <Title order={3} m="lg">
                         {currentFile?.fileName}
@@ -465,13 +459,24 @@ const BookProcessPage = () => {
             <BusyContent t={t} processingProgress={processingProgress} />
         </If>
         <If condition={hasImagesLoaded && !busy}>
-            <Container fluid bg="var(--mantine-color-body)" ref={ref}
+            <Container fluid p={0} bg="var(--mantine-color-body)" ref={ref}
                 style={{
-                    height: `calc(100vh - ${fullscreen ? 106 : 260}px)`,
+                    flex: 1,
+                    minHeight: 0,
+                    maxWidth: '100%',
+                    marginInline: 0,
                     display: 'flex',
                     flexDirection: 'column',
                 }}>
                 <Toolbar withBorder={false} bg="var(--paper-deep)" mb="md" mt={fullscreen ? 'md' : 0} style={{ flex: '0 0 auto' }}>
+                    <Checkbox
+                        ml="xs"
+                        checked={allImagesSelected}
+                        indeterminate={someImagesSelected}
+                        onChange={(event) => toggleSelectAllImages(event.currentTarget.checked)}
+                        label={t("actions.selectAll")}
+                    />
+                    <Toolbar.Divider />
                     <Tooltip label={t("actions.save")}>
                         <ActionIcon variant="default" size="lg" onClick={savePages} >
                             <IconSave />
@@ -491,6 +496,16 @@ const BookProcessPage = () => {
                     <Tooltip label={t("book.actions.applySplitToAllBelow.title")}>
                         <ActionIcon variant="default" size="lg" onClick={applySettingsToAllNext} >
                             <IconSettingApplyDown />
+                        </ActionIcon>
+                    </Tooltip>
+                    <Toolbar.Divider />
+                    <Switch ml="xs" label={t("book.actions.split.title")}
+                        checked={Boolean(editorState.checked)}
+                        onChange={() => pageImageEditorRef.current?.toggleSplit()} />
+                    <Tooltip label={t("book.actions.crop.title")}>
+                        <ActionIcon ml="xs" size="lg" variant={editorState.cropChecked ? 'filled' : 'default'}
+                            onClick={() => pageImageEditorRef.current?.toggleCrop()}>
+                            <IconCrop />
                         </ActionIcon>
                     </Tooltip>
                     <span style={{ flex: 1 }} />
@@ -554,17 +569,10 @@ const BookProcessPage = () => {
                         </ActionIcon>
                     </Tooltip>
                 </Toolbar>
-                <Splitter orientation="horizontal" style={{ flex: '1 1 auto', minHeight: 0 }}>
-                    <Splitter.Pane defaultSize="20%" minSize="12%" maxSize="40%">
+                <Splitter orientation="horizontal" style={{ flex: '1 1 auto', minHeight: 0 }}
+                    onSizeChange={setSplitterSizes}>
+                    <Splitter.Pane defaultSize={splitterSizes[0]} minSize="12%" maxSize="40%">
                         <Card withBorder radius={0} h="100%" p={0} style={{ display: 'flex', flexDirection: 'column' }}>
-                            <Group p="xs" style={{ flex: '0 0 auto', borderBottom: '1px solid var(--mantine-color-default-border)' }}>
-                                <Checkbox
-                                    checked={allImagesSelected}
-                                    indeterminate={someImagesSelected}
-                                    onChange={(event) => toggleSelectAllImages(event.currentTarget.checked)}
-                                    label={t("actions.selectAll")}
-                                />
-                            </Group>
                             <ScrollArea style={{ flex: '1 1 auto', minHeight: 0 }} type="auto">
                                 <div style={{
                                     display: 'grid',
@@ -591,10 +599,10 @@ const BookProcessPage = () => {
                             </ScrollArea>
                         </Card>
                     </Splitter.Pane>
-                    <Splitter.Pane defaultSize="80%" minSize="60%">
+                    <Splitter.Pane defaultSize={splitterSizes[1]} minSize="60%">
                         <Card withBorder radius={0} h="100%" p={0}>
                             <ScrollArea h="100%" type="auto">
-                                <PageImageEditor t={t} isRtl={lang.isRtl}
+                                <PageImageEditor ref={pageImageEditorRef} t={t} isRtl={lang.isRtl}
                                     zoom={zoom}
                                     image={selectedImage}
                                     onNext={goNext}
@@ -602,7 +610,7 @@ const BookProcessPage = () => {
                                     onPrevious={goPrevious}
                                     canGoPrevious={canGoPrevious}
                                     onChange={updateImage}
-                                    onDirtyChange={setHasUnsavedChanges}
+                                    onStateChange={setEditorState}
                                 />
                             </ScrollArea>
                         </Card>

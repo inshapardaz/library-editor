@@ -33,6 +33,7 @@ import {
     IconFilter
 } from '@/components/icons';
 import { BookStatus } from '@/models';
+import { getBookStatusText, BookStatusIcon } from './bookStatusIcon';
 import { updateLinkToBooksPage } from '@/utils';
 import SidebarSearch from '@/components/sidebarSearch';
 import classes from './booksSideBar.module.css';
@@ -52,6 +53,14 @@ const BooksSideBar = ({ query, status, selectedCategory, favorite, read }) => {
 
     const { data: categories, isFetching, error }
         = useGetCategoriesQuery({ libraryId }, { skip: libraryId == null });
+
+    const statusFilters = [
+        BookStatus.AvailableForTyping,
+        BookStatus.BeingTyped,
+        BookStatus.ReadyForProofRead,
+        BookStatus.ProofRead,
+        BookStatus.Published,
+    ];
 
     const header = (<Box className={classes.header}>
         <Group gap="xs" mb="sm">
@@ -121,6 +130,15 @@ const BooksSideBar = ({ query, status, selectedCategory, favorite, read }) => {
                 active={!selectedCategory && !favorite && !read && status === BookStatus.All}
                 leftSection={<IconBooks style={{ color: theme.colors.blue[9] }} />}
             />
+            <Divider my="xs" />
+            {statusFilters.map(statusFilter => (<NavLink
+                key={statusFilter}
+                component={Link}
+                to={`/libraries/${libraryId}/books?status=${statusFilter}`}
+                active={status === statusFilter}
+                label={getBookStatusText({ status: statusFilter, t })}
+                leftSection={<BookStatusIcon status={statusFilter} />}
+            />))}
             <Divider my="xs" />
             {!noCategories && categories.data.map(category => (<NavLink
                 key={category.id}

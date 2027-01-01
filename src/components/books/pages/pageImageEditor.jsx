@@ -1,22 +1,120 @@
 import PropTypes from 'prop-types';
-import { useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 // UI Library Imports
-import { Box, Button, Center, Group, Slider, Stack, Switch, Text, Tooltip } from "@mantine/core";
+import { Box, Button, Center, Group, Modal, Slider, Stack } from "@mantine/core";
 
 // Local imports
-import { IconSave, IconPage, IconSplitVertical } from '@/components/icons';
+import { IconChevronDown, IconChevronUp, IconPage } from '@/components/icons';
 import Img from '@/components/img';
 import If from '@/components/if';
 import { useHotkeys } from '@mantine/hooks';
+import { error } from '@/utils/notifications';
 //-------------------------------
 const max = 1000;
 const marks = [{ value: 500 }];
-const maxCrop = 45;
 const defaultCropValue = { top: 0, left: 0, right: 0, bottom: 0 };
+const minCropSize = 5; // smallest crop region kept, as a % of width/height
+const maxCropBoxWidth = 700;
+const maxCropBoxHeight = 480;
+
+const clamp = (value, min, maxValue) => Math.min(Math.max(value, min), maxValue);
+
+// Reads the image's natural pixel size: the crop popup sizes its box to the
+// same aspect ratio, so its drag handles work directly in percentages with
+// no separate pixel<->percent conversion needed.
+const getImageDimensions = (url) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.addEventListener('load', () => resolve({ width: img.naturalWidth, height: img.naturalHeight }));
+    img.addEventListener('error', reject);
+    img.src = url;
+});
+
+// Bakes the crop rectangle (top/left/right/bottom %, relative to the
+// image's natural size) into the image itself, returning a new PNG data
+// URL -- the crop is applied to the source immediately rather than stored
+// as metadata applied later at render time.
+const cropImageData = (dataUrl, cropPct, naturalSize) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.addEventListener('load', () => {
+        const { width: fullW, height: fullH } = naturalSize;
+        const x = (cropPct.left / 100) * fullW;
+        const y = (cropPct.top / 100) * fullH;
+        const w = Math.max(1, fullW - x - (cropPct.right / 100) * fullW);
+        const h = Math.max(1, fullH - y - (cropPct.bottom / 100) * fullH);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/png'));
+    });
+    img.addEventListener('error', reject);
+    img.src = dataUrl;
+});
+
+// One draggable handle on an edge of the crop rectangle; dragging it moves
+// only that edge's inset (top/left/right/bottom), expressed as a % of the
+// crop box, by listening on window so the drag keeps tracking outside the
+// small handle itself.
+const CropHandle = ({ edge, cropBoxRef, cropDraft, setCropDraft }) => {
+    const onPointerDown = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const box = cropBoxRef.current;
+        if (!box) return;
+        const rect = box.getBoundingClientRect();
+        const startX = event.clientX;
+        const startY = event.clientY;
+        const start = { ...cropDraft };
+
+        const onMove = (moveEvent) => {
+            const dxPct = ((moveEvent.clientX - startX) / rect.width) * 100;
+            const dyPct = ((moveEvent.clientY - startY) / rect.height) * 100;
+            setCropDraft((prev) => {
+                const next = { ...prev };
+                if (edge === 'left') next.left = clamp(start.left + dxPct, 0, 100 - start.right - minCropSize);
+                else if (edge === 'right') next.right = clamp(start.right - dxPct, 0, 100 - start.left - minCropSize);
+                else if (edge === 'top') next.top = clamp(start.top + dyPct, 0, 100 - start.bottom - minCropSize);
+                else if (edge === 'bottom') next.bottom = clamp(start.bottom - dyPct, 0, 100 - start.top - minCropSize);
+                return next;
+            });
+        };
+        const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+    };
+
+    const horizontal = edge === 'left' || edge === 'right';
+    const style = {
+        position: 'absolute',
+        touchAction: 'none',
+        cursor: horizontal ? 'ew-resize' : 'ns-resize',
+        background: 'var(--mantine-color-accent-6, var(--mantine-color-blue-6))',
+        border: '2px solid white',
+        borderRadius: 4,
+        ...(horizontal
+            ? { top: '50%', [edge]: 0, width: 10, height: 36, transform: `translate(${edge === 'left' ? '-50%' : '50%'}, -50%)` }
+            : { left: '50%', [edge]: 0, width: 36, height: 10, transform: `translate(-50%, ${edge === 'top' ? '-50%' : '50%'})` }),
+    };
+
+    return <div style={style} onPointerDown={onPointerDown} />;
+};
+
+CropHandle.propTypes = {
+    edge: PropTypes.oneOf(['top', 'bottom', 'left', 'right']).isRequired,
+    cropBoxRef: PropTypes.object.isRequired,
+    cropDraft: PropTypes.object.isRequired,
+    setCropDraft: PropTypes.func.isRequired,
+};
 //-------------------------------
-const PageImageEditor = ({ t, image, onChange = () => { }, onDirtyChange = () => { }, zoom, isRtl }) => {
-    const [dirty, setDirty] = useState(false);
+// Split/crop toggles live in the main toolbar (process.jsx), which drives
+// this component via `ref` (toggleSplit, toggleCrop) and is kept in sync via
+// onStateChange -- this component stays the source of truth for the current
+// image's editing state. Every change is applied (saved) immediately.
+const PageImageEditor = forwardRef(({ t, image, onChange = () => { }, onStateChange = () => { }, zoom, isRtl }, ref) => {
     const [checked, setChecked] = useState(false);
     const [sliderValue, setSliderValue] = useState(Number((max / 2).toFixed()));
     const [sliderValueBottom, setSliderValueBottom] = useState(Number((max / 2).toFixed()));
@@ -25,24 +123,55 @@ const PageImageEditor = ({ t, image, onChange = () => { }, onDirtyChange = () =>
     const boxRef = useRef(null);
     const [baseWidth, setBaseWidth] = useState(null);
 
+    const [cropModalOpened, setCropModalOpened] = useState(false);
+    const [cropDraft, setCropDraft] = useState(defaultCropValue);
+    const [cropNaturalSize, setCropNaturalSize] = useState(null);
+    const cropBoxRef = useRef(null);
+
     // Measured once per image (not on every container resize) so the displayed size
     // tracks the zoom level the user picked, instead of stretching when the splitter
     // pane is dragged to a new width.
     useEffect(() => {
         setBaseWidth(null);
         const frame = requestAnimationFrame(() => {
-            const parent = boxRef.current?.parentElement;
-            if (parent) {
-                setBaseWidth(parent.clientWidth);
+            // Box's own clientWidth (while its width is still 'auto', before this
+            // sets an explicit pixel width below) already excludes the Stack's
+            // padding -- using the parent's clientWidth instead would double count
+            // that padding and leave the split sliders short of the image's edges.
+            if (boxRef.current) {
+                setBaseWidth(boxRef.current.clientWidth);
             }
         });
         return () => cancelAnimationFrame(frame);
     }, [image?.data]);
 
 
+    // Applies an edit immediately (auto-save) using current state as the
+    // baseline, with the just-changed field(s) overridden.
+    const commit = (overrides) => {
+        const next = {
+            split: checked,
+            sliderValue,
+            sliderValueBottom,
+            crop: cropChecked,
+            cropValue,
+            data: image?.data,
+            ...overrides,
+        };
+        onChange({
+            ...image,
+            data: next.data,
+            split: next.split,
+            splitValue: (next.sliderValue / max) * 100,
+            splitValueBottom: (next.sliderValueBottom / max) * 100,
+            crop: next.crop,
+            cropValue: next.cropValue,
+        });
+    };
+
     const onChangeSplit = (chk) => {
         setChecked(chk);
-        setDirty(true)
+        commit({ split: chk });
     };
 
     // Moving the top slider keeps the line vertical (both ends move together);
@@ -51,34 +180,80 @@ const PageImageEditor = ({ t, image, onChange = () => { }, onDirtyChange = () =>
     const onChangeSplitValue = (newValue) => {
         setSliderValue(newValue);
         setSliderValueBottom(newValue);
-        setDirty(true)
+        commit({ sliderValue: newValue, sliderValueBottom: newValue });
     };
 
     const onChangeSplitValueBottom = (newValue) => {
         setSliderValueBottom(newValue);
-        setDirty(true)
+        commit({ sliderValueBottom: newValue });
     };
 
-    const onChangeCrop = (chk) => {
-        setCropChecked(chk);
-        setDirty(true)
-    };
-
-    const onChangeCropValue = (edge, value) => {
-        setCropValue(prev => ({ ...prev, [edge]: value }));
-        setDirty(true)
-    };
-
-    const save = () => {
-        if (dirty) {
-            var newImage = { ...image };
-            newImage.split = checked;
-            newImage.splitValue = (sliderValue / max) * 100;
-            newImage.splitValueBottom = (sliderValueBottom / max) * 100;
-            newImage.crop = cropChecked;
-            newImage.cropValue = cropValue;
-            onChange(newImage);
+    // Crop is edited in a popup: drag the rectangle's edges to resize it or
+    // drag inside it to move it, with no fixed aspect ratio. Always starts
+    // from an uncropped selection, since applying bakes the crop into the
+    // image itself (see applyCrop) rather than leaving anything to re-edit.
+    const openCropEditor = async () => {
+        try {
+            const size = await getImageDimensions(image.data);
+            setCropNaturalSize(size);
+        } catch {
+            setCropNaturalSize(null);
         }
+        setCropDraft(defaultCropValue);
+        setCropModalOpened(true);
+    };
+
+    const [applyingCrop, setApplyingCrop] = useState(false);
+
+    // Crops are destructive: applying bakes the selected rectangle into the
+    // image's own pixels right away (a new PNG), rather than keeping it as
+    // separate split/crop metadata for the render worker to apply later.
+    const applyCrop = async () => {
+        if (!cropNaturalSize) {
+            setCropModalOpened(false);
+            return;
+        }
+        setApplyingCrop(true);
+        try {
+            const newData = await cropImageData(image.data, cropDraft, cropNaturalSize);
+            setCropChecked(false);
+            setCropValue(defaultCropValue);
+            commit({ crop: false, cropValue: defaultCropValue, data: newData });
+            setCropModalOpened(false);
+        } catch {
+            error({ message: t('imageEditor.error') });
+        } finally {
+            setApplyingCrop(false);
+        }
+    };
+
+    // Dragging inside the crop rectangle (not on a handle, which stops the
+    // event before it gets here) moves the whole selection, keeping its
+    // width/height fixed.
+    const onCropMoveStart = (event) => {
+        event.preventDefault();
+        const box = cropBoxRef.current;
+        if (!box) return;
+        const rect = box.getBoundingClientRect();
+        const startX = event.clientX;
+        const startY = event.clientY;
+        const start = { ...cropDraft };
+        const width = 100 - start.left - start.right;
+        const height = 100 - start.top - start.bottom;
+
+        const onMove = (moveEvent) => {
+            const dxPct = ((moveEvent.clientX - startX) / rect.width) * 100;
+            const dyPct = ((moveEvent.clientY - startY) / rect.height) * 100;
+            const left = clamp(start.left + dxPct, 0, 100 - width);
+            const top = clamp(start.top + dyPct, 0, 100 - height);
+            setCropDraft({ left, right: 100 - width - left, top, bottom: 100 - height - top });
+        };
+        const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
     };
 
     useEffect(() => {
@@ -88,12 +263,17 @@ const PageImageEditor = ({ t, image, onChange = () => { }, onDirtyChange = () =>
         setSliderValueBottom(Number((image?.splitValueBottom != null ? (image.splitValueBottom * max) / 100 : topValue).toFixed()));
         setCropChecked(Boolean(image?.crop));
         setCropValue(image?.cropValue ?? defaultCropValue);
-        setDirty(false)
     }, [image, image?.split, image?.splitValue, image?.splitValueBottom, image?.crop, image?.cropValue]);
 
     useEffect(() => {
-        onDirtyChange(dirty);
-    }, [dirty, onDirtyChange]);
+        onStateChange({ checked, cropChecked });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [checked, cropChecked]);
+
+    useImperativeHandle(ref, () => ({
+        toggleSplit: () => onChangeSplit(!checked),
+        toggleCrop: () => openCropEditor(),
+    }));
 
     //------------------------------------------------------
 
@@ -101,7 +281,6 @@ const PageImageEditor = ({ t, image, onChange = () => { }, onDirtyChange = () =>
         [isRtl ? 'mod+shift+ArrowLeft' : 'mod+shift+ArrowRight', () => checked && onChangeSplitValue(sliderValue + 10)],
         [isRtl ? 'mod+shift+ArrowRight' : 'mod+shift+ArrowLeft', () => checked && onChangeSplitValue(sliderValue - 10)],
         ['mod+shift+D', () => onChangeSplit(!checked)],
-        ['mod+shift+X', () => dirty && save()]
     ])
     //------------------------------------------------------
 
@@ -117,45 +296,12 @@ const PageImageEditor = ({ t, image, onChange = () => { }, onDirtyChange = () =>
     const bottomSvgX = isRtl ? 100 - bottomPct : bottomPct;
 
     return (
-        <Stack style={{ flex: 1, overflow: 'hidden' }}>
-            <Group>
-                <Tooltip label={t('actions.save')} >
-                    <Button variant="default" disabled={!dirty} onClick={save}><IconSave /></Button>
-                </Tooltip>
-                <Switch label={t('book.actions.split.title')}
-                    checked={checked}
-                    onChange={(event) => onChangeSplit(event.currentTarget.checked)}
-                />
-                <Switch label={t('book.actions.crop.title')}
-                    checked={cropChecked}
-                    onChange={(event) => onChangeCrop(event.currentTarget.checked)}
-                />
-            </Group>
-            <If condition={cropChecked}>
-                <Group grow>
-                    <Stack gap={0}>
-                        <Text size="xs">{t('book.actions.crop.top')}</Text>
-                        <Slider min={0} max={maxCrop} value={cropValue.top} onChange={(v) => onChangeCropValue('top', v)} />
-                    </Stack>
-                    <Stack gap={0}>
-                        <Text size="xs">{t('book.actions.crop.bottom')}</Text>
-                        <Slider min={0} max={maxCrop} value={cropValue.bottom} onChange={(v) => onChangeCropValue('bottom', v)} />
-                    </Stack>
-                    <Stack gap={0}>
-                        <Text size="xs">{t('book.actions.crop.left')}</Text>
-                        <Slider min={0} max={maxCrop} value={cropValue.left} onChange={(v) => onChangeCropValue('left', v)} />
-                    </Stack>
-                    <Stack gap={0}>
-                        <Text size="xs">{t('book.actions.crop.right')}</Text>
-                        <Slider min={0} max={maxCrop} value={cropValue.right} onChange={(v) => onChangeCropValue('right', v)} />
-                    </Stack>
-                </Group>
-            </If>
+        <Stack p="md" style={{ flex: 1, overflow: 'hidden' }}>
             <Box ref={boxRef} style={{ flex: 1, width: displayWidth, position: 'relative' }} >
                 <If condition={checked}>
                     <Slider min={0} max={max} marks={marks} color="accent"
-                        thumbChildren={<IconSplitVertical height={32} />}
-                        thumbSize={32}
+                        thumbChildren={<IconChevronDown height={14} />}
+                        thumbSize={18}
                         onChange={onChangeSplitValue}
                         value={typeof sliderValue === 'number' ? sliderValue : 0} />
                 </If>
@@ -192,14 +338,61 @@ const PageImageEditor = ({ t, image, onChange = () => { }, onDirtyChange = () =>
 
                 <If condition={checked}>
                     <Slider min={0} max={max} marks={marks} color="accent"
-                        thumbChildren={<IconSplitVertical height={32} />}
-                        thumbSize={32}
+                        thumbChildren={<IconChevronUp height={14} />}
+                        thumbSize={18}
                         onChange={onChangeSplitValueBottom}
                         value={typeof sliderValueBottom === 'number' ? sliderValueBottom : 0} />
                 </If>
             </Box>
+            <Modal opened={cropModalOpened} onClose={() => setCropModalOpened(false)} title={t('book.actions.crop.title')} size="lg">
+                <Stack>
+                    {cropModalOpened && (() => {
+                        const aspect = cropNaturalSize ? cropNaturalSize.width / cropNaturalSize.height : 1;
+                        let boxWidth = maxCropBoxWidth;
+                        let boxHeight = boxWidth / aspect;
+                        if (boxHeight > maxCropBoxHeight) {
+                            boxHeight = maxCropBoxHeight;
+                            boxWidth = boxHeight * aspect;
+                        }
+                        return (
+                            <Box ref={cropBoxRef} mx="auto" style={{
+                                position: 'relative',
+                                width: boxWidth,
+                                height: boxHeight,
+                                maxWidth: '100%',
+                                overflow: 'hidden',
+                                backgroundColor: 'var(--paper-deep)',
+                            }}>
+                                <Img src={image?.data} radius="0" fallback={null} height="100%" width="100%" fit={null} style={{ width: '100%', height: '100%' }} />
+                                <div onPointerDown={onCropMoveStart} style={{
+                                    position: 'absolute',
+                                    left: `${cropDraft.left}%`,
+                                    right: `${cropDraft.right}%`,
+                                    top: `${cropDraft.top}%`,
+                                    bottom: `${cropDraft.bottom}%`,
+                                    boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.5)',
+                                    border: '2px dashed white',
+                                    cursor: 'move',
+                                    touchAction: 'none',
+                                }}>
+                                    <CropHandle edge="top" cropBoxRef={cropBoxRef} cropDraft={cropDraft} setCropDraft={setCropDraft} />
+                                    <CropHandle edge="bottom" cropBoxRef={cropBoxRef} cropDraft={cropDraft} setCropDraft={setCropDraft} />
+                                    <CropHandle edge="left" cropBoxRef={cropBoxRef} cropDraft={cropDraft} setCropDraft={setCropDraft} />
+                                    <CropHandle edge="right" cropBoxRef={cropBoxRef} cropDraft={cropDraft} setCropDraft={setCropDraft} />
+                                </div>
+                            </Box>
+                        );
+                    })()}
+                    <Group justify="flex-end">
+                        <Button variant="light" onClick={() => setCropModalOpened(false)}>{t('actions.cancel')}</Button>
+                        <Button onClick={applyCrop} loading={applyingCrop}>{t('imageEditor.apply')}</Button>
+                    </Group>
+                </Stack>
+            </Modal>
         </Stack>);
-}
+});
+
+PageImageEditor.displayName = 'PageImageEditor';
 
 PageImageEditor.propTypes = {
     image: PropTypes.shape({
@@ -219,7 +412,7 @@ PageImageEditor.propTypes = {
     }),
     t: PropTypes.any,
     onChange: PropTypes.func,
-    onDirtyChange: PropTypes.func,
+    onStateChange: PropTypes.func,
     zoom: PropTypes.number,
     isRtl: PropTypes.bool,
 };
