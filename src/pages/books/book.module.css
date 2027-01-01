@@ -4,6 +4,13 @@
   gap: var(--mantine-spacing-md);
 }
 
+/* On mobile the sidebar wrapper itself takes no part in layout (display: contents),
+   so its two children act as direct items of .layout and keep their own `order`,
+   letting the tab content appear between them in the single-column reading order. */
+.sidebar {
+  display: contents;
+}
+
 .sidebarTop {
   order: 1;
 }
@@ -20,21 +27,30 @@
 @media (min-width: $mantine-breakpoint-md) {
   .layout {
     grid-template-columns: 260px 1fr;
+    align-items: start;
   }
 
-  .sidebarTop {
+  /* A single grid item stacking both sidebar parts, so .content (which can grow very
+     tall) is never made to share row tracks with them -- that previously forced the
+     sidebar's two pieces apart, pushing sidebarBottom down the page. align-self: start
+     keeps it at its natural height, pinned to the top of the row, instead of being
+     stretched/pushed down to match .content's height; it scrolls with the page like
+     everything else. */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
     grid-column: 1;
     grid-row: 1;
+    align-self: start;
   }
 
   .sidebarBottom {
-    grid-column: 1;
-    grid-row: 2;
+    margin-top: var(--mantine-spacing-md);
   }
 
   .content {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1;
   }
 }
 

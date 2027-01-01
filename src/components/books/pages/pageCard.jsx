@@ -16,10 +16,11 @@ import PageEditForm from './pageEditForm';
 import PageDeleteButton from './pageDeleteButton';
 import PageOcrButton from './pageOcrButton';
 import PageAssignButton from './pageAssignButton';
+import PageStatusButton from './pageStatusButton';
 
 //-------------------------------------------
-const IMAGE_HEIGHT = 260;
-const IMAGE_WIDTH = 180;
+const IMAGE_HEIGHT = 290;
+const IMAGE_WIDTH = 200;
 
 const PageCard = ({ t, libraryId, book, page, index,
     isSelected = false,
@@ -59,18 +60,34 @@ const PageCard = ({ t, libraryId, book, page, index,
                                 <If condition={page.links.assign}>
                                     <PageAssignButton libraryId={libraryId} pages={[page]} t={t} type='outline' color='white' size='xs' fullWidth tooltipOpenDelay={2000} />
                                 </If>
+                                <If condition={page.links.update}>
+                                    <PageStatusButton pages={[page]} t={t} type='outline' color='white' size='xs' fullWidth tooltipOpenDelay={2000} />
+                                </If>
                             </Stack>
                         </div>
                     </Card.Section>
                     <Card.Section className={classes.pageCardFooter}>
-                        <Group gap={6} wrap="nowrap" px="xs" py={4}>
-                            <Checkbox size="xs" checked={isSelected}
-                                onChange={e => onSelectChanged(e.currentTarget.checked)} />
-                            <Text size="sm" fw={700} c="accent">{page.sequenceNumber}</Text>
-                            <Tooltip label={t(`editingStatus.${page.status}`)}>
-                                <EditingStatusIcon editingStatus={page.status} width={16} style={{ color: 'var(--ink-soft)' }} />
-                            </Tooltip>
-                        </Group>
+                        <Stack gap={2} px="xs" py={4}>
+                            <Group gap={6} wrap="nowrap">
+                                <Checkbox size="xs" checked={isSelected}
+                                    onChange={e => onSelectChanged(e.currentTarget.checked)} />
+                                <Text size="sm" fw={700} c="accent" component={Link}
+                                    to={`/libraries/${libraryId}/books/${book.id}/pages/${page.sequenceNumber}/contents/edit`}>
+                                    {page.sequenceNumber}
+                                </Text>
+                                <Tooltip label={t(`editingStatus.${page.status}`)}>
+                                    <EditingStatusIcon editingStatus={page.status} width={16} style={{ color: 'var(--ink-soft)' }} />
+                                </Tooltip>
+                            </Group>
+                            <If condition={page.chapterTitle}>
+                                <Tooltip label={page.chapterTitle} openDelay={500}>
+                                    <Text size="xs" c="dimmed" component={Link} truncate="end"
+                                        to={`/libraries/${libraryId}/books/${book.id}/pages/${page.sequenceNumber}/contents/edit`}>
+                                        {page.chapterTitle}
+                                    </Text>
+                                </Tooltip>
+                            </If>
+                        </Stack>
                     </Card.Section>
                 </Card>)
             }
@@ -90,6 +107,7 @@ PageCard.propTypes = {
     page: PropTypes.shape({
         sequenceNumber: PropTypes.number,
         status: PropTypes.string,
+        chapterTitle: PropTypes.string,
         links: PropTypes.shape({
             image: PropTypes.string,
             update: PropTypes.string,

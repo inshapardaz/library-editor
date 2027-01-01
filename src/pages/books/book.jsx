@@ -88,14 +88,16 @@ const BookPage = () => {
     if (loadingBook) {
         return (<Container fluid mt="sm">
             <div className={classes.layout}>
-                <div className={classes.sidebarTop}>
-                    <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
+                <div className={classes.sidebar}>
+                    <div className={classes.sidebarTop}>
+                        <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
+                    </div>
+                    <div className={classes.sidebarBottom}>
+                        <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
+                    </div>
                 </div>
                 <div className={classes.content}>
                     <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" mb="md" />
-                    <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
-                </div>
-                <div className={classes.sidebarBottom}>
                     <Skeleton height={SECONDARY_COL_HEIGHT} radius="md" />
                 </div>
             </div>
@@ -142,20 +144,30 @@ const BookPage = () => {
             ]} />
         <Container size="responsive">
             <div className={classes.layout}>
-                <div className={classes.sidebarTop}>
-                    <Center>
-                        <Img
-                            src={book?.links?.image}
-                            h={rem(400)}
-                            w="auto"
-                            radius="md"
-                            alt={book?.title}
-                            fit='contain'
-                            fallback={icon}
-                        />
-                    </Center>
-                    <Space h="md" />
-                    <BookActionsCard libraryId={libraryId} book={book} />
+                <div className={classes.sidebar}>
+                    <div className={classes.sidebarTop}>
+                        <Center>
+                            <Img
+                                src={book?.links?.image}
+                                h={rem(400)}
+                                w="auto"
+                                radius="md"
+                                alt={book?.title}
+                                fit='contain'
+                                fallback={icon}
+                            />
+                        </Center>
+                        <Space h="md" />
+                        <BookActionsCard libraryId={libraryId} book={book} />
+                    </div>
+                    <div className={classes.sidebarBottom}>
+                        <Stack hiddenFrom='md'>
+                            <AuthorsAvatar libraryId={libraryId} authors={book?.authors} showNames />
+                            <BookSeriesInfo libraryId={libraryId} book={book} />
+                        </Stack>
+                        <Space h="md" hiddenFrom='md' />
+                        <BookInfo libraryId={libraryId} book={book} isLoading={loadingBook} />
+                    </div>
                 </div>
                 <div className={classes.content}>
                     <Tabs value={section} onChange={onChange}>
@@ -193,14 +205,6 @@ const BookPage = () => {
                             <BookFilesList libraryId={libraryId} book={book} isLoading={loadingBook} />
                         </Tabs.Panel>
                     </Tabs>
-                </div>
-                <div className={classes.sidebarBottom}>
-                    <Stack hiddenFrom='md'>
-                        <AuthorsAvatar libraryId={libraryId} authors={book?.authors} showNames />
-                        <BookSeriesInfo libraryId={libraryId} book={book} />
-                    </Stack>
-                    <Space h="md" hiddenFrom='md' />
-                    <BookInfo libraryId={libraryId} book={book} isLoading={loadingBook} />
                 </div>
             </div>
         </Container>
