@@ -3,12 +3,23 @@
   overflow: hidden;
   border-radius: var(--mantine-radius-md);
   background-color: var(--paper-deep);
+  transition: outline-color 150ms ease;
+  outline: rem(2px) dashed transparent;
+  outline-offset: rem(-2px);
+}
+
+.dragOver {
+  outline-color: var(--mantine-color-blue-5);
+}
+
+.dragOver .overlay {
+  opacity: 1;
 }
 
 .overlay {
   position: absolute;
   inset: 0;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   background-color: rgba(0, 0, 0, 0.45);
   opacity: 0;
@@ -27,6 +38,11 @@
 
 .overlayButton:hover {
   background-color: rgba(0, 0, 0, 0.75);
+}
+
+.overlayButton:disabled {
+  background-color: rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.6);
 }
 
 .hiddenInput {
