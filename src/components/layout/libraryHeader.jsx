@@ -148,7 +148,7 @@ const LibraryHeader = ({ library }) => {
                             <SearchBox />
                             <AppSwitcher />
                             <SettingsDrawer />
-                            <ProfileDropDown />
+                            <ProfileDropDown libraryId={library.id} />
                         </Group>
                         <Burger opened={drawerOpened} onClick={toggleDrawer} hiddenFrom="sm" />
                     </Group>
@@ -243,7 +243,7 @@ const LibraryHeader = ({ library }) => {
                     <Divider my="sm" />
 
                     <Group justify="center" grow pb="xl" px="md">
-                        <ProfileDropDown />
+                        <ProfileDropDown libraryId={library.id} />
                     </Group>
                 </ScrollArea>
             </Drawer>

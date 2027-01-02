@@ -44,6 +44,7 @@ import IssuePageEditPage from "./periodicals/issue/pages/edit";
 import CommonWordPage from './tools/commonWordsPage'
 import UsersRedirectPage from "./users";
 import EditUserPage from "./users/edit";
+import BookTemplatesPage from "./bookTemplates";
 const Pages = {
     HomePage,
     Error403Page,
@@ -89,6 +90,7 @@ const Pages = {
     CommonWordPage,
     UsersRedirectPage,
     EditUserPage,
+    BookTemplatesPage,
 };
 
 export default Pages;

@@ -40,6 +40,7 @@ const Router = () => {
                         <Route path="/libraries/:libraryId/users/add" element={<Pages.EditUserPage />} />
                         <Route path="/libraries/:libraryId/users/:userId/edit" element={<Pages.EditUserPage />} />
                         <Route path="/libraries/:libraryId/users" element={<Pages.UsersRedirectPage />} />
+                        <Route path="/libraries/:libraryId/templates" element={<Pages.BookTemplatesPage />} />
                         <Route path="/libraries/:libraryId/writings/add" element={<Pages.AddWritingPage />} />
                         <Route path="/libraries/:libraryId/writings" element={<Pages.WritingsPage />} />
                         <Route path="/libraries/:libraryId/poetry/add" element={<Pages.AddPoetryPage />} />

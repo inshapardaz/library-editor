@@ -94,6 +94,7 @@ export const authSlice = createSlice({
 });
 
 export const isLoggedIn = (state) => state?.auth?.user != null;
+export const isSuperAdmin = (state) => state?.auth?.user?.isSuperAdmin === true;
 export const getLogoutStatus = (state) => state.auth.logoutStatus;
 export const getLogoutError = (state) => state.auth.logoutError;
 export const getUserStatus = (state) => state?.auth?.loadUserStatus;

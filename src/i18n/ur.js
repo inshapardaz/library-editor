@@ -48,6 +48,7 @@ const ur = {
         series: "سلسلہ جات",
         periodicals: "جرائد",
         users: "صارفین",
+        bookTemplates: "ورڈ سانچے",
     },
     appearance: {
         title: "ظاہری شکل",
@@ -95,6 +96,8 @@ const ur = {
         edit: "تدوین",
         manage: "انتظام",
         delete: "حذف کیجئے",
+        add: "شامل کریں",
+        download: "ڈاؤن لوڈ کریں",
         view: "دیکھیں",
         cancel: "اخراج",
         ok: "ٹھیک ہے",
@@ -437,6 +440,53 @@ const ur = {
             loading: {
                 title: "خرابی",
                 detail: "ذمرے کے حصول میں ناکامی ہوئی۔",
+            },
+        },
+    },
+    bookTemplate: {
+        title: "ورڈ سانچے",
+        description: {
+            label: "تفصیل",
+            placeholder: "تفصیل درج کیجیے",
+        },
+        name: {
+            label: "نام",
+            placeholder: "نام دیجیے",
+            required: "نام ضروری ہے"
+        },
+        file: {
+            upload: "سانچے کی فائل اپ لوڈ کریں",
+            replace: "سانچے کی فائل تبدیل کریں",
+            uploadSuccess: "سانچے کی فائل کامیابی سے اپ لوڈ ہو گئی۔",
+            uploadError: "سانچے کی فائل اپ لوڈ کرنے میں ناکامی ہوئی۔",
+            invalidFileTypeError: "صرف ورڈ (.doc، .docx) فائلیں قبول کی جاتی ہیں۔",
+        },
+        actions: {
+            add: {
+                title: "ورڈ سانچہ بنائیں",
+                success: "ورڈ سانچہ تخلیق کر دیا گیا ہے۔",
+                error: "ورڈ سانچے کی تخلیق نہیں ہو سکی۔"
+            },
+            edit: {
+                title: "ورڈ سانچے کی تدوین",
+                success: "ورڈ سانچہ محفوظ کر دیا گیا ہے۔",
+                error: "ورڈ سانچہ محفوظ کرنے میں ناکامی ہوئی۔"
+            },
+            delete: {
+                title: "ورڈ سانچہ حذف",
+                message: "کیا آپ \"{{name}}\" حذف کرنا چاہیں گے؟",
+                label: "\"{{name}}\" حذف کریں",
+                success: "\"{{name}}\" حذف کر دیا گیا ہے۔",
+                error: "\"{{name}}\" حذف کرنے میں ناکامی ہوئی۔"
+            }
+        },
+        list: {
+            empty: "کوئی ورڈ سانچہ موجود نہیں۔",
+            error: {
+                loading: {
+                    title: "خرابی",
+                    detail: "ورڈ سانچوں کے حصول میں ناکامی ہوئی۔",
+                },
             },
         },
     },
