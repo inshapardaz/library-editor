@@ -1,21 +1,28 @@
 import PropTypes from 'prop-types';
 
 // Ui Library Imports
-import { Group, rem, Text } from "@mantine/core";
-import { Dropzone, MS_WORD_MIME_TYPE } from "@mantine/dropzone";
+import { ActionIcon, FileButton, Tooltip } from "@mantine/core";
 
 // Local Imports
 import { useUpdateBookTemplateFileMutation } from '@/store/slices/bookTemplates.api';
-import { IconUploadAccept, IconUploadDocument, IconUploadReject } from '@/components/icons';
+import { IconUpload } from '@/components/icons';
 import { error, success } from '@/utils/notifications';
 //---------------------------------------
 
-const BookTemplateFileUpload = ({ t, libraryId, template }) => {
+// A book template is a Word template (.dot/.dotx) built from Word's own Normal.dotx,
+// in addition to the plain .doc/.docx documents Word can also save as.
+const ACCEPTED_EXTENSIONS = '.doc,.docx,.dot,.dotx';
+
+const BookTemplateFileUpload = ({ t, libraryId, template, ...props }) => {
     const [updateBookTemplateFile, { isLoading }] = useUpdateBookTemplateFileMutation();
 
-    const onDrop = (files) => {
-        const file = files[0];
+    const onChange = (file) => {
         if (!file) return;
+
+        if (!ACCEPTED_EXTENSIONS.split(',').some(ext => file.name.toLowerCase().endsWith(ext))) {
+            error({ message: t("bookTemplate.file.invalidFileTypeError") });
+            return;
+        }
 
         updateBookTemplateFile({ libraryId, templateId: template.id, payload: file })
             .unwrap()
@@ -26,30 +33,18 @@ const BookTemplateFileUpload = ({ t, libraryId, template }) => {
             });
     };
 
+    const tooltip = template?.links?.content ? t("bookTemplate.file.replace") : t("bookTemplate.file.upload");
+
     return (
-        <Dropzone
-            onDrop={onDrop}
-            onReject={() => error({ message: t("bookTemplate.file.invalidFileTypeError") })}
-            loading={isLoading}
-            maxSize={50 * 1024 ** 2}
-            accept={MS_WORD_MIME_TYPE}
-            multiple={false}
-        >
-            <Group justify="center" gap="md" mih={60} style={{ pointerEvents: 'none' }}>
-                <Dropzone.Accept>
-                    <IconUploadAccept width={rem(28)} height={rem(28)} style={{ color: 'var(--mantine-color-blue-6)' }} stroke={1.5} />
-                </Dropzone.Accept>
-                <Dropzone.Reject>
-                    <IconUploadReject width={rem(28)} height={rem(28)} style={{ color: 'var(--mantine-color-red-6)' }} stroke={1.5} />
-                </Dropzone.Reject>
-                <Dropzone.Idle>
-                    <IconUploadDocument width={rem(28)} height={rem(28)} style={{ color: 'var(--mantine-color-dimmed)' }} stroke={1.5} />
-                </Dropzone.Idle>
-                <Text size="sm" c="dimmed">
-                    {template?.links?.content ? t("bookTemplate.file.replace") : t("bookTemplate.file.upload")}
-                </Text>
-            </Group>
-        </Dropzone>
+        <FileButton onChange={onChange} accept={ACCEPTED_EXTENSIONS}>
+            {(fileButtonProps) => (
+                <Tooltip label={tooltip}>
+                    <ActionIcon {...props} {...fileButtonProps} variant="default" size="lg" loading={isLoading}>
+                        <IconUpload height={16} />
+                    </ActionIcon>
+                </Tooltip>
+            )}
+        </FileButton>
     );
 };
 

@@ -16,6 +16,7 @@
 @media (min-width: $mantine-breakpoint-md) {
   .layout {
     grid-template-columns: 260px 1fr;
+    align-items: start;
   }
 
   .sidebar {

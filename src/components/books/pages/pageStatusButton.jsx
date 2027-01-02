@@ -11,7 +11,7 @@ import EditingStatusSelect from '@/components/editingStatusSelect';
 
 // ------------------------------------------------------
 
-const PageStatusButton = ({ pages = [], t, type, showIcon = true, onCompleted = () => { } }) => {
+const PageStatusButton = ({ pages = [], t, type, color, size, fullWidth, tooltipOpenDelay, showIcon = true, onCompleted = () => { } }) => {
     const [updatePages, { isLoading: isUpdating }] = useUpdateBookPagesMutation();
     const count = pages ? pages.length : 0;
 
@@ -38,7 +38,11 @@ const PageStatusButton = ({ pages = [], t, type, showIcon = true, onCompleted = 
     return (<>
         <BatchActionDrawer t={t}
             tooltip={t('page.actions.updateStatus.title')}
+            tooltipOpenDelay={tooltipOpenDelay}
             buttonType={type}
+            buttonColor={color}
+            buttonSize={size}
+            fullWidth={fullWidth}
             presentation="modal"
             disabled={count === 0}
             icon={showIcon && <IconStatus />}
@@ -64,6 +68,10 @@ PageStatusButton.propTypes = {
     t: PropTypes.any,
     libraryId: PropTypes.string,
     type: PropTypes.string,
+    color: PropTypes.string,
+    size: PropTypes.string,
+    fullWidth: PropTypes.bool,
+    tooltipOpenDelay: PropTypes.number,
     showIcon: PropTypes.bool,
     pages: PropTypes.arrayOf(
         PropTypes.shape({

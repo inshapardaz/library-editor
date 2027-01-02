@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -10,14 +11,18 @@ import { modals } from '@mantine/modals';
 
 // Local Imports
 import classes from './profile.module.css';
-import { IconLogout, IconSettings, IconChangePassword, IconChevronDown } from "../icons";
+import { Icon, IconLogout, IconSettings, IconChangePassword, IconChevronDown } from "../icons";
+import IconNames from '@/components/iconNames';
+import If from '@/components/if';
 import { MAIN_SITE } from '@/config';
 import { accountUrl } from '@/utils/returnUrl';
+import { isSuperAdmin } from '@/store/slices/authSlice';
 //-----------------------------------
 
-const ProfileDropDown = () => {
+const ProfileDropDown = ({ libraryId }) => {
     const { t } = useTranslation();
     const user = useSelector(state => state.auth.user)
+    const isSuperAdminUser = useSelector(isSuperAdmin);
     const [userMenuOpened, setUserMenuOpened] = useState(false);
 
     const logoutClicked = () => modals.openConfirmModal({
@@ -63,6 +68,18 @@ const ProfileDropDown = () => {
                 </UnstyledButton>
             </Menu.Target>
             <Menu.Dropdown>
+                <If condition={isSuperAdminUser && libraryId}>
+                    <Menu.Item
+                        leftSection={
+                            <Icon name={IconNames.FileWord} height={16} />
+                        }
+                        component={Link}
+                        to={`/libraries/${libraryId}/templates`}
+                    >
+                        {t('header.bookTemplates')}
+                    </Menu.Item>
+                    <Menu.Divider />
+                </If>
                 <Menu.Item
                     leftSection={
                         <IconSettings size={16} stroke={1.5} />
@@ -70,6 +87,7 @@ const ProfileDropDown = () => {
                 >
                     {t('profile.title')}
                 </Menu.Item>
+                <Menu.Divider />
                 <Menu.Item
                     leftSection={
                         <IconChangePassword size={16} stroke={1.5} />
@@ -100,6 +118,10 @@ const ProfileDropDown = () => {
             to={`${MAIN_SITE}/account/register`}>
             {t('register.title')}
         </Button></>)
+};
+
+ProfileDropDown.propTypes = {
+    libraryId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
 };
 
 export default ProfileDropDown;

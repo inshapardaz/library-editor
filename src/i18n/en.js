@@ -24,6 +24,7 @@ const en = {
         series: "Series",
         periodicals: "Periodicals",
         users: "Users",
+        bookTemplates: "Word Templates",
     },
     appearance: {
         title: "Appearance",
@@ -71,6 +72,8 @@ const en = {
         edit: "Edit",
         manage: "Manage",
         delete: "Delete",
+        add: "Add",
+        download: "Download",
         view: "View",
         cancel: "Cancel",
         ok: "OK",
@@ -438,6 +441,53 @@ const en = {
             },
         },
     },
+    bookTemplate: {
+        title: "Word Templates",
+        description: {
+            label: "Description",
+            placeholder: "Please provide description",
+        },
+        name: {
+            label: "Name",
+            placeholder: "Please provide name",
+            required: "Name is required"
+        },
+        file: {
+            upload: "Upload template file",
+            replace: "Replace template file",
+            uploadSuccess: "Template file uploaded successfully.",
+            uploadError: "Error uploading template file.",
+            invalidFileTypeError: "Only Word (.doc, .docx) files are supported.",
+        },
+        actions: {
+            add: {
+                title: "Create Word Template",
+                success: "Word template created successfully.",
+                error: "Error creating word template."
+            },
+            edit: {
+                title: "Edit Word Template",
+                success: "Word template updated successfully.",
+                error: "Error saving word template."
+            },
+            delete: {
+                title: "Delete Word Template",
+                message: "Are you sure you want to remove \"{{name}}\"?",
+                label: "Delete \"{{name}}\"",
+                success: "\"{{name}}\" deleted successfully.",
+                error: "Error deleting \"{{name}}\"."
+            }
+        },
+        list: {
+            empty: "No word templates found.",
+            error: {
+                loading: {
+                    title: "Error",
+                    detail: "Unable to load word templates",
+                },
+            },
+        },
+    },
     books: {
         empty: "No books found.",
         title: "Books",
@@ -647,19 +697,10 @@ const en = {
             split: {
                 title: "Split",
                 moveLeft: "Move Left",
-                moveRight: "Move Right",
-                save: "Save page split"
+                moveRight: "Move Right"
             },
             crop: {
-                title: "Crop",
-                top: "Top",
-                bottom: "Bottom",
-                left: "Left",
-                right: "Right"
-            },
-            unsavedChanges: {
-                title: "Unsaved changes",
-                message: "This page has unsaved split/crop changes. Discard them and continue?"
+                title: "Crop"
             },
             applySplitToAll: {
                 title: "Apply split to all pages.",
@@ -847,6 +888,7 @@ const en = {
         },
         empty: {
             title: "No page found",
+            tryOtherFilters: "Try another filter:",
         },
         assignment: {
             all: "All",

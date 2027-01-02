@@ -48,6 +48,7 @@ const ur = {
         series: "سلسلہ جات",
         periodicals: "جرائد",
         users: "صارفین",
+        bookTemplates: "ورڈ سانچے",
     },
     appearance: {
         title: "ظاہری شکل",
@@ -95,6 +96,8 @@ const ur = {
         edit: "تدوین",
         manage: "انتظام",
         delete: "حذف کیجئے",
+        add: "شامل کریں",
+        download: "ڈاؤن لوڈ کریں",
         view: "دیکھیں",
         cancel: "اخراج",
         ok: "ٹھیک ہے",
@@ -440,6 +443,53 @@ const ur = {
             },
         },
     },
+    bookTemplate: {
+        title: "ورڈ سانچے",
+        description: {
+            label: "تفصیل",
+            placeholder: "تفصیل درج کیجیے",
+        },
+        name: {
+            label: "نام",
+            placeholder: "نام دیجیے",
+            required: "نام ضروری ہے"
+        },
+        file: {
+            upload: "سانچے کی فائل اپ لوڈ کریں",
+            replace: "سانچے کی فائل تبدیل کریں",
+            uploadSuccess: "سانچے کی فائل کامیابی سے اپ لوڈ ہو گئی۔",
+            uploadError: "سانچے کی فائل اپ لوڈ کرنے میں ناکامی ہوئی۔",
+            invalidFileTypeError: "صرف ورڈ (.doc، .docx) فائلیں قبول کی جاتی ہیں۔",
+        },
+        actions: {
+            add: {
+                title: "ورڈ سانچہ بنائیں",
+                success: "ورڈ سانچہ تخلیق کر دیا گیا ہے۔",
+                error: "ورڈ سانچے کی تخلیق نہیں ہو سکی۔"
+            },
+            edit: {
+                title: "ورڈ سانچے کی تدوین",
+                success: "ورڈ سانچہ محفوظ کر دیا گیا ہے۔",
+                error: "ورڈ سانچہ محفوظ کرنے میں ناکامی ہوئی۔"
+            },
+            delete: {
+                title: "ورڈ سانچہ حذف",
+                message: "کیا آپ \"{{name}}\" حذف کرنا چاہیں گے؟",
+                label: "\"{{name}}\" حذف کریں",
+                success: "\"{{name}}\" حذف کر دیا گیا ہے۔",
+                error: "\"{{name}}\" حذف کرنے میں ناکامی ہوئی۔"
+            }
+        },
+        list: {
+            empty: "کوئی ورڈ سانچہ موجود نہیں۔",
+            error: {
+                loading: {
+                    title: "خرابی",
+                    detail: "ورڈ سانچوں کے حصول میں ناکامی ہوئی۔",
+                },
+            },
+        },
+    },
     bookStatus: {
         Published: "شائع ہو چکی ہے",
         AvailableForTyping: "ٹائپ کے لیے دستیاب",
@@ -673,19 +723,10 @@ const ur = {
             split: {
                 title: "تقسیم کریں",
                 moveLeft: "تقسیمی خط بائیں جانب کو ہٹائیں",
-                moveRight: "تقسیمی خط دائیں جانب کو ہٹائیں",
-                save: "صفحے کی تقسیم محفوظ کریں"
+                moveRight: "تقسیمی خط دائیں جانب کو ہٹائیں"
             },
             crop: {
-                title: "تراش",
-                top: "اوپر",
-                bottom: "نیچے",
-                left: "بائیں",
-                right: "دائیں"
-            },
-            unsavedChanges: {
-                title: "غیر محفوظ شدہ تبدیلیاں",
-                message: "اس صفحے کی تقسیم/تراش کی تبدیلیاں محفوظ نہیں ہوئیں۔ کیا آپ انہیں مسترد کر کے آگے بڑھنا چاہتے ہیں؟"
+                title: "تراش"
             },
             applySplitToAll: {
                 title: "تمام صفحات پر ترجیحات نافذ کریں",
@@ -868,6 +909,7 @@ const ur = {
         },
         empty: {
             title: "صفحات دستیاب نہیں",
+            tryOtherFilters: "دوسری فلٹر آزمائیں:",
         },
         assignment: {
             all: "تمام",

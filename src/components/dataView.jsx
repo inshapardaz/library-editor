@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
@@ -109,6 +109,9 @@ const DataView = ({
     onPageSizeChanged = () => { },
     //Filters
     extraFilters = null,
+    // Extra content (e.g. links to other filters) shown under emptyText
+    // when there's nothing to display.
+    emptyContent = null,
     //Render
     cardRender = null,
     listItemRender = () => null,
@@ -129,6 +132,41 @@ const DataView = ({
 
     const isNarrow = useMediaQuery('(max-width: 48em)');
     const hasCardView = Boolean(cardRender);
+
+    // The fluid+draggable card row (see below) pads a short last row with invisible,
+    // zero-height fillers so justify="space-between" spaces it the same as a full row
+    // instead of spreading its few cards edge-to-edge. How many are needed depends on
+    // how many columns actually fit at the current width, which only the browser knows,
+    // so it's measured from the real (non-filler) cards' own layout: how many share the
+    // first card's row, and how many more of them would be needed to fill out the last
+    // row. Re-measured on resize since that column count changes with viewport width.
+    const fluidGroupRef = useRef(null);
+    const [fluidFillerCount, setFluidFillerCount] = useState(0);
+    const [fluidItemWidth, setFluidItemWidth] = useState(0);
+    const [resizeTick, setResizeTick] = useState(0);
+
+    useLayoutEffect(() => {
+        const container = fluidGroupRef.current;
+        if (!container) return;
+        const realItems = Array.from(container.children).filter((el) => !el.dataset.filler);
+        if (realItems.length === 0) {
+            if (fluidFillerCount !== 0) setFluidFillerCount(0);
+            return;
+        }
+        const firstRect = realItems[0].getBoundingClientRect();
+        const columns = realItems.filter((el) => Math.abs(el.getBoundingClientRect().top - firstRect.top) < 1).length;
+        const remainder = realItems.length % columns;
+        const needed = remainder === 0 ? 0 : columns - remainder;
+        if (needed !== fluidFillerCount) setFluidFillerCount(needed);
+        if (firstRect.width !== fluidItemWidth) setFluidItemWidth(firstRect.width);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [dataSource, resizeTick]);
+
+    useLayoutEffect(() => {
+        const onResize = () => setResizeTick((tick) => tick + 1);
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, []);
     const effectiveViewType = !hasCardView ? 'list' : (isNarrow ? 'card' : viewType);
     const hasToolbarContent = Boolean(title || actions || showSearch || extraFilters || (showViewToggle && hasCardView));
 
@@ -201,8 +239,17 @@ const DataView = ({
             content = (<Stack>
                 {fluid ? (
                     draggable ? (
-                        <Group gap={spacing} justify="space-between">
+                        // justify="space-between" spreads a full row's cards edge-to-edge; to
+                        // keep a short last row from doing the same with just its few cards,
+                        // invisible zero-height fillers (see the effect above) pad it out so
+                        // space-between spaces it identically to a full row, leaving the real
+                        // cards flush to one side.
+                        <Group ref={fluidGroupRef} gap={spacing} justify="space-between">
                             {dataSource.data.map((item, index) => cardRender(item, index))}
+                            {Array.from({ length: fluidFillerCount }, (_, i) => (
+                                <div key={`filler-${i}`} data-filler="true" aria-hidden="true"
+                                    style={{ width: fluidItemWidth, height: 0 }} />
+                            ))}
                         </Group>
                     ) : (
                         <div className={classes.fluidGrid} style={{ '--fluid-min-width': `${fluidMinWidth}px` }}>
@@ -240,7 +287,20 @@ const DataView = ({
                 </Stack>)
         }
     } else {
-        content = (<Center h={100}><Text>{emptyText}</Text></Center>)
+        content = (
+            <Stack>
+                <Center h={100}>
+                    <Stack align="center" gap="xs">
+                        <Text>{emptyText}</Text>
+                        <If condition={emptyContent}>{emptyContent}</If>
+                    </Stack>
+                </Center>
+                <If condition={showPagination && hasMultiplePages}>
+                    <Center className={classes.controlsRow}>
+                        {pageination}
+                    </Center>
+                </If>
+            </Stack>)
     }
     return (<>
         <If condition={showHeader && hasToolbarContent}>
@@ -326,6 +386,7 @@ DataView.propTypes = {
     defaultViewType: PropTypes.string,
     viewToggleKey: PropTypes.string,
     extraFilters: PropTypes.any,
+    emptyContent: PropTypes.any,
     showSearch: PropTypes.bool,
     searchValue: PropTypes.string,
     showPagination: PropTypes.bool,

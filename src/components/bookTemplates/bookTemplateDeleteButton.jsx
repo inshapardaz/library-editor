@@ -5,10 +5,10 @@ import { useDeleteBookTemplateMutation } from '@/store/slices/bookTemplates.api'
 import DeleteButton from "@/components/deleteButton";
 //---------------------------------
 
-const BookTemplateDeleteButton = ({ libraryId, template, t, onDeleted }) => {
+const BookTemplateDeleteButton = ({ libraryId, template, t, onDeleted = () => { }, ...props }) => {
 
     const [deleteBookTemplate, { isLoading: isDeleting }] = useDeleteBookTemplateMutation();
-    return (<DeleteButton
+    return (<DeleteButton {...props}
         title={t("bookTemplate.actions.delete.title")}
         message={t("bookTemplate.actions.delete.message", { name: template.name })}
         tooltip={t('bookTemplate.actions.delete.label', { name: template.name })}

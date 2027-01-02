@@ -176,6 +176,7 @@ const iconTheme = {
         settingApplyUp: "settings-up",
         settingApplyAll: "settings-check",
         splitVertical: "minus-vertical",
+        crop: "crop",
         help: "help",
         insert: 'plus',
         horizontalRule: 'page-break',
@@ -366,6 +367,7 @@ export const IconSettingApplyDown = (props) => getIcon(IconNames.SettingApplyDow
 export const IconSettingApplyUp = (props) => getIcon(IconNames.SettingApplyUp, props)
 export const IconSettingApplyAll = (props) => getIcon(IconNames.SettingApplyAll, props)
 export const IconSplitVertical = (props) => getIcon(IconNames.SplitVertical, props)
+export const IconCrop = (props) => getIcon(IconNames.Crop, props)
 export const IconHelp = (props) => getIcon(IconNames.Help, props)
 export const IconInsert = (props) => getIcon(IconNames.Insert, props)
 export const IconHorizontalRule = (props) => getIcon(IconNames.HorizontalRule, props)
