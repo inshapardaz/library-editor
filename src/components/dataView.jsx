@@ -109,6 +109,9 @@ const DataView = ({
     onPageSizeChanged = () => { },
     //Filters
     extraFilters = null,
+    // Extra content (e.g. links to other filters) shown under emptyText
+    // when there's nothing to display.
+    emptyContent = null,
     //Render
     cardRender = null,
     listItemRender = () => null,
@@ -284,7 +287,20 @@ const DataView = ({
                 </Stack>)
         }
     } else {
-        content = (<Center h={100}><Text>{emptyText}</Text></Center>)
+        content = (
+            <Stack>
+                <Center h={100}>
+                    <Stack align="center" gap="xs">
+                        <Text>{emptyText}</Text>
+                        <If condition={emptyContent}>{emptyContent}</If>
+                    </Stack>
+                </Center>
+                <If condition={showPagination && hasMultiplePages}>
+                    <Center className={classes.controlsRow}>
+                        {pageination}
+                    </Center>
+                </If>
+            </Stack>)
     }
     return (<>
         <If condition={showHeader && hasToolbarContent}>
@@ -370,6 +386,7 @@ DataView.propTypes = {
     defaultViewType: PropTypes.string,
     viewToggleKey: PropTypes.string,
     extraFilters: PropTypes.any,
+    emptyContent: PropTypes.any,
     showSearch: PropTypes.bool,
     searchValue: PropTypes.string,
     showPagination: PropTypes.bool,

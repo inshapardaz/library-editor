@@ -838,6 +838,7 @@ const en = {
         },
         empty: {
             title: "No page found",
+            tryOtherFilters: "Try another filter:",
         },
         assignment: {
             all: "All",

@@ -859,6 +859,7 @@ const ur = {
         },
         empty: {
             title: "صفحات دستیاب نہیں",
+            tryOtherFilters: "دوسری فلٹر آزمائیں:",
         },
         assignment: {
             all: "تمام",

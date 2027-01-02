@@ -8,12 +8,21 @@ import {
     Button,
     Checkbox,
     Group,
+    Text,
     Tooltip,
 } from '@mantine/core';
 
 // Local imports
 import { useGetBookPagesQuery, useUpdateBookPageSequenceMutation } from '@/store/slices/books.api';
-import { IconAdd } from '@/components/icons';
+import {
+    IconAdd,
+    IconAvailableForTyping,
+    IconBeingTyped,
+    IconReadyForProofRead,
+    IconProofRead,
+    IconPublished,
+    IconAll,
+} from '@/components/icons';
 import { updateLinkToBooksPagesPage } from '@/utils'
 import DataView from '@/components/dataView';
 import PageEditForm from './pageEditForm';
@@ -27,12 +36,21 @@ import SortDirectionToggle from '@/components/sortDirectionToggle';
 import AssignmentFilterMenu from '@/components/asssignmentFilterMenu';
 import PageListItem from './pageListItem';
 import PageCard from './pageCard';
-import { BookStatus } from '@/models';
+import { AssignmentStatus, BookStatus, EditingStatus } from '@/models';
 import { error, success } from '@/utils/notifications';
 import PageAutoChapterUpdate from './pageAutoChapterUpdate';
 //------------------------------------------------------
 
 const ReviewBookStatuses = [BookStatus.ReadyForProofRead, BookStatus.ProofRead]
+
+const statusIcons = {
+    [EditingStatus.Available]: <IconAvailableForTyping />,
+    [EditingStatus.Typing]: <IconBeingTyped />,
+    [EditingStatus.Typed]: <IconReadyForProofRead />,
+    [EditingStatus.InReview]: <IconProofRead />,
+    [EditingStatus.Completed]: <IconPublished />,
+    [EditingStatus.All]: <IconAll />,
+};
 const BookPagesList = ({ libraryId, book, isLoading,
     writerAssignmentFilter = null,
     reviewerAssignmentFilter = null,
@@ -129,8 +147,47 @@ const BookPagesList = ({ libraryId, book, isLoading,
     const hasAllSelected = pages?.data.length > 0 && selection.length === pages?.data.length;
     const hasPartialSelection = selection.length > 0 && selection.length < pages?.data.length;
 
+    // When the current filter has no pages, offer the other statuses that do
+    // (plus "All") as one-click links, instead of leaving the user to hunt
+    // through the filter menu.
+    const otherStatusOptions = useMemo(() => {
+        const options = [
+            EditingStatus.Available,
+            EditingStatus.Typing,
+            EditingStatus.Typed,
+            EditingStatus.InReview,
+            EditingStatus.Completed,
+            EditingStatus.All,
+        ];
+        return options
+            .filter((value) => value !== status)
+            .map((value) => ({
+                value,
+                label: t(`editingStatus.${value}`),
+                count: book?.pageStatus?.find((x) => x.status === value)?.count ?? 0,
+            }))
+            .filter((option) => option.value === EditingStatus.All || option.count > 0);
+    }, [book?.pageStatus, status, t]);
+
+    const emptyContent = otherStatusOptions.length > 0 ? (
+        <Group justify="center" gap="xs">
+            <Text size="sm" c="dimmed">{t('pages.empty.tryOtherFilters')}</Text>
+            {otherStatusOptions.map((option) => (
+                <Button key={option.value} size="xs" variant="light"
+                    leftSection={statusIcons[option.value]}
+                    onClick={() => navigate(updateLinkToBooksPagesPage(location, {
+                        pageNumber: 1,
+                        statusFilter: option.value,
+                    }))}>
+                    {option.label}{option.value !== EditingStatus.All ? ` (${option.count})` : ''}
+                </Button>
+            ))}
+        </Group>
+    ) : null;
+
     return <DataView
         emptyText={t('pages.empty.title')}
+        emptyContent={emptyContent}
         dataSource={pages}
         isFetching={Boolean(isLoading | loadingPages | isUpdatingSequence)}
         isError={errorLoadingPages}
@@ -198,11 +255,16 @@ const BookPagesList = ({ libraryId, book, isLoading,
             <Group>
                 <AssignmentFilterMenu
                     value={ReviewBookStatuses.includes(book?.status) ? reviewerAssignmentFilter : writerAssignmentFilter}
-                    onChange={value => navigate(updateLinkToBooksPagesPage(location, {
-                        pageNumber: 1,
-                        writerAssignmentFilter: ReviewBookStatuses.includes(book?.status) ? null : value,
-                        reviewerAssignmentFilter: ReviewBookStatuses.includes(book?.status) ? value : null,
-                    }))} />
+                    onChange={value => {
+                        // "All" means no assignment filtering -- it must not be
+                        // written to the querystring as a literal value.
+                        const filterValue = value === AssignmentStatus.All ? null : value;
+                        navigate(updateLinkToBooksPagesPage(location, {
+                            pageNumber: 1,
+                            writerAssignmentFilter: ReviewBookStatuses.includes(book?.status) ? null : filterValue,
+                            reviewerAssignmentFilter: ReviewBookStatuses.includes(book?.status) ? filterValue : null,
+                        }));
+                    }} />
                 <EditingStatusFilterMenu statuses={book?.pageStatus} value={status} onChange={value => navigate(updateLinkToBooksPagesPage(location, {
                     pageNumber: 1,
                     statusFilter: value
